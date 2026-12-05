@@ -16,10 +16,10 @@ npm install react-router-dom axios react-i18next i18next
 
 | Dossier | Propriétaire |
 | --- | --- |
-| `src/pages/pole/`, `src/pages/ced/` | Personne 1 |
-| `src/auth/`, `src/api/axios.js`, `src/pages/auth/`, `src/pages/scolarite/` | Personne 2 |
-| `src/components/`, `src/layouts/`, `src/App.jsx`, `src/pages/public/`, `src/pages/candidat/` | Personne 3 |
-| `src/pages/professeur/`, `src/pages/labo/` | Personne 4 |
+| `src/pages/pole/`, `src/pages/ced/`, `src/pages/labo/Commissions.jsx` | Personne 1 |
+| `src/auth/`, `src/api/axios.js`, `src/pages/auth/`, `src/pages/public/`, `src/pages/scolarite/` | Personne 2 |
+| `src/components/`, `src/layouts/`, `src/App.jsx`, `src/pages/candidat/` | Personne 3 |
+| `src/pages/professeur/`, `src/pages/labo/` (sauf `Commissions.jsx`) | Personne 4 |
 
 Chaque personne déclare ses routes dans `src/routes/<role>Routes.jsx` ; Personne 3 les importe dans `App.jsx`.
 

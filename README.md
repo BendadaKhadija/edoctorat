@@ -17,9 +17,9 @@ Le plan complet (tâches cochables, contrat d'API, planning, scénario de test) 
 
 | Personne | Responsabilité |
 | --- | --- |
-| Personne 1 | Base de données, socle Spring Boot, Directeur de pôle, Directeur CED |
-| Personne 2 | Sécurité (backend + frontend), Scolarité |
-| Personne 3 | Socle React et design, pages publiques, Espace candidat |
+| Personne 1 | Base de données, socle Spring Boot, Directeur de pôle, Directeur CED, commissions du labo |
+| Personne 2 | Sécurité (backend + frontend), Scolarité, pages publiques |
+| Personne 3 | Socle React et design, Espace candidat |
 | Personne 4 | Espace professeur, Directeur de laboratoire |
 
 ## Structure

@@ -20,7 +20,7 @@ Les mots de passe vont dans `application-local.properties` (ignoré par Git).
 
 | Package `ma.usmba.edoctorat.…` | Propriétaire |
 | --- | --- |
-| `entity`, `repository`, `common`, `publics`, `pole`, `ced` | Personne 1 |
+| `entity`, `repository`, `common`, `publics`, `pole`, `ced`, `commission` | Personne 1 |
 | `security`, `auth`, `scolarite` | Personne 2 |
 | `candidat` | Personne 3 |
 | `professeur`, `labo` | Personne 4 |

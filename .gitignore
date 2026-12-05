@@ -1,0 +1,38 @@
+# ===== Secrets : ne jamais pousser =====
+application-local.properties
+application-secret.properties
+*.p12
+*.jks
+*.keystore
+.env
+.env.*
+!.env.example
+
+# ===== Fichiers envoyés par les utilisateurs =====
+uploads/
+
+# ===== Backend (Java / Maven) =====
+target/
+*.class
+*.log
+.mvn/wrapper/maven-wrapper.jar
+HELP.md
+
+# ===== Frontend (Node / Vite) =====
+node_modules/
+dist/
+.vite/
+npm-debug.log*
+
+# ===== IDE =====
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+
+# ===== Système =====
+.DS_Store
+Thumbs.db
+__MACOSX/

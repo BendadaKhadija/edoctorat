@@ -1,0 +1,8 @@
+# Fins de ligne identiques pour tout le monde (Windows, Mac, Linux)
+* text=auto
+*.cmd text eol=crlf
+*.sh text eol=lf
+mvnw text eol=lf
+*.pdf binary
+*.png binary
+*.jpg binary

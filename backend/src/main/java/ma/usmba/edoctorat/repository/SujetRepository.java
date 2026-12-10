@@ -16,6 +16,10 @@ public interface SujetRepository extends JpaRepository<Sujet, Long> {
 
     long countByProfesseurId(Long professeurId);
 
+    List<Sujet> findByPublierFalse();
+
+    List<Sujet> findByIdInAndPublierFalse(List<Long> ids);
+
     Page<Sujet> findByProfesseurLaboId(Long laboId, Pageable pageable);
 
     Page<Sujet> findByFormationDoctoraleCedId(Long cedId, Pageable pageable);

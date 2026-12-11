@@ -1,0 +1,42 @@
+import { Route } from 'react-router-dom';
+
+import PersonIcon from '@mui/icons-material/PersonOutlined';
+import SchoolIcon from '@mui/icons-material/School';
+import SearchIcon from '@mui/icons-material/Search';
+import BookmarkIcon from '@mui/icons-material/BookmarkBorder';
+import NotificationsIcon from '@mui/icons-material/NotificationsNone';
+import BadgeIcon from '@mui/icons-material/Badge';
+
+import DashboardLayout from '../layouts/DashboardLayout';
+import Infos from '../pages/candidat/Infos';
+import Parcours from '../pages/candidat/Parcours';
+import Postuler from '../pages/candidat/Postuler';
+import SujetsChoisis from '../pages/candidat/SujetsChoisis';
+import Notifications from '../pages/candidat/Notifications';
+import Profil from '../pages/candidat/Profil';
+
+const menuCandidat = [
+  { chemin: '/candidat/infos',          libelle: 'Mes informations', icone: <PersonIcon /> },
+  { chemin: '/candidat/parcours',       libelle: 'Mon parcours',     icone: <SchoolIcon /> },
+  { chemin: '/candidat/postuler',       libelle: 'Postuler',         icone: <SearchIcon /> },
+  { chemin: '/candidat/sujets-choisis', libelle: 'Sujets choisis',   icone: <BookmarkIcon /> },
+  { chemin: '/candidat/notifications',  libelle: 'Notifications',    icone: <NotificationsIcon /> },
+  { chemin: '/candidat/profil',         libelle: 'Mon profil',       icone: <BadgeIcon /> },
+];
+
+const candidatRoutes = (
+  <Route
+    path="/candidat"
+    element={<DashboardLayout titre="Espace candidat" menu={menuCandidat} />}
+  >
+    <Route index element={<Infos />} />
+    <Route path="infos" element={<Infos />} />
+    <Route path="parcours" element={<Parcours />} />
+    <Route path="postuler" element={<Postuler />} />
+    <Route path="sujets-choisis" element={<SujetsChoisis />} />
+    <Route path="notifications" element={<Notifications />} />
+    <Route path="profil" element={<Profil />} />
+  </Route>
+);
+
+export default candidatRoutes;

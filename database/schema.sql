@@ -129,8 +129,10 @@ CREATE TABLE professeur_formationdoctorale (
    dateAccreditation DATE         NULL DEFAULT NULL,
    ced_id            BIGINT       NOT NULL,
    etablissement_id  VARCHAR(10)  NOT NULL,
+   coordonnateur_id  BIGINT       NULL DEFAULT NULL,   -- ajout : coordonnateur de la formation (spécification du prof)
    PRIMARY KEY (id),
    CONSTRAINT fk_formation_ced           FOREIGN KEY (ced_id) REFERENCES professeur_ced (id),
+   CONSTRAINT fk_formation_coordonnateur FOREIGN KEY (coordonnateur_id) REFERENCES professeur_professeur (id),
    CONSTRAINT fk_formation_etablissement FOREIGN KEY (etablissement_id)
        REFERENCES professeur_etablissement (idEtablissement)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

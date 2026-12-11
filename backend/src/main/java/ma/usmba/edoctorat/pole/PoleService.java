@@ -9,18 +9,15 @@ import ma.usmba.edoctorat.common.ResourceNotFoundException;
 import ma.usmba.edoctorat.entity.Calendrier;
 import ma.usmba.edoctorat.entity.Examiner;
 import ma.usmba.edoctorat.entity.Notification;
-import ma.usmba.edoctorat.entity.Postuler;
 import ma.usmba.edoctorat.entity.Sujet;
 import ma.usmba.edoctorat.pole.dto.CalendrierUpdateDto;
-import ma.usmba.edoctorat.pole.dto.CandidatRefDto;
 import ma.usmba.edoctorat.pole.dto.CandidatureDto;
 import ma.usmba.edoctorat.pole.dto.CommissionPoleDto;
 import ma.usmba.edoctorat.pole.dto.InscriptionPoleDto;
 import ma.usmba.edoctorat.pole.dto.PublicationDto;
-import ma.usmba.edoctorat.pole.dto.ResultatDto;
+import ma.usmba.edoctorat.pole.dto.ResultatCandidatDto;
 import ma.usmba.edoctorat.pole.dto.SujetPoleDto;
 import ma.usmba.edoctorat.publics.dto.CalendrierDto;
-import ma.usmba.edoctorat.publics.dto.RefDto;
 import ma.usmba.edoctorat.repository.CalendrierRepository;
 import ma.usmba.edoctorat.repository.CommissionRepository;
 import ma.usmba.edoctorat.repository.ExaminerRepository;
@@ -44,11 +41,12 @@ public class PoleService {
     private final CalendrierRepository calendrierRepository;
     private final ExaminerRepository examinerRepository;
     private final NotificationRepository notificationRepository;
+    private final CandidatureMapper candidatureMapper;
 
     public PoleService(SujetRepository sujetRepository, CommissionRepository commissionRepository,
                        PostulerRepository postulerRepository, InscriptionRepository inscriptionRepository,
                        CalendrierRepository calendrierRepository, ExaminerRepository examinerRepository,
-                       NotificationRepository notificationRepository) {
+                       NotificationRepository notificationRepository, CandidatureMapper candidatureMapper) {
         this.sujetRepository = sujetRepository;
         this.commissionRepository = commissionRepository;
         this.postulerRepository = postulerRepository;
@@ -56,6 +54,7 @@ public class PoleService {
         this.calendrierRepository = calendrierRepository;
         this.examinerRepository = examinerRepository;
         this.notificationRepository = notificationRepository;
+        this.candidatureMapper = candidatureMapper;
     }
 
     // ---------- Listes paginées ----------
@@ -71,12 +70,17 @@ public class PoleService {
 
     /** Toutes les candidatures, avec le résultat de l'évaluation quand il existe. */
     public PageResponse<CandidatureDto> candidats(Integer limit, Integer offset) {
-        return PageResponse.of(postulerRepository.findAll(OffsetPageRequest.of(limit, offset)), this::toCandidature);
+        return PageResponse.of(postulerRepository.findAll(OffsetPageRequest.of(limit, offset)), candidatureMapper::toDto);
     }
 
     public PageResponse<InscriptionPoleDto> inscriptions(Integer limit, Integer offset) {
         return PageResponse.of(inscriptionRepository.findAll(OffsetPageRequest.of(limit, offset)),
                 InscriptionPoleDto::from);
+    }
+
+    public PageResponse<ResultatCandidatDto> resultats(Integer limit, Integer offset) {
+        return PageResponse.of(examinerRepository.findAll(OffsetPageRequest.of(limit, offset)),
+                ResultatCandidatDto::from);
     }
 
     // ---------- Calendrier ----------
@@ -132,16 +136,5 @@ public class PoleService {
             notificationRepository.save(n);
         }
         return new PublicationDto(resultats.size(), resultats.size() + " résultat(s) publié(s) en " + nomListe);
-    }
-
-    private CandidatureDto toCandidature(Postuler p) {
-        Sujet sujet = p.getSujet();
-        Examiner resultat = examinerRepository
-                .findFirstByCandidatIdAndSujetId(p.getCandidat().getId(), sujet.getId()).orElse(null);
-        var prof = sujet.getProfesseur().getUser();
-        return new CandidatureDto(p.getId(), CandidatRefDto.from(p.getCandidat()),
-                new RefDto(sujet.getId(), sujet.getTitre()),
-                prof.getFirstName() + " " + prof.getLastName(),
-                ResultatDto.from(resultat));
     }
 }

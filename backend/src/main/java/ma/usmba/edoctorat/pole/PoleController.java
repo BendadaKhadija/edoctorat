@@ -8,6 +8,7 @@ import ma.usmba.edoctorat.pole.dto.CommissionPoleDto;
 import ma.usmba.edoctorat.pole.dto.InscriptionPoleDto;
 import ma.usmba.edoctorat.pole.dto.PublicationDto;
 import ma.usmba.edoctorat.pole.dto.PublierSujetsDto;
+import ma.usmba.edoctorat.pole.dto.ResultatCandidatDto;
 import ma.usmba.edoctorat.pole.dto.SujetPoleDto;
 import ma.usmba.edoctorat.publics.dto.CalendrierDto;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -54,6 +55,12 @@ public class PoleController {
     public PageResponse<InscriptionPoleDto> inscriptions(@RequestParam(required = false) Integer limit,
                                                          @RequestParam(required = false) Integer offset) {
         return poleService.inscriptions(limit, offset);
+    }
+
+    @GetMapping("/get-all-resultats/")
+    public PageResponse<ResultatCandidatDto> resultats(@RequestParam(required = false) Integer limit,
+                                                      @RequestParam(required = false) Integer offset) {
+        return poleService.resultats(limit, offset);
     }
 
     @PatchMapping("/update-calendrier/{id}/")

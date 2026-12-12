@@ -1,6 +1,9 @@
 package ma.usmba.edoctorat.ced;
 
 import ma.usmba.edoctorat.common.PageResponse;
+import ma.usmba.edoctorat.common.PdfReport;
+import ma.usmba.edoctorat.rapport.RapportInscriptionService;
+import org.springframework.http.ResponseEntity;
 import ma.usmba.edoctorat.pole.dto.CandidatureDto;
 import ma.usmba.edoctorat.pole.dto.CommissionPoleDto;
 import ma.usmba.edoctorat.pole.dto.InscriptionPoleDto;
@@ -24,10 +27,13 @@ public class CedController {
 
     private final CedService cedService;
     private final CurrentUserService currentUserService;
+    private final RapportInscriptionService rapportService;
 
-    public CedController(CedService cedService, CurrentUserService currentUserService) {
+    public CedController(CedService cedService, CurrentUserService currentUserService,
+                         RapportInscriptionService rapportService) {
         this.cedService = cedService;
         this.currentUserService = currentUserService;
+        this.rapportService = rapportService;
     }
 
     @GetMapping("/get-ced-sujets/")
@@ -58,5 +64,11 @@ public class CedController {
     public PageResponse<InscriptionPoleDto> inscrits(@RequestParam(required = false) Integer limit,
                                                      @RequestParam(required = false) Integer offset) {
         return cedService.inscrits(currentUserService.getCurrentProfesseur().getId(), limit, offset);
+    }
+
+    @GetMapping("/get-ced-rapport-inscription/")
+    public ResponseEntity<byte[]> rapportInscription() {
+        return PdfReport.telecharger(rapportService.rapportCed(currentUserService.getCurrentProfesseur().getId()),
+                "rapport-inscription-ced.pdf");
     }
 }

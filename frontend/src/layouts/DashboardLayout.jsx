@@ -39,8 +39,8 @@ export default function DashboardLayout({ titreCle, titre, menu }) {
             alt="USMBA"
             sx={{ height: 36, marginInlineEnd: 2, bgcolor: 'white', borderRadius: 1, p: 0.5 }}
           />
-          <Typography variant="h6" sx={{ flexGrow: 1 }}>
-            {t(titreCle, titre)}
+           <Typography variant="h6" sx={{ flexGrow: 1 }}>
+            {titreCle ? t(titreCle, titre) : titre}
           </Typography>
 
           <LanguageSwitcher surFondSombre />
@@ -80,7 +80,7 @@ export default function DashboardLayout({ titreCle, titre, menu }) {
               }}
             >
               <ListItemIcon sx={{ minWidth: 40 }}>{item.icone}</ListItemIcon>
-              <ListItemText primary={t(item.cle, item.libelle)} />
+              <ListItemText primary={item.cle ? t(item.cle, item.libelle) : item.libelle} />
             </ListItemButton>
           ))}
         </List>

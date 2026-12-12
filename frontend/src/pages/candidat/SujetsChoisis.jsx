@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
 import Paper from '@mui/material/Paper';
@@ -18,28 +19,33 @@ const CANDIDATURES_FICTIVES = [
 ];
 
 export default function SujetsChoisis() {
+  const { t } = useTranslation();
   const [candidatures, setCandidatures] = useState(CANDIDATURES_FICTIVES);
-  const [detail, setDetail] = useState(null);     // sujet affiche dans la Modal
-  const [aRetirer, setARetirer] = useState(null); // sujet en attente de confirmation
+  const [detail, setDetail] = useState(null);
+  const [aRetirer, setARetirer] = useState(null);
   const [message, setMessage] = useState('');
 
   function confirmerRetrait() {
     setCandidatures((liste) => liste.filter((c) => c.id !== aRetirer.id));
-    setMessage(`Candidature retiree : ${aRetirer.titre}`);
+    setMessage(aRetirer.titre);
     setARetirer(null);
   }
 
   const colonnes = [
-    { cle: 'titre', libelle: 'Sujet' },
-    { cle: 'professeur', libelle: 'Directeur de these' },
-    { cle: 'date', libelle: 'Postule le' },
+    { cle: 'titre', libelle: t('candidat.parcours_.sujet', 'Sujet') },
+    { cle: 'professeur', libelle: t('candidat.parcours_.professeur', 'Directeur de these') },
+    { cle: 'date', libelle: t('candidat.pages.postule_le', 'Postule le') },
     {
       cle: 'actions',
-      libelle: '',
+      libelle: t('candidat.parcours_.action', 'Action'),
       rendu: (ligne) => (
         <Stack direction="row" spacing={1}>
-          <Button size="small" onClick={() => setDetail(ligne)}>Detail</Button>
-          <Button size="small" color="error" onClick={() => setARetirer(ligne)}>Retirer</Button>
+          <Button size="small" onClick={() => setDetail(ligne)}>
+            {t('commun.detail', 'Detail')}
+          </Button>
+          <Button size="small" color="error" onClick={() => setARetirer(ligne)}>
+            {t('commun.retirer', 'Retirer')}
+          </Button>
         </Stack>
       ),
     },
@@ -48,7 +54,7 @@ export default function SujetsChoisis() {
   return (
     <Paper sx={{ p: 3 }}>
       <Stack direction="row" alignItems="center" spacing={2} sx={{ mb: 2 }}>
-        <Typography variant="h5">Mes sujets choisis</Typography>
+        <Typography variant="h5">{t('candidat.sujets_choisis', 'Mes sujets choisis')}</Typography>
         <Chip label={`${candidatures.length} / 3`} color="primary" size="small" />
       </Stack>
 
@@ -57,26 +63,30 @@ export default function SujetsChoisis() {
       <DataTable
         colonnes={colonnes}
         lignes={candidatures}
-        messageVide="Vous n avez postule a aucun sujet."
+        messageVide={t('commun.aucun_resultat', 'Aucun resultat')}
       />
 
       <Modal
         ouvert={Boolean(detail)}
         titre={detail?.titre}
         onFermer={() => setDetail(null)}
-        actions={<Button onClick={() => setDetail(null)}>Fermer</Button>}
+        actions={<Button onClick={() => setDetail(null)}>{t('commun.fermer', 'Fermer')}</Button>}
       >
-        <Typography variant="subtitle2" gutterBottom>Directeur de these</Typography>
+        <Typography variant="subtitle2" gutterBottom>
+          {t('candidat.parcours_.professeur', 'Directeur de these')}
+        </Typography>
         <Typography paragraph>{detail?.professeur}</Typography>
-        <Typography variant="subtitle2" gutterBottom>Description</Typography>
+        <Typography variant="subtitle2" gutterBottom>
+          {t('commun.description', 'Description')}
+        </Typography>
         <Typography>{detail?.description}</Typography>
       </Modal>
 
       <ConfirmDialog
         ouvert={Boolean(aRetirer)}
-        titre="Retirer cette candidature ?"
-        message={`Voulez-vous vraiment retirer votre candidature au sujet "${aRetirer?.titre}" ? Cette action est definitive.`}
-        texteConfirmer="Retirer"
+        titre={t('commun.retirer', 'Retirer')}
+        message={aRetirer?.titre}
+        texteConfirmer={t('commun.retirer', 'Retirer')}
         danger
         onConfirmer={confirmerRetrait}
         onAnnuler={() => setARetirer(null)}

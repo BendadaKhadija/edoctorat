@@ -34,7 +34,7 @@ public class CurrentUserService {
 
     public AuthUser getCurrentUser() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        // 1) vrai utilisateur connecté (plus tard : lu dans le JWT)
+        // 1) vrai utilisateur connecté : le username vient du jeton JWT (JwtAuthenticationFilter)
         if (auth != null && auth.isAuthenticated() && !(auth instanceof AnonymousAuthenticationToken)) {
             return users.findByUsername(auth.getName())
                     .orElseThrow(() -> new BusinessException(HttpStatus.UNAUTHORIZED, "Utilisateur inconnu"));

@@ -1,29 +1,105 @@
 package ma.usmba.edoctorat.security;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.ProviderManager;
+import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import java.util.List;
 
 /**
- * VERSION PROVISOIRE : tout est autorisé pour que l'équipe puisse travailler.
- * Sera remplacée par la vraie sécurité (JWT + OAuth2 + rôles).
+ * Configuration de Spring Security.
+ *
+ * app.security.dev-mode=true (pendant le développement) :
+ *   tout est autorisé et les @PreAuthorize sont ignorés, pour que personne ne soit bloqué.
+ *   Un jeton envoyé est quand même lu : l'utilisateur du jeton devient le Principal.
+ * app.security.dev-mode=false (intégration et démo) :
+ *   sans jeton → 401, mauvais rôle → 403 (voir MethodSecurityConfig).
  */
 @Configuration
 public class SecurityConfig {
 
+    /** Ouvert à tous, même avec la vraie sécurité. */
+    private static final String[] URLS_PUBLIQUES = {
+            "/api/token/", "/api/token/refresh/",
+            "/api/formation-doctorale/", "/api/get_labo_candidat/", "/api/get-calendrier/",
+            "/api/confirm-email/", "/api/verify-token/", "/api/register/candidat/",
+            "/api/request-password-reset/", "/api/perform-password-reset/",
+            "/media/**", "/error"
+    };
+
+    @Value("${app.security.dev-mode:true}")
+    private boolean devMode;
+
+    @Value("${app.frontend-urls:http://localhost:5173,https://localhost:5173}")
+    private List<String> frontendUrls;
+
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain filterChain(HttpSecurity http, JwtService jwtService,
+                                           SecurityErrorWriter erreurs) throws Exception {
         http
-                .csrf(csrf -> csrf.disable())                      // API REST : pas de formulaire
-                .authorizeHttpRequests(auth -> auth.anyRequest().permitAll());
+                .csrf(csrf -> csrf.disable())                       // API REST avec jeton : pas de CSRF
+                .cors(Customizer.withDefaults())                    // utilise corsConfigurationSource() plus bas
+                .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS)) // le jeton suffit
+                .httpBasic(basic -> basic.disable())
+                .formLogin(form -> form.disable())
+                .exceptionHandling(e -> e
+                        .authenticationEntryPoint((req, res, ex) ->
+                                erreurs.ecrire(res, 401, "Authentification requise"))   // pas connecté
+                        .accessDeniedHandler((req, res, ex) ->
+                                erreurs.ecrire(res, 403, "Accès refusé")))              // mauvais rôle
+                .addFilterBefore(new JwtAuthenticationFilter(jwtService, erreurs),
+                        UsernamePasswordAuthenticationFilter.class);
+
+        if (devMode) {
+            http.authorizeHttpRequests(auth -> auth.anyRequest().permitAll());
+        } else {
+            http.authorizeHttpRequests(auth -> auth
+                    .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()   // pré-vérification CORS du navigateur
+                    .requestMatchers(URLS_PUBLIQUES).permitAll()
+                    .anyRequest().authenticated());
+        }
         return http.build();
+    }
+
+    /** Le frontend React (autre port) a le droit d'appeler l'API. */
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration config = new CorsConfiguration();
+        config.setAllowedOrigins(frontendUrls);
+        config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+        config.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+        config.setExposedHeaders(List.of("Content-Disposition"));    // nom des PDF téléchargés
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", config);
+        return source;
     }
 
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();                    // pour hacher les mots de passe
+    }
+
+    /** Vérifie username + mot de passe avec la base (utilisé par POST /api/token/). */
+    @Bean
+    public AuthenticationManager authenticationManager(UserDetailsService userDetailsService,
+                                                       PasswordEncoder passwordEncoder) {
+        DaoAuthenticationProvider provider = new DaoAuthenticationProvider(userDetailsService);
+        provider.setPasswordEncoder(passwordEncoder);
+        return new ProviderManager(provider);
     }
 }

@@ -1,16 +1,25 @@
-import axios from 'axios';
+import api from './axios';
+import { page, telechargerPdf } from './telechargement';
 
-/**
- * Appels au backend pour l'espace du directeur de pole.
- * TEMPORAIRE : axios direct. Quand Personne 2 aura pousse src/api/axios.js
- * (avec le token JWT), on remplacera seulement l'import ci-dessus.
- */
-const api = axios.create({ baseURL: '/api' });
+export { messageErreur } from './axios';
 
 // Listes paginees : renvoient { count, next, previous, results }
-export const getSujets = (limit, offset) =>
-  api.get('/get-all-sujets/', { params: { limit, offset } }).then((r) => r.data);
+export const getSujets = page('/get-all-sujets/');
+export const getCommissions = page('/get-all-commissions/');
+export const getCandidats = page('/get-all-candidats/');
+export const getResultats = page('/get-all-resultats/');
+export const getInscriptions = page('/get-all-inscriptions/');
 
-// Publier des sujets : ids = [1, 2] ; liste vide = tous les sujets non publies
-export const publierSujets = (ids) =>
-  api.patch('/publier-sujets/', { ids }).then((r) => r.data);
+// Calendrier
+export const getCalendrier = () => api.get('/get-calendrier/').then((r) => r.data);
+export const updateCalendrier = (id, dateDebut, dateFin) =>
+  api.patch(`/update-calendrier/${id}/`, { dateDebut, dateFin }).then((r) => r.data);
+
+// Publications
+export const publierSujets = (ids) => api.patch('/publier-sujets/', { ids }).then((r) => r.data);
+export const publierListePrincipale = () => api.post('/publier-liste-principale/').then((r) => r.data);
+export const publierListeAttente = () => api.post('/publier-liste-attente/').then((r) => r.data);
+
+// Rapport PDF
+export const telechargerRapportInscription = () =>
+  telechargerPdf('/get-rapport-inscription/', 'rapport-inscription-pole.pdf');

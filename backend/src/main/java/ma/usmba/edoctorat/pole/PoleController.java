@@ -11,6 +11,9 @@ import ma.usmba.edoctorat.pole.dto.PublierSujetsDto;
 import ma.usmba.edoctorat.pole.dto.ResultatCandidatDto;
 import ma.usmba.edoctorat.pole.dto.SujetPoleDto;
 import ma.usmba.edoctorat.publics.dto.CalendrierDto;
+import ma.usmba.edoctorat.common.PdfReport;
+import ma.usmba.edoctorat.rapport.RapportInscriptionService;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -28,9 +31,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class PoleController {
 
     private final PoleService poleService;
+    private final RapportInscriptionService rapportService;
 
-    public PoleController(PoleService poleService) {
+    public PoleController(PoleService poleService, RapportInscriptionService rapportService) {
         this.poleService = poleService;
+        this.rapportService = rapportService;
     }
 
     @GetMapping("/get-all-sujets/")
@@ -81,5 +86,10 @@ public class PoleController {
     @PostMapping("/publier-liste-attente/")
     public PublicationDto publierListeAttente() {
         return poleService.publierListeAttente();
+    }
+
+    @GetMapping("/get-rapport-inscription/")
+    public ResponseEntity<byte[]> rapportInscription() {
+        return PdfReport.telecharger(rapportService.rapportPole(), "rapport-inscription-pole.pdf");
     }
 }

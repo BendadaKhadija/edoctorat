@@ -4,10 +4,11 @@ import Typography from '@mui/material/Typography';
 
 import PageNotFound from './components/PageNotFound';
 import PublicLayout from './layouts/PublicLayout';
-import candidatRoutes from './routes/candidatRoutes';
-// Plus tard : import professeurRoutes from './routes/professeurRoutes';
+import authRoutes from './routes/authRoutes';        // Khadija (P2)
+import candidatRoutes from './routes/candidatRoutes'; // moi (P3)
+import poleRoutes from './routes/poleRoutes';         // Chaymae (P1)
+// Plus tard : import professeurRoutes from './routes/professeurRoutes'; // Hasnae (P4)
 
-/** Contenu provisoire : Khadija (P2) mettra ses vraies pages dans src/pages/public/. */
 function AccueilProvisoire() {
   return (
     <Container maxWidth="lg" sx={{ py: 6 }}>
@@ -28,7 +29,9 @@ export default function App() {
         <Route index element={<AccueilProvisoire />} />
       </Route>
 
+      {authRoutes}
       {candidatRoutes}
+      {poleRoutes}
       {/* Plus tard : {professeurRoutes} */}
 
       <Route path="*" element={<PageNotFound />} />

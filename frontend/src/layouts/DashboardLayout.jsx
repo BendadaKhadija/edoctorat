@@ -12,7 +12,7 @@ import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
 import Toolbar from '@mui/material/Toolbar';
 import Typography from '@mui/material/Typography';
-
+import useAuth from '../auth/useAuth';
 import LanguageSwitcher from '../components/LanguageSwitcher';
 import logo from '../assets/images/usmba-logo-mini.png';
 
@@ -21,6 +21,10 @@ const LARGEUR_MENU = 260;
 export default function DashboardLayout({ titreCle, titre, menu }) {
   const { t } = useTranslation();
   const theme = useTheme();
+    const { utilisateur, logout } = useAuth();
+  const nomAffiche = utilisateur
+    ? `${utilisateur.prenom ?? ''} ${utilisateur.nom ?? ''}`.trim()
+    : '';
 
   // MUI 9 ne retourne plus le Drawer tout seul : on lui dit le cote.
   const cote = theme.direction === 'rtl' ? 'right' : 'left';
@@ -41,11 +45,13 @@ export default function DashboardLayout({ titreCle, titre, menu }) {
 
           <LanguageSwitcher surFondSombre />
 
-          <Avatar sx={{ width: 32, height: 32, mx: 1 }} />
+                    <Avatar src={utilisateur?.pathPhoto || undefined} sx={{ width: 32, height: 32, mx: 1 }} />
           <Typography sx={{ marginInlineEnd: 2, display: { xs: 'none', sm: 'block' } }}>
-            Salma Amrani
+            {nomAffiche}
           </Typography>
-          <Button color="inherit">{t('candidat.deconnexion', 'Deconnexion')}</Button>
+          <Button color="inherit" onClick={logout}>
+            {t('candidat.deconnexion', 'Deconnexion')}
+          </Button>
         </Toolbar>
       </AppBar>
 

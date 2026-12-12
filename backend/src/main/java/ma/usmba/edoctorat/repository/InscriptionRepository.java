@@ -16,5 +16,7 @@ public interface InscriptionRepository extends JpaRepository<Inscription, Long> 
 
     Page<Inscription> findBySujetFormationDoctoraleCedId(Long cedId, Pageable pageable);
 
+    List<Inscription> findBySujetFormationDoctoraleCedIdOrderById(Long cedId);
+
     Page<Inscription> findBySujetFormationDoctoraleIdIn(List<Long> formationIds, Pageable pageable);
 }

@@ -3,7 +3,8 @@ import Typography from '@mui/material/Typography';
 
 import authRoutes from './routes/authRoutes';
 import candidatRoutes from './routes/candidatRoutes';
-// Plus tard : import professeurRoutes from './routes/professeurRoutes';
+import professeurRoutes from './routes/professeurRoutes';
+import directeurLaboRoutes from './routes/directeurLaboRoutes';
 
 export default function App() {
   return (
@@ -12,7 +13,8 @@ export default function App() {
 
       {authRoutes}
       {candidatRoutes}
-      {/* Plus tard : {professeurRoutes} */}
+      {professeurRoutes}
+      {directeurLaboRoutes}
 
       <Route
         path="*"

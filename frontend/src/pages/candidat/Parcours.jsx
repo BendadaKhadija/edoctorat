@@ -58,12 +58,12 @@ export default function Parcours() {
 
   return (
     <Paper sx={{ p: 3 }}>
-      <Stack direction="row" alignItems="center" sx={{ mb: 2 }}>
+      <Stack direction="row" sx={{ alignItems: 'center', mb: 2 }}>
         <Typography variant="h5" sx={{ flexGrow: 1 }}>
           {t('candidat.parcours.parcours', 'Mon parcours')}
         </Typography>
         <Button variant="contained" startIcon={<AddIcon />} onClick={ouvrirAjout}>
-          {t('candidat.parcours.diplome', 'Ajouter un diplome')}
+             {t('candidat.pages.ajouter_diplome', 'Ajouter un diplome')}
         </Button>
       </Stack>
 
@@ -72,7 +72,7 @@ export default function Parcours() {
       <DataTable
         colonnes={colonnes}
         lignes={diplomes}
-        messageVide={t('candidat.pages.parcours_vide', 'Aucun diplome enregistre.')}
+         messageVide={t('candidat.pages.aucun_diplome', 'Aucun diplome enregistre.')}
       />
 
       <Modal

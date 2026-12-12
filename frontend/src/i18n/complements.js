@@ -13,9 +13,17 @@ export const complements = {
       },
       pages: {
         postule_le: 'Postule le',
+        ajouter_diplome: 'Ajouter un diplome',
         parcours_vide: 'Les diplomes (bac, licence, master...) viendront ici.',
-        notifications_vide: 'Les convocations aux entretiens et les resultats viendront ici.',
+        notifications_vide: 'Vous n avez aucune notification pour le moment.',
         profil_vide: 'Le recapitulatif imprimable de votre candidature viendra ici.',
+        convocation: 'Convocation a l entretien',
+        resultat: 'Resultat',
+        s_inscrire: 'S inscrire',
+        inscription_attention:
+          'Attention : vous inscrire sur ce sujet annulera vos autres admissions. Les sujets liberes passeront a la liste d attente.',
+        imprimer: 'Imprimer',
+        aucun_diplome: 'Aucun diplome enregistre.',
       },
     },
     commun: {
@@ -47,9 +55,17 @@ export const complements = {
       },
       pages: {
         postule_le: 'تاريخ الترشيح',
+        ajouter_diplome: 'إضافة شهادة',
         parcours_vide: 'ستظهر هنا الشهادات (البكالوريا، الإجازة، الماستر...).',
-        notifications_vide: 'ستظهر هنا استدعاءات المقابلات والنتائج.',
+        notifications_vide: 'لا توجد إشعارات حاليا.',
         profil_vide: 'سيظهر هنا الملخص القابل للطباعة لترشيحك.',
+        convocation: 'استدعاء للمقابلة',
+        resultat: 'النتيجة',
+        s_inscrire: 'التسجيل',
+        inscription_attention:
+          'تنبيه: تسجيلك في هذا الموضوع سيلغي قبولك في المواضيع الأخرى، وستنتقل المواضيع المحررة إلى لائحة الانتظار.',
+        imprimer: 'طباعة',
+        aucun_diplome: 'لا توجد شهادات مسجلة.',
       },
     },
     commun: {

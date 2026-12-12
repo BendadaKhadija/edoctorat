@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import Typography from '@mui/material/Typography';
 
+import authRoutes from './routes/authRoutes';
 import candidatRoutes from './routes/candidatRoutes';
 // Plus tard : import professeurRoutes from './routes/professeurRoutes';
 
@@ -9,6 +10,7 @@ export default function App() {
     <Routes>
       <Route path="/" element={<Navigate to="/candidat/infos" replace />} />
 
+      {authRoutes}
       {candidatRoutes}
       {/* Plus tard : {professeurRoutes} */}
 

@@ -13,4 +13,10 @@ public interface InscriptionRepository extends JpaRepository<Inscription, Long> 
     Page<Inscription> findByValiderFalse(Pageable pageable);
 
     boolean existsByCandidatIdAndSujetId(Long candidatId, Long sujetId);
+
+    Page<Inscription> findBySujetFormationDoctoraleCedId(Long cedId, Pageable pageable);
+
+    List<Inscription> findBySujetFormationDoctoraleCedIdOrderById(Long cedId);
+
+    Page<Inscription> findBySujetFormationDoctoraleIdIn(List<Long> formationIds, Pageable pageable);
 }

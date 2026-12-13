@@ -6,7 +6,8 @@ INSERT INTO auth_group (id, name) VALUES
     (3, 'directeur_labo'),
     (4, 'directeur_ced'),
     (5, 'directeur_pole'),
-    (6, 'directeur_scolarite');
+    (6, 'directeur_scolarite'),
+    (7, 'coordonnateur_formation');
 
 INSERT INTO candidat_pays (id, nom) VALUES
     (1, 'Maroc'),
@@ -37,9 +38,9 @@ INSERT INTO auth_user (id, password, last_login, is_superuser, username, first_n
     (7, '$2a$10$dQ0iPO59PPmP.d6UfNlhEe7UUauj3oQdxVkzjHxCA5detTN2ks7wC', NULL, 0, 'candidat3@example.com', 'Imane', 'Fassi',   'candidat3@example.com', 0, 1, NOW());
 
 INSERT INTO auth_user_groups (user_id, group_id) VALUES
-    (1, 5), (1, 4),
+    (1, 5), (1, 4), (1, 7),
     (2, 6),
-    (3, 2),
+    (3, 2), (3, 7),
     (4, 2), (4, 3),
     (5, 1), (6, 1), (7, 1);
 
@@ -56,9 +57,9 @@ INSERT INTO professeur_laboratoire (id, nomLaboratoire, description, pathImage, 
 
 UPDATE professeur_professeur SET labo_id = 1 WHERE id IN (1, 2, 3);
 
-INSERT INTO professeur_formationdoctorale (id, pathImage, initiale, titre, axeDeRecherche, dateAccreditation, ced_id, etablissement_id) VALUES
-    (1, NULL, 'IA', 'Informatique et Applications', 'Intelligence artificielle, données, systèmes distribués', '2023-09-01', 1, 'FSDM'),
-    (2, NULL, 'PM', 'Physique et Matériaux',        'Matériaux, énergie, nanotechnologies',                    '2023-09-01', 1, 'FSDM');
+INSERT INTO professeur_formationdoctorale (id, pathImage, initiale, titre, axeDeRecherche, dateAccreditation, ced_id, etablissement_id, coordonnateur_id) VALUES
+    (1, NULL, 'IA', 'Informatique et Applications', 'Intelligence artificielle, données, systèmes distribués', '2023-09-01', 1, 'FSDM', 1),
+    (2, NULL, 'PM', 'Physique et Matériaux',        'Matériaux, énergie, nanotechnologies',                    '2023-09-01', 1, 'FSDM', 2);
 
 INSERT INTO professeur_sujet (id, titre, description, publier, coDirecteur_id, formationDoctorale_id, professeur_id) VALUES
     (1, 'Apprentissage profond pour l''imagerie médicale', 'Détection de pathologies sur images IRM.',   1, 2,    1, 3),

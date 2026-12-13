@@ -36,4 +36,8 @@ public class FormationDoctorale {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "etablissement_id")
     private Etablissement etablissement;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "coordonnateur_id")
+    private Professeur coordonnateur;
 }

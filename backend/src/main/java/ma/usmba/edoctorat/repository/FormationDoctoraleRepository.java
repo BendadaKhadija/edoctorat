@@ -7,4 +7,6 @@ import java.util.List;
 public interface FormationDoctoraleRepository extends JpaRepository<FormationDoctorale, Long> {
 
     List<FormationDoctorale> findByCedId(Long cedId);
+
+    List<FormationDoctorale> findByCoordonnateurId(Long professeurId);
 }

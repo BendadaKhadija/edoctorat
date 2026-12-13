@@ -8,6 +8,7 @@ Responsable : **Personne 2**. Ce guide dit comment utiliser la sécurité dans v
 | --- | --- | --- |
 | `POST /api/token/` | `auth/AuthController` | `{username, password}` → `{access, refresh}` (candidats seulement) |
 | `POST /api/token/refresh/` | `auth/AuthController` | `{refresh}` → `{access}` |
+| `GET /oauth2/authorization/google` | Spring Security | connexion Google du personnel (voir plus bas) |
 | `GET /api/get-user-info/` | `auth/AuthController` | `{nom, prenom, email, pathPhoto, groups, misc}` |
 | `JwtAuthenticationFilter` | `security/` | lit `Authorization: Bearer ...` et place l'utilisateur dans le SecurityContext |
 | `CurrentUserService` | `security/` | `getCurrentUser()`, `getCurrentCandidat()`, `getCurrentProfesseur()` |
@@ -26,6 +27,27 @@ app.jwt.secret=une-longue-phrase-secrete-d-au-moins-32-caracteres
 ```
 
 Sans cette ligne le backend démarre quand même, mais les jetons ne survivent pas à un redémarrage.
+
+Pour la connexion Google (facultatif : sans ces lignes, le backend démarre sans OAuth2),
+demandez le client-id et le secret à Khadija en privé (jamais sur un groupe ni dans Git) :
+
+```properties
+spring.security.oauth2.client.registration.google.client-id=...
+spring.security.oauth2.client.registration.google.client-secret=...
+spring.security.oauth2.client.registration.google.scope=openid,email,profile
+```
+
+## Connexion du personnel avec Google (OAuth2)
+
+1. Le bouton « Personnel » de `/connexion` ouvre `http://localhost:8443/oauth2/authorization/google`.
+2. Google demande le compte, puis revient sur `/login/oauth2/code/google` (backend).
+3. `OAuth2LoginHandler` cherche l'email Google dans `auth_user` :
+   - connu, actif, avec un rôle du personnel → jetons JWT, retour vers React `/oauth2/callback#access=...&refresh=...` ;
+   - sinon → retour vers `/connexion?erreur=...`.
+4. `/oauth2/callback` garde les jetons et ouvre l'espace du rôle (`/professeur`, `/directeur-labo`, `/pole/sujets`).
+
+Les rôles viennent de notre base, pas de Google. L'application Google est en mode « Test » :
+seuls les 4 Gmail de l'équipe (ceux de `data.sql`) peuvent se connecter.
 
 ## Mode dev et vraie sécurité
 
@@ -90,4 +112,4 @@ curl -X POST http://localhost:8443/api/token/ -H "Content-Type: application/json
 curl http://localhost:8443/api/get-user-info/ -H "Authorization: Bearer <access>"
 ```
 
-Le personnel (mot de passe `!` dans `data.sql`) ne peut pas se connecter par mot de passe : ce sera OAuth2 (Google), prochaine étape.
+Le personnel (mot de passe `!` dans `data.sql`) ne peut pas se connecter par mot de passe : il utilise le bouton Google.

@@ -1,4 +1,6 @@
 import { NavLink, Outlet } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { useTheme } from '@mui/material/styles';
 import AppBar from '@mui/material/AppBar';
 import Avatar from '@mui/material/Avatar';
 import Box from '@mui/material/Box';
@@ -10,43 +12,52 @@ import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
 import Toolbar from '@mui/material/Toolbar';
 import Typography from '@mui/material/Typography';
-
+import useAuth from '../auth/useAuth';
+import LanguageSwitcher from '../components/LanguageSwitcher';
 import logo from '../assets/images/usmba-logo-mini.png';
 
 const LARGEUR_MENU = 260;
 
-/**
- * Gabarit du tableau de bord, commun a tous les roles.
- * titre : le texte affiche en haut
- * menu  : [{ chemin, libelle, icone }]
- */
-export default function DashboardLayout({ titre, menu }) {
+export default function DashboardLayout({ titreCle, titre, menu }) {
+  const { t } = useTranslation();
+  const theme = useTheme();
+    const { utilisateur, logout } = useAuth();
+  const nomAffiche = utilisateur
+    ? `${utilisateur.prenom ?? ''} ${utilisateur.nom ?? ''}`.trim()
+    : '';
+
+  // MUI 9 ne retourne plus le Drawer tout seul : on lui dit le cote.
+  const cote = theme.direction === 'rtl' ? 'right' : 'left';
+
   return (
     <Box sx={{ display: 'flex', minHeight: '100vh' }}>
-
-      {/* Barre du haut */}
-      <AppBar position="fixed" sx={{ zIndex: (t) => t.zIndex.drawer + 1 }}>
+      <AppBar position="fixed" sx={{ zIndex: (th) => th.zIndex.drawer + 1 }}>
         <Toolbar>
           <Box
             component="img"
             src={logo}
             alt="USMBA"
-            sx={{ height: 36, mr: 2, bgcolor: 'white', borderRadius: 1, p: 0.5 }}
+            sx={{ height: 36, marginInlineEnd: 2, bgcolor: 'white', borderRadius: 1, p: 0.5 }}
           />
-          <Typography variant="h6" sx={{ flexGrow: 1 }}>
-            {titre}
+           <Typography variant="h6" sx={{ flexGrow: 1 }}>
+            {titreCle ? t(titreCle, titre) : titre}
           </Typography>
-          <Avatar sx={{ width: 32, height: 32, mr: 1 }} />
-          <Typography sx={{ mr: 2, display: { xs: 'none', sm: 'block' } }}>
-            Salma Amrani
+
+          <LanguageSwitcher surFondSombre />
+
+                    <Avatar src={utilisateur?.pathPhoto || undefined} sx={{ width: 32, height: 32, mx: 1 }} />
+          <Typography sx={{ marginInlineEnd: 2, display: { xs: 'none', sm: 'block' } }}>
+            {nomAffiche}
           </Typography>
-          <Button color="inherit">Deconnexion</Button>
+          <Button color="inherit" onClick={logout}>
+            {t('candidat.deconnexion', 'Deconnexion')}
+          </Button>
         </Toolbar>
       </AppBar>
 
-      {/* Menu de gauche */}
       <Drawer
         variant="permanent"
+        anchor={cote}
         sx={{
           width: LARGEUR_MENU,
           flexShrink: 0,
@@ -63,20 +74,22 @@ export default function DashboardLayout({ titre, menu }) {
               sx={{
                 '&.active': {
                   bgcolor: 'action.selected',
-                  borderRight: 3,
+                  borderInlineEnd: 3,
                   borderColor: 'primary.main',
                 },
               }}
             >
-              <ListItemIcon>{item.icone}</ListItemIcon>
-              <ListItemText primary={item.libelle} />
+              <ListItemIcon sx={{ minWidth: 40 }}>{item.icone}</ListItemIcon>
+              <ListItemText primary={item.cle ? t(item.cle, item.libelle) : item.libelle} />
             </ListItemButton>
           ))}
         </List>
       </Drawer>
 
-      {/* Contenu de la page */}
-      <Box component="main" sx={{ flexGrow: 1, p: 3, bgcolor: 'background.default' }}>
+      <Box
+        component="main"
+        sx={{ flexGrow: 1, minWidth: 0, p: 3, bgcolor: 'background.default' }}
+      >
         <Toolbar />
         <Outlet />
       </Box>

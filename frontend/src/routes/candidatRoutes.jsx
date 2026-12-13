@@ -15,19 +15,20 @@ import SujetsChoisis from '../pages/candidat/SujetsChoisis';
 import Notifications from '../pages/candidat/Notifications';
 import Profil from '../pages/candidat/Profil';
 
+// cle = cle de traduction ; libelle = texte affiche si la cle n existe pas
 const menuCandidat = [
-  { chemin: '/candidat/infos',          libelle: 'Mes informations', icone: <PersonIcon /> },
-  { chemin: '/candidat/parcours',       libelle: 'Mon parcours',     icone: <SchoolIcon /> },
-  { chemin: '/candidat/postuler',       libelle: 'Postuler',         icone: <SearchIcon /> },
-  { chemin: '/candidat/sujets-choisis', libelle: 'Sujets choisis',   icone: <BookmarkIcon /> },
-  { chemin: '/candidat/notifications',  libelle: 'Notifications',    icone: <NotificationsIcon /> },
-  { chemin: '/candidat/profil',         libelle: 'Mon profil',       icone: <BadgeIcon /> },
+  { chemin: '/candidat/infos',          cle: 'candidat.informations_personnels', libelle: 'Mes informations', icone: <PersonIcon /> },
+  { chemin: '/candidat/parcours',       cle: 'candidat.parcours.parcours',       libelle: 'Mon parcours',     icone: <SchoolIcon /> },
+  { chemin: '/candidat/postuler',       cle: 'candidat.postuler',                libelle: 'Postuler',         icone: <SearchIcon /> },
+  { chemin: '/candidat/sujets-choisis', cle: 'candidat.sujets_choisis',          libelle: 'Sujets choisis',   icone: <BookmarkIcon /> },
+  { chemin: '/candidat/notifications',  cle: 'candidat.notifications',           libelle: 'Notifications',    icone: <NotificationsIcon /> },
+  { chemin: '/candidat/profil',         cle: 'candidat.profil',                  libelle: 'Mon profil',       icone: <BadgeIcon /> },
 ];
 
 const candidatRoutes = (
   <Route
     path="/candidat"
-    element={<DashboardLayout titre="Espace candidat" menu={menuCandidat} />}
+    element={<DashboardLayout titreCle="candidat.espace" titre="Espace candidat" menu={menuCandidat} />}
   >
     <Route index element={<Infos />} />
     <Route path="infos" element={<Infos />} />

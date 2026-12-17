@@ -16,11 +16,20 @@ public class Examiner {
 
     private String decision;
 
-    @Column(nullable = false)
+    @Column(name = "noteDossier")
     private Float noteDossier;
 
-    @Column(nullable = false)
+    @Column(name = "noteEntretien")
     private Integer noteEntretien;
+
+    @Column(name = "noteEcrite")
+    private Integer noteEcrite;
+
+    @Column(name = "langueDossier", length = 50)
+    private String langueDossier;
+
+    @Column(name = "langueEntretien", length = 50)
+    private String langueEntretien;
 
     @Column(nullable = false, columnDefinition = "TINYINT(1)")
     private Boolean publier = false;

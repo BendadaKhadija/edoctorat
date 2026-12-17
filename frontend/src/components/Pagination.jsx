@@ -5,12 +5,13 @@ import TablePagination from '@mui/material/TablePagination';
  * count  : nombre total de resultats (le "count" renvoye par le backend)
  * onChange(nouveauLimit, nouveauOffset)
  */
-export default function Pagination({ count, limit, offset, onChange }) {
+export default function Pagination({ count, limit, offset, onChange, disabled = false }) {
   const page = limit > 0 ? Math.floor(offset / limit) : 0;
 
   return (
     <TablePagination
       component="div"
+      disabled={disabled}
       count={count}
       page={page}
       rowsPerPage={limit}

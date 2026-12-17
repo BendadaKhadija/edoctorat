@@ -20,7 +20,12 @@ const LARGEUR_MENU = 260;
  * titre : le texte affiche en haut
  * menu  : [{ chemin, libelle, icone }]
  */
-export default function DashboardLayout({ titre, menu }) {
+export default function DashboardLayout({
+  titre,
+  menu,
+  nomUtilisateur = 'Salma Amrani',
+  onDeconnexion,
+}) {
   return (
     <Box sx={{ display: 'flex', minHeight: '100vh' }}>
 
@@ -38,9 +43,9 @@ export default function DashboardLayout({ titre, menu }) {
           </Typography>
           <Avatar sx={{ width: 32, height: 32, mr: 1 }} />
           <Typography sx={{ mr: 2, display: { xs: 'none', sm: 'block' } }}>
-            Salma Amrani
+            {nomUtilisateur}
           </Typography>
-          <Button color="inherit">Deconnexion</Button>
+          <Button color="inherit" onClick={onDeconnexion}>Deconnexion</Button>
         </Toolbar>
       </AppBar>
 

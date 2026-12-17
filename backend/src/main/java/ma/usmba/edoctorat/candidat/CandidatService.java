@@ -2,15 +2,19 @@ package ma.usmba.edoctorat.candidat;
 
 import ma.usmba.edoctorat.candidat.dto.CandidatInfoDto;
 import ma.usmba.edoctorat.candidat.dto.DiplomeDto;
+import ma.usmba.edoctorat.candidat.dto.DiplomeRequest;
 import ma.usmba.edoctorat.candidat.dto.NotificationDto;
 import ma.usmba.edoctorat.candidat.dto.PostulerDto;
 import ma.usmba.edoctorat.candidat.dto.PostulerRequest;
 import ma.usmba.edoctorat.candidat.dto.SujetDto;
 import ma.usmba.edoctorat.common.BusinessException;
+import ma.usmba.edoctorat.common.FileStorageService;
 import ma.usmba.edoctorat.common.OffsetPageRequest;
 import ma.usmba.edoctorat.common.PageResponse;
 import ma.usmba.edoctorat.common.ResourceNotFoundException;
+import ma.usmba.edoctorat.entity.Annexe;
 import ma.usmba.edoctorat.entity.Candidat;
+import ma.usmba.edoctorat.entity.Diplome;
 import ma.usmba.edoctorat.entity.Postuler;
 import ma.usmba.edoctorat.entity.Sujet;
 import ma.usmba.edoctorat.repository.CalendrierRepository;
@@ -25,6 +29,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -34,12 +39,17 @@ import java.util.List;
 @Transactional(readOnly = true)
 public class CandidatService {
 
+    /** Types d annexes, repris de l ancien front (TypeAnnexeEnum). */
+    private static final String ANNEXE_DIPLOME = "diplome";
+    private static final String ANNEXE_RELEVE = "releve";
+
     private final CurrentUserService utilisateurCourant;
     private final SujetRepository sujetRepository;
     private final DiplomeRepository diplomeRepository;
     private final PostulerRepository postulerRepository;
     private final NotificationRepository notificationRepository;
     private final CalendrierRepository calendrierRepository;
+    private final FileStorageService fileStorageService;
 
     @Value("${app.max-sujet-postuler:3}")
     private int maxSujetPostuler;
@@ -49,13 +59,15 @@ public class CandidatService {
                            DiplomeRepository diplomeRepository,
                            PostulerRepository postulerRepository,
                            NotificationRepository notificationRepository,
-                           CalendrierRepository calendrierRepository) {
+                           CalendrierRepository calendrierRepository,
+                           FileStorageService fileStorageService) {
         this.utilisateurCourant = utilisateurCourant;
         this.sujetRepository = sujetRepository;
         this.diplomeRepository = diplomeRepository;
         this.postulerRepository = postulerRepository;
         this.notificationRepository = notificationRepository;
         this.calendrierRepository = calendrierRepository;
+        this.fileStorageService = fileStorageService;
     }
 
     private Long monId() {
@@ -93,6 +105,101 @@ public class CandidatService {
     /** GET /api/get-candidat-notifications/ */
     public List<NotificationDto> mesNotifications() {
         return notificationRepository.findByCandidatId(monId()).stream().map(NotificationDto::from).toList();
+    }
+
+    // ------------------------------------------------------------------ parcours
+
+    /** POST /api/candidat-parcours/ */
+    @Transactional
+    public DiplomeDto ajouterDiplome(DiplomeRequest requete,
+                                     MultipartFile diplomeFile,
+                                     MultipartFile releveFile) {
+        Candidat moi = utilisateurCourant.getCurrentCandidat();
+
+        // Un seul diplome par type : on ne passe pas deux fois le baccalaureat.
+        boolean dejaPresent = diplomeRepository.findByCandidatId(moi.getId()).stream()
+                .anyMatch(d -> requete.type().equalsIgnoreCase(d.getType()));
+        if (dejaPresent) {
+            throw new BusinessException(HttpStatus.CONFLICT,
+                    "Vous avez deja enregistre un diplome de type " + requete.type() + ".");
+        }
+
+        Diplome diplome = new Diplome();
+        diplome.setCandidat(moi);
+        appliquer(requete, diplome);
+        remplacerAnnexe(diplome, ANNEXE_DIPLOME, diplomeFile);
+        remplacerAnnexe(diplome, ANNEXE_RELEVE, releveFile);
+
+        return DiplomeDto.from(diplomeRepository.save(diplome));
+    }
+
+    /** PUT /api/candidat-parcours/{id}/ */
+    @Transactional
+    public DiplomeDto modifierDiplome(Long id, DiplomeRequest requete,
+                                      MultipartFile diplomeFile, MultipartFile releveFile) {
+        Diplome diplome = monDiplome(id);
+        appliquer(requete, diplome);
+        // Fichier absent = on garde l ancien.
+        remplacerAnnexe(diplome, ANNEXE_DIPLOME, diplomeFile);
+        remplacerAnnexe(diplome, ANNEXE_RELEVE, releveFile);
+
+        return DiplomeDto.from(diplomeRepository.save(diplome));
+    }
+
+    /** DELETE /api/candidat-parcours/{id}/ */
+    @Transactional
+    public void supprimerDiplome(Long id) {
+        Diplome diplome = monDiplome(id);
+        // On efface aussi les PDF du disque, sinon ils restent orphelins dans uploads/.
+        diplome.getAnnexes().forEach(a -> fileStorageService.delete(a.getPathFile()));
+        diplomeRepository.delete(diplome);
+    }
+
+    /** Retrouve un diplome en verifiant qu il appartient bien au candidat connecte. */
+    private Diplome monDiplome(Long id) {
+        Diplome diplome = diplomeRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Diplome introuvable : " + id));
+
+        if (!diplome.getCandidat().getId().equals(monId())) {
+            throw new BusinessException(HttpStatus.FORBIDDEN, "Ce diplome n est pas le votre.");
+        }
+        return diplome;
+    }
+
+    /** Recopie les champs du formulaire dans l entite. */
+    private static void appliquer(DiplomeRequest r, Diplome d) {
+        d.setIntitule(r.intitule());
+        d.setType(r.type());
+        d.setDateCommission(r.dateCommission());
+        d.setMention(r.mention());
+        d.setPays(r.pays());
+        d.setEtablissement(r.etablissement());
+        d.setSpecialite(r.specialite());
+        d.setVille(r.ville());
+        d.setProvince(r.province());
+        d.setMoyenGenerale(r.moyenGenerale());
+    }
+
+    /** Enregistre le fichier et remplace l annexe de ce type. Aucun fichier envoye : on ne touche a rien. */
+    private void remplacerAnnexe(Diplome diplome, String typeAnnexe, MultipartFile fichier) {
+        if (fichier == null || fichier.isEmpty()) {
+            return;
+        }
+
+        diplome.getAnnexes().removeIf(ancienne -> {
+            if (typeAnnexe.equals(ancienne.getTypeAnnexe())) {
+                fileStorageService.delete(ancienne.getPathFile());
+                return true;
+            }
+            return false;
+        });
+
+        Annexe annexe = new Annexe();
+        annexe.setDiplome(diplome);
+        annexe.setTypeAnnexe(typeAnnexe);
+        annexe.setTitre(typeAnnexe + " - " + diplome.getType());
+        annexe.setPathFile(fileStorageService.store(fichier, "diplomes"));
+        diplome.getAnnexes().add(annexe);
     }
 
     // ------------------------------------------------------------- candidatures

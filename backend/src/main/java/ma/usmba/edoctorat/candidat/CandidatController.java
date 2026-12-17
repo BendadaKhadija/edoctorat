@@ -3,21 +3,26 @@ package ma.usmba.edoctorat.candidat;
 import jakarta.validation.Valid;
 import ma.usmba.edoctorat.candidat.dto.CandidatInfoDto;
 import ma.usmba.edoctorat.candidat.dto.DiplomeDto;
+import ma.usmba.edoctorat.candidat.dto.DiplomeRequest;
 import ma.usmba.edoctorat.candidat.dto.NotificationDto;
 import ma.usmba.edoctorat.candidat.dto.PostulerDto;
 import ma.usmba.edoctorat.candidat.dto.PostulerRequest;
 import ma.usmba.edoctorat.candidat.dto.SujetDto;
 import ma.usmba.edoctorat.common.PageResponse;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -44,10 +49,35 @@ public class CandidatController {
         return candidatService.sujetsPublies(limit, offset, formationDoctorale);
     }
 
+    // --------------------------------------------------------------- parcours
+
     @GetMapping("/candidat-parcours/")
     public List<DiplomeDto> monParcours() {
         return candidatService.monParcours();
     }
+
+    @PostMapping(path = "/candidat-parcours/", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public DiplomeDto ajouterDiplome(@Valid @ModelAttribute DiplomeRequest requete,
+                                     @RequestParam(required = false) MultipartFile diplomeFile,
+                                     @RequestParam(required = false) MultipartFile releveFile) {
+        return candidatService.ajouterDiplome(requete, diplomeFile, releveFile);
+    }
+
+    @PutMapping(path = "/candidat-parcours/{id}/", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public DiplomeDto modifierDiplome(@PathVariable Long id,
+                                      @Valid @ModelAttribute DiplomeRequest requete,
+                                      @RequestParam(required = false) MultipartFile diplomeFile,
+                                      @RequestParam(required = false) MultipartFile releveFile) {
+        return candidatService.modifierDiplome(id, requete, diplomeFile, releveFile);
+    }
+
+    @DeleteMapping("/candidat-parcours/{id}/")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void supprimerDiplome(@PathVariable Long id) {
+        candidatService.supprimerDiplome(id);
+    }
+
+    // ----------------------------------------------------------- candidatures
 
     @GetMapping("/candidat-postules/")
     public List<PostulerDto> mesCandidatures() {

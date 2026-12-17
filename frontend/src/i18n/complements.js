@@ -1,0 +1,86 @@
+// Cles absentes des JSON repris de l ancien projet Angular.
+export const complements = {
+  fr: {
+    candidat: {
+      espace: 'Espace candidat',
+      sujets_choisis: 'Sujets choisis',
+      profil: 'Mon profil',
+      parcours_: {
+        sujet: 'Sujet',
+        professeur: 'Directeur de these',
+        'formation doctorale': 'Formation doctorale',
+        action: 'Action',
+      },
+      pages: {
+        postule_le: 'Postule le',
+        ajouter_diplome: 'Ajouter un diplome',
+        parcours_vide: 'Les diplomes (bac, licence, master...) viendront ici.',
+        notifications_vide: 'Vous n avez aucune notification pour le moment.',
+        profil_vide: 'Le recapitulatif imprimable de votre candidature viendra ici.',
+        convocation: 'Convocation a l entretien',
+        resultat: 'Resultat',
+        s_inscrire: 'S inscrire',
+        inscription_attention:
+          'Attention : vous inscrire sur ce sujet annulera vos autres admissions. Les sujets liberes passeront a la liste d attente.',
+        imprimer: 'Imprimer',
+        aucun_diplome: 'Aucun diplome enregistre.',
+      },
+    },
+    commun: {
+      lignes_par_page: 'Lignes par page',
+      sur: 'sur',
+      annuler: 'Annuler',
+      confirmer: 'Confirmer',
+      fermer: 'Fermer',
+      detail: 'Detail',
+      retirer: 'Retirer',
+      enregistrer: 'Enregistrer',
+      aucun_resultat: 'Aucun resultat',
+      documents: 'Documents',
+      televerser_cv: 'Televerser mon CV',
+      description: 'Description',
+    },
+  },
+
+  ar: {
+    candidat: {
+      espace: 'فضاء المترشح',
+      sujets_choisis: 'المواضيع المختارة',
+      profil: 'ملفي الشخصي',
+      parcours_: {
+        sujet: 'الموضوع',
+        professeur: 'الأستاذ المشرف',
+        'formation doctorale': 'التكوين الدكتورالي',
+        action: 'إجراء',
+      },
+      pages: {
+        postule_le: 'تاريخ الترشيح',
+        ajouter_diplome: 'إضافة شهادة',
+        parcours_vide: 'ستظهر هنا الشهادات (البكالوريا، الإجازة، الماستر...).',
+        notifications_vide: 'لا توجد إشعارات حاليا.',
+        profil_vide: 'سيظهر هنا الملخص القابل للطباعة لترشيحك.',
+        convocation: 'استدعاء للمقابلة',
+        resultat: 'النتيجة',
+        s_inscrire: 'التسجيل',
+        inscription_attention:
+          'تنبيه: تسجيلك في هذا الموضوع سيلغي قبولك في المواضيع الأخرى، وستنتقل المواضيع المحررة إلى لائحة الانتظار.',
+        imprimer: 'طباعة',
+        aucun_diplome: 'لا توجد شهادات مسجلة.',
+      },
+    },
+    commun: {
+      lignes_par_page: 'عدد الأسطر في الصفحة',
+      sur: 'من',
+      annuler: 'إلغاء',
+      confirmer: 'تأكيد',
+      fermer: 'إغلاق',
+      detail: 'التفاصيل',
+      retirer: 'سحب',
+      enregistrer: 'حفظ',
+      aucun_resultat: 'لا توجد نتائج',
+      documents: 'الوثائق',
+      televerser_cv: 'تحميل سيرتي الذاتية',
+      description: 'الوصف',
+    },
+  },
+};

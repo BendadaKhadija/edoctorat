@@ -1,5 +1,8 @@
 package ma.usmba.edoctorat.security;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -13,6 +16,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
@@ -39,8 +43,11 @@ public class SecurityConfig {
             "/api/formation-doctorale/", "/api/get_labo_candidat/", "/api/get-calendrier/",
             "/api/confirm-email/", "/api/verify-token/", "/api/register/candidat/",
             "/api/request-password-reset/", "/api/perform-password-reset/",
-            "/media/**", "/error"
+            "/media/**", "/error",
+            "/oauth2/authorization/**", "/login/oauth2/code/**"   // aller-retour avec Google
     };
+
+    private static final Logger log = LoggerFactory.getLogger(SecurityConfig.class);
 
     @Value("${app.security.dev-mode:true}")
     private boolean devMode;
@@ -50,7 +57,9 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http, JwtService jwtService,
-                                           SecurityErrorWriter erreurs) throws Exception {
+                                           SecurityErrorWriter erreurs, ObjectProvider<OAuth2LoginHandler> oauth2Handlers,
+                                           ObjectProvider<ClientRegistrationRepository> clientsGoogle)
+            throws Exception {
         http
                 .csrf(csrf -> csrf.disable())                       // API REST avec jeton : pas de CSRF
                 .cors(Customizer.withDefaults())                    // utilise corsConfigurationSource() plus bas
@@ -64,6 +73,18 @@ public class SecurityConfig {
                                 erreurs.ecrire(res, 403, "Accès refusé")))              // mauvais rôle
                 .addFilterBefore(new JwtAuthenticationFilter(jwtService, erreurs),
                         UsernamePasswordAuthenticationFilter.class);
+
+        // Connexion Google du personnel : /oauth2/authorization/google → Google → /login/oauth2/code/google.
+        // Seulement si client-id/client-secret sont dans application-local.properties,
+        // sinon l'application démarre quand même (sans le bouton Google).
+        OAuth2LoginHandler oauth2Handler = oauth2Handlers.getIfAvailable(); // absent dans certains tests
+        if (clientsGoogle.getIfAvailable() != null && oauth2Handler != null) {
+            http.oauth2Login(oauth -> oauth
+                    .successHandler(oauth2Handler)
+                    .failureHandler(oauth2Handler));
+        } else {
+            log.warn("Pas de client Google configuré : la connexion du personnel (OAuth2) est désactivée");
+        }
 
         if (devMode) {
             http.authorizeHttpRequests(auth -> auth.anyRequest().permitAll());

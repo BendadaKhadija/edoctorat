@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import TablePagination from '@mui/material/TablePagination';
 
 /**
@@ -6,6 +7,7 @@ import TablePagination from '@mui/material/TablePagination';
  * onChange(nouveauLimit, nouveauOffset)
  */
 export default function Pagination({ count, limit, offset, onChange, disabled = false }) {
+  const { t } = useTranslation();
   const page = limit > 0 ? Math.floor(offset / limit) : 0;
 
   return (
@@ -18,8 +20,10 @@ export default function Pagination({ count, limit, offset, onChange, disabled = 
       rowsPerPageOptions={[5, 10, 25, 50]}
       onPageChange={(e, nouvellePage) => onChange(limit, nouvellePage * limit)}
       onRowsPerPageChange={(e) => onChange(parseInt(e.target.value, 10), 0)}
-      labelRowsPerPage="Lignes par page"
-      labelDisplayedRows={({ from, to, count }) => `${from}–${to} sur ${count}`}
+      labelRowsPerPage={t('commun.lignes_par_page', 'Lignes par page')}
+      labelDisplayedRows={({ from, to, count: total }) =>
+        `${from}–${to} ${t('commun.sur', 'sur')} ${total}`
+      }
     />
   );
 }

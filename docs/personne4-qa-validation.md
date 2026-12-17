@@ -9,11 +9,7 @@ installé et vérifié est en version 8.0.46. Aucune connexion au port 3306 n'a
 
 Sur cette base neuve, `schema.sql` a été exécuté uniquement lors de
 l'initialisation initiale. La migration `migration_commission_workflow.sql` a
-été appliquée puis rejouée avec succès; `migration_professor_google_oauth.sql`
-a ensuite créé les tables `auth_google_identity` et
-`auth_google_login_code`. Les tables OAuth sont InnoDB, avec unicité de
-`google_subject`, de `auth_user_id` et du hash de code, ainsi que les clés
-étrangères vers `auth_user`. Le schéma des sélections, évaluations et
+été appliquée puis rejouée avec succès. Le schéma des sélections, évaluations et
 notifications a aussi été inspecté. Aucune donnée métier personnelle ou fixture
 n'a été insérée.
 
@@ -45,49 +41,14 @@ l'autorisation d'utilisation.
 
 ## OAuth personnel Google
 
-L'intégration est préparée mais aucun login Google réel n'a été exécuté.
-Spring Security active le client OIDC uniquement quand ces variables sont
-présentes et que `app.security.dev-mode=false` :
-
-- `GOOGLE_CLIENT_ID`
-- `GOOGLE_CLIENT_SECRET`
-- `GOOGLE_REDIRECT_URI`, qui doit correspondre exactement à l'URI autorisée
-  dans la console Google et au callback Spring
-  `/login/oauth2/code/google` (par exemple avec l'hôte et le protocole QA
-  enregistrés par l'institution).
-
-Le parcours préparé est :
-
-1. Le frontend vérifie `GET /api/auth/oauth2/google/status/`; le bouton du
-   personnel reste désactivé si OAuth n'est pas configuré ou si l'API est
-   indisponible.
-2. Le navigateur commence par `/oauth2/authorization/google`. Spring Security
-   valide le retour OIDC et l'identité signée; le `sub` Google est associé à un
-   compte existant via `auth_google_identity`, sans création automatique et
-   sans attribution fondée sur le domaine email.
-3. Le compte doit être actif et avoir le groupe Professeur en base. Les rôles
-   supplémentaires sont relus des groupes existants. Un code aléatoire
-   éphémère, à usage unique et stocké sous forme de hash, est transmis dans le
-   fragment d'URL; le frontend le retire de l'historique et appelle
-   `POST /api/auth/oauth2/google/exchange/`. Les JWT applicatifs ne sont jamais
-   placés dans une URL.
-4. Le frontend utilise `connecterAvecJetons`, charge le profil, active le rôle
-   Professeur et redirige vers son tableau de bord. Le logout existant efface
-   les jetons locaux; le système JWT actuel ne fournit pas de révocation serveur
-   des refresh tokens.
-
-La migration ne crée aucune liaison Google. Il faut encore que l'établissement
-fournisse les trois valeurs officielles, confirme l'URI de retour et autorise
-la procédure de liaison d'un `sub` Google à un `auth_user` Professeur existant.
-Un administrateur autorisé devra provisionner la liaison après vérification
-institutionnelle. Ne jamais associer par simple correspondance d'email ou de
-domaine.
+La connexion Google du personnel est celle de Personne 2, déjà dans `develop`
+(`security/OAuth2LoginHandler`, page `/oauth2/callback`) : voir `docs/securite.md`.
+La version préparée dans cette branche (`auth/oauth`, tables `auth_google_identity`
+et `auth_google_login_code`) a été retirée lors de la résolution des conflits,
+pour ne garder qu'une seule connexion Google.
 
 ## Tests et commandes exécutés
 
-- Backend : `.\mvnw.cmd -Dtest=GoogleOAuthServiceTest test` — réussi,
-  3 tests, 0 échec. Couvre le lien autorisé, la conservation de rôles multiples
-  et le refus d'un compte/rôle non autorisé ou d'un code déjà consommé.
 - Backend QA : `.\mvnw.cmd -Dtest=EdoctoratApplicationTests test` sous le
   profil `qa` et avec les secrets QA uniquement dans l'environnement du
   processus — réussi, 1 test, 0 échec; base effectivement journalisée :

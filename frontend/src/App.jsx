@@ -1,25 +1,31 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
-import Typography from '@mui/material/Typography';
 
-import authRoutes from './routes/authRoutes';
-import candidatRoutes from './routes/candidatRoutes';
-import professeurRoutes from './routes/professeurRoutes';
-import directeurLaboRoutes from './routes/directeurLaboRoutes';
+import PageNotFound from './components/PageNotFound';
+
+import publicRoutes from './routes/publicRoutes';               // Khadija (P2)
+import authRoutes from './routes/authRoutes';                   // Khadija (P2)
+import candidatRoutes from './routes/candidatRoutes';           // moi (P3)
+import poleRoutes from './routes/poleRoutes';                   // Chaymae (P1)
+import cedRoutes from './routes/cedRoutes';                     // Chaymae (P1)
+import coordonnateurRoutes from './routes/coordonnateurRoutes'; // Chaymae (P1)
+import professeurRoutes from './routes/professeurRoutes';       // Hasnae (P4)
+import directeurLaboRoutes from './routes/directeurLaboRoutes'; // Hasnae (P4)
 
 export default function App() {
   return (
     <Routes>
-      <Route path="/" element={<Navigate to="/candidat/infos" replace />} />
+      <Route path="/" element={<Navigate to="/home" replace />} />
 
+      {publicRoutes}
       {authRoutes}
       {candidatRoutes}
+      {poleRoutes}
+      {cedRoutes}
+      {coordonnateurRoutes}
       {professeurRoutes}
       {directeurLaboRoutes}
 
-      <Route
-        path="*"
-        element={<Typography sx={{ p: 4 }}>Page introuvable (404)</Typography>}
-      />
+      <Route path="*" element={<PageNotFound />} />
     </Routes>
   );
 }

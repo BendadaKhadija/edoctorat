@@ -14,6 +14,10 @@ public interface InscriptionRepository extends JpaRepository<Inscription, Long> 
 
     boolean existsByCandidatIdAndSujetId(Long candidatId, Long sujetId);
 
+    List<Inscription> findByCandidatId(Long candidatId);
+
+    boolean existsBySujetId(Long sujetId);
+
     Page<Inscription> findBySujetFormationDoctoraleCedId(Long cedId, Pageable pageable);
 
     List<Inscription> findBySujetFormationDoctoraleCedIdOrderById(Long cedId);

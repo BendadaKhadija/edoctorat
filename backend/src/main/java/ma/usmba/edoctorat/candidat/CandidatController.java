@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import ma.usmba.edoctorat.candidat.dto.CandidatInfoDto;
 import ma.usmba.edoctorat.candidat.dto.DiplomeDto;
 import ma.usmba.edoctorat.candidat.dto.DiplomeRequest;
+import ma.usmba.edoctorat.candidat.dto.InscriptionDto;
 import ma.usmba.edoctorat.candidat.dto.NotificationDto;
 import ma.usmba.edoctorat.candidat.dto.PostulerDto;
 import ma.usmba.edoctorat.candidat.dto.PostulerRequest;
@@ -98,5 +99,9 @@ public class CandidatController {
     @GetMapping("/get-candidat-notifications/")
     public List<NotificationDto> mesNotifications() {
         return candidatService.mesNotifications();
+    }
+    @PostMapping("/add-inscription/{sujetId}/")
+    public InscriptionDto sInscrire(@PathVariable Long sujetId) {
+        return candidatService.sInscrire(sujetId);
     }
 }

@@ -1,5 +1,10 @@
 package ma.usmba.edoctorat.candidat;
-
+import ma.usmba.edoctorat.candidat.dto.InscriptionDto;
+import ma.usmba.edoctorat.common.Decision;
+import ma.usmba.edoctorat.entity.Examiner;
+import ma.usmba.edoctorat.entity.Inscription;
+import ma.usmba.edoctorat.repository.ExaminerRepository;
+import ma.usmba.edoctorat.repository.InscriptionRepository;
 import ma.usmba.edoctorat.candidat.dto.CandidatInfoDto;
 import ma.usmba.edoctorat.candidat.dto.DiplomeDto;
 import ma.usmba.edoctorat.candidat.dto.DiplomeRequest;
@@ -50,6 +55,8 @@ public class CandidatService {
     private final NotificationRepository notificationRepository;
     private final CalendrierRepository calendrierRepository;
     private final FileStorageService fileStorageService;
+    private final InscriptionRepository inscriptionRepository;
+    private final ExaminerRepository examinerRepository;
 
     @Value("${app.max-sujet-postuler:3}")
     private int maxSujetPostuler;
@@ -60,7 +67,9 @@ public class CandidatService {
                            PostulerRepository postulerRepository,
                            NotificationRepository notificationRepository,
                            CalendrierRepository calendrierRepository,
-                           FileStorageService fileStorageService) {
+                           FileStorageService fileStorageService,
+                           InscriptionRepository inscriptionRepository,
+                           ExaminerRepository examinerRepository) {
         this.utilisateurCourant = utilisateurCourant;
         this.sujetRepository = sujetRepository;
         this.diplomeRepository = diplomeRepository;
@@ -68,6 +77,8 @@ public class CandidatService {
         this.notificationRepository = notificationRepository;
         this.calendrierRepository = calendrierRepository;
         this.fileStorageService = fileStorageService;
+        this.inscriptionRepository = inscriptionRepository;
+        this.examinerRepository = examinerRepository;
     }
 
     private Long monId() {
@@ -267,5 +278,57 @@ public class CandidatService {
         }
 
         postulerRepository.delete(candidature);
+    }
+    // -------------------------------------------------------------- inscription
+
+    /**
+     * POST /api/add-inscription/{sujetId}/
+     *
+     * Regle du prof : un candidat peut etre admis sur plusieurs sujets, mais il ne
+     * s inscrit que sur UN seul. En choisissant, il se desiste des autres, dont les
+     * places redeviennent libres pour la liste d attente.
+     */
+    @Transactional
+    public InscriptionDto sInscrire(Long sujetId) {
+        Candidat moi = utilisateurCourant.getCurrentCandidat();
+
+        // 1. Un candidat ne s inscrit que sur un seul sujet.
+        if (!inscriptionRepository.findByCandidatId(moi.getId()).isEmpty()) {
+            throw new BusinessException(HttpStatus.CONFLICT, "Vous etes deja inscrit sur un sujet.");
+        }
+
+        // 2. Il faut etre admis en liste principale sur CE sujet, et le resultat doit etre publie.
+        Examiner admission = examinerRepository.findFirstByCandidatIdAndSujetId(moi.getId(), sujetId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Aucun resultat pour ce sujet : " + sujetId));
+
+        boolean admis = Decision.LISTE_PRINCIPALE.equals(admission.getDecision())
+                && Boolean.TRUE.equals(admission.getValider())
+                && Boolean.TRUE.equals(admission.getPublier());
+
+        if (!admis) {
+            throw new BusinessException(HttpStatus.FORBIDDEN,
+                    "Vous n etes pas admis en liste principale sur ce sujet.");
+        }
+
+        // 3. Un sujet = un seul inscrit.
+        if (inscriptionRepository.existsBySujetId(sujetId)) {
+            throw new BusinessException(HttpStatus.CONFLICT, "Ce sujet est deja pourvu.");
+        }
+
+        Inscription inscription = new Inscription();
+        inscription.setCandidat(moi);
+        inscription.setSujet(admission.getSujet());
+        inscription.setDateDiposeDossier(LocalDate.now());
+        inscription.setValider(false);   // la scolarite validera le dossier au depot
+        Inscription enregistree = inscriptionRepository.save(inscription);
+
+        // 4. Je me desiste de mes autres sujets : leurs places redeviennent libres.
+        List<Postuler> autres = postulerRepository.findByCandidatId(moi.getId()).stream()
+                .filter(p -> !p.getSujet().getId().equals(sujetId))
+                .toList();
+        postulerRepository.deleteAll(autres);
+
+        return InscriptionDto.from(enregistree);
     }
 }

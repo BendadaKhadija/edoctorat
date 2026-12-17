@@ -1,6 +1,10 @@
 package ma.usmba.edoctorat.candidat;
 import ma.usmba.edoctorat.candidat.dto.InscriptionDto;
 import ma.usmba.edoctorat.common.Decision;
+import ma.usmba.edoctorat.candidat.dto.CandidatInfoRequest;
+import ma.usmba.edoctorat.candidat.dto.CandidatProfileDto;
+import ma.usmba.edoctorat.repository.CandidatRepository;
+import ma.usmba.edoctorat.repository.PaysRepository;
 import ma.usmba.edoctorat.entity.Examiner;
 import ma.usmba.edoctorat.entity.Inscription;
 import ma.usmba.edoctorat.repository.ExaminerRepository;
@@ -57,6 +61,8 @@ public class CandidatService {
     private final FileStorageService fileStorageService;
     private final InscriptionRepository inscriptionRepository;
     private final ExaminerRepository examinerRepository;
+    private final PaysRepository paysRepository;
+    private final CandidatRepository candidatRepository;
 
     @Value("${app.max-sujet-postuler:3}")
     private int maxSujetPostuler;
@@ -69,7 +75,9 @@ public class CandidatService {
                            CalendrierRepository calendrierRepository,
                            FileStorageService fileStorageService,
                            InscriptionRepository inscriptionRepository,
-                           ExaminerRepository examinerRepository) {
+                           ExaminerRepository examinerRepository,
+                           PaysRepository paysRepository,
+                           CandidatRepository candidatRepository) {
         this.utilisateurCourant = utilisateurCourant;
         this.sujetRepository = sujetRepository;
         this.diplomeRepository = diplomeRepository;
@@ -79,6 +87,8 @@ public class CandidatService {
         this.fileStorageService = fileStorageService;
         this.inscriptionRepository = inscriptionRepository;
         this.examinerRepository = examinerRepository;
+        this.paysRepository = paysRepository;
+        this.candidatRepository = candidatRepository;
     }
 
     private Long monId() {
@@ -330,5 +340,69 @@ public class CandidatService {
         postulerRepository.deleteAll(autres);
 
         return InscriptionDto.from(enregistree);
+    }
+    // ------------------------------------------------------- informations / dossier
+
+    /** PUT /api/candidat-info/ : le candidat met a jour son dossier. */
+    @Transactional
+    public CandidatInfoDto modifierMesInfos(CandidatInfoRequest r,
+                                            MultipartFile pathPhoto, MultipartFile pathCv) {
+        Candidat moi = utilisateurCourant.getCurrentCandidat();
+
+        // Le CNE identifie le candidat : il ne peut pas prendre celui d un autre.
+        if (!r.cne().equals(moi.getCne()) && candidatRepository.existsByCne(r.cne())) {
+            throw new BusinessException(HttpStatus.CONFLICT,
+                    "Ce CNE est deja utilise par un autre candidat.");
+        }
+
+        moi.setPays(paysRepository.findByNom(r.pays())
+                .orElseThrow(() -> new ResourceNotFoundException("Pays inconnu : " + r.pays())));
+
+        moi.setCne(r.cne());
+        moi.setCin(r.cin());
+        moi.setNomCandidatAr(r.nomCandidatAr());
+        moi.setPrenomCandidatAr(r.prenomCandidatAr());
+        moi.setAdresse(r.adresse());
+        moi.setAdresseAr(r.adresseAr());
+        moi.setSexe(r.sexe());
+        moi.setVilleDeNaissance(r.villeDeNaissance());
+        moi.setVilleDeNaissanceAr(r.villeDeNaissanceAr());
+        moi.setVille(r.ville());
+        moi.setDateDeNaissance(r.dateDeNaissance());
+        moi.setTypeDeHandiCape(r.typeDeHandiCape());
+        moi.setAcademie(r.academie());
+        moi.setTelCandidat(r.telCandidat());
+        moi.setSituationFamiliale(r.situation_familiale());
+        moi.setFonctionaire(Boolean.TRUE.equals(r.fonctionnaire()));
+
+        // Le nom et le prenom vivent sur le compte, pas sur la fiche candidat.
+        moi.getUser().setLastName(r.nom());
+        moi.getUser().setFirstName(r.prenom());
+
+        if (pathPhoto != null && !pathPhoto.isEmpty()) {
+            fileStorageService.delete(moi.getPathPhoto());
+            moi.setPathPhoto(fileStorageService.store(pathPhoto, "photos"));
+        }
+        if (pathCv != null && !pathCv.isEmpty()) {
+            fileStorageService.delete(moi.getPathCv());
+            moi.setPathCv(fileStorageService.store(pathCv, "cv"));
+        }
+
+        return CandidatInfoDto.from(candidatRepository.save(moi));
+    }
+
+    /**
+     * GET /api/get-candidat-profile/{id} : le dossier complet d un candidat.
+     * Appele par les professeurs et les membres de commission.
+     */
+    public CandidatProfileDto profilCandidat(Long candidatId) {
+        Candidat c = candidatRepository.findById(candidatId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Candidat introuvable : " + candidatId));
+
+        List<DiplomeDto> diplomes = diplomeRepository.findByCandidatId(candidatId)
+                .stream().map(DiplomeDto::from).toList();
+
+        return new CandidatProfileDto(CandidatInfoDto.from(c), diplomes);
     }
 }

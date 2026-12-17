@@ -24,6 +24,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
+import ma.usmba.edoctorat.candidat.dto.CandidatInfoRequest;
+import ma.usmba.edoctorat.candidat.dto.CandidatProfileDto;
 
 import java.util.List;
 
@@ -103,5 +105,16 @@ public class CandidatController {
     @PostMapping("/add-inscription/{sujetId}/")
     public InscriptionDto sInscrire(@PathVariable Long sujetId) {
         return candidatService.sInscrire(sujetId);
+    }
+    @PutMapping(path = "/candidat-info/", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public CandidatInfoDto modifierMesInfos(@Valid @ModelAttribute CandidatInfoRequest requete,
+                                            @RequestParam(required = false) MultipartFile pathPhoto,
+                                            @RequestParam(required = false) MultipartFile pathCv) {
+        return candidatService.modifierMesInfos(requete, pathPhoto, pathCv);
+    }
+
+    @GetMapping("/get-candidat-profile/{id}")
+    public CandidatProfileDto profilCandidat(@PathVariable Long id) {
+        return candidatService.profilCandidat(id);
     }
 }

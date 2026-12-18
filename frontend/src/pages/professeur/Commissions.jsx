@@ -11,7 +11,7 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 
 import { messageErreur } from '../../api/axios';
-import { getCommissionsProfesseur } from '../../api/professeurApi';
+import { getCommissionsProfesseur, getEvaluationsProfesseur } from '../../api/professeurApi';
 import { chargerToutesLesPages } from './pagination';
 import DataTable from '../../components/DataTable';
 import Pagination from '../../components/Pagination';
@@ -34,6 +34,37 @@ export default function Commissions() {
   const [offset, setOffset] = useState(0);
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState('');
+  // Candidats examinés par la commission ouverte (un par couple candidat / sujet)
+  const [candidats, setCandidats] = useState([]);
+  const [chargementCandidats, setChargementCandidats] = useState(false);
+
+  useEffect(() => {
+    if (!commissionId) return undefined;
+    const controleur = new AbortController();
+    let actif = true;
+    setChargementCandidats(true);
+    chargerToutesLesPages(
+      (pageLimit, pageOffset, signal) => getEvaluationsProfesseur(pageLimit, pageOffset, signal, { commissionId }),
+      controleur.signal
+    )
+      .then((lignes) => {
+        if (!actif) return;
+        setCandidats([...lignes]
+          .sort((a, b) => (a.sujet?.titre || '').localeCompare(b.sujet?.titre || '', 'fr')));
+      })
+      .catch((cause) => {
+        if (!actif || cause?.code === 'ERR_CANCELED') return;
+        setCandidats([]);
+        setErreur(messageErreur(cause, 'Impossible de charger les candidats de la commission.'));
+      })
+      .finally(() => {
+        if (actif) setChargementCandidats(false);
+      });
+    return () => {
+      actif = false;
+      controleur.abort();
+    };
+  }, [commissionId]);
 
   useEffect(() => {
     const controleur = new AbortController();
@@ -115,32 +146,65 @@ export default function Commissions() {
     return (
       <PageProfesseur
         icone={<EventNoteOutlinedIcon />}
-        titre="Sujets de la commission"
+        titre="Candidats de la commission"
         description={commission ? `${dateFr(commission.dateCommission)} · ${commission.lieu || 'Lieu non renseigné'}` : `Commission ${commissionId}`}
       >
-        <CommissionProgress etapeActive={1} />
+        <CommissionProgress etapeActive={2} />
         {erreur && <Alert severity="error">{erreur}</Alert>}
-        <DataTable
-          colonnes={[
-            { cle: 'titre', libelle: 'Sujet' },
-            {
-              cle: 'action',
-              libelle: 'Candidats',
-              rendu: (sujet) => (
-                <Button
-                  component={Link}
-                  to={`/professeur/commissions/${commissionId}/sujets/${sujet.id}`}
-                  size="small"
-                >
-                  Examiner
-                </Button>
-              ),
-            },
-          ]}
-          lignes={commission?.sujets || []}
-          chargement={chargement}
-          messageVide="Aucun sujet associé à cette commission."
-        />
+        <Paper variant="outlined" sx={{ p: { xs: 1, sm: 2 } }}>
+          <DataTable
+            colonnes={[
+              {
+                cle: 'candidat',
+                libelle: 'Candidat',
+                rendu: (ligne) => (
+                  <Stack>
+                    <Typography variant="body2" fontWeight={600}>
+                      {[ligne.candidat?.prenom, ligne.candidat?.nom].filter(Boolean).join(' ') || '—'}
+                    </Typography>
+                    <Typography variant="caption" color="text.secondary">{ligne.candidat?.cne || ''}</Typography>
+                  </Stack>
+                ),
+              },
+              { cle: 'sujet', libelle: 'Sujet', rendu: (ligne) => ligne.sujet?.titre || '—' },
+              { cle: 'noteDossier', libelle: 'Note de dossier', rendu: (ligne) => ligne.noteDossier ?? '—' },
+              {
+                cle: 'decision',
+                libelle: 'Décision',
+                rendu: (ligne) => ligne.decision
+                  ? <Chip size="small" label={ligne.decision} color={ligne.valider ? 'success' : 'default'} variant="outlined" />
+                  : 'En attente',
+              },
+              {
+                cle: 'action',
+                libelle: 'Actions',
+                rendu: (ligne) => (
+                  <Stack direction="row" spacing={1}>
+                    <Button
+                      component={Link}
+                      to={`/professeur/candidats/${ligne.candidat?.id}`}
+                      size="small"
+                    >
+                      Dossier
+                    </Button>
+                    <Button
+                      component={Link}
+                      to={`/professeur/commissions/${commissionId}/sujets/${ligne.sujet?.id}`}
+                      size="small"
+                      variant="outlined"
+                      endIcon={<ArrowForwardOutlinedIcon />}
+                    >
+                      Examiner
+                    </Button>
+                  </Stack>
+                ),
+              },
+            ]}
+            lignes={candidats}
+            chargement={chargement || chargementCandidats}
+            messageVide="Aucun candidat n'a postulé aux sujets de cette commission."
+          />
+        </Paper>
       </PageProfesseur>
     );
   }

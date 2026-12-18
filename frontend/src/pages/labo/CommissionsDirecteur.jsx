@@ -45,9 +45,12 @@ import Pagination from '../../components/Pagination';
 import {
   creerCommission,
   getCommissions,
+  getProfesseursLabo,
+  getSujetsLabo,
   modifierCommission,
   supprimerCommission,
 } from '../../api/laboApi';
+import { chargerToutesLesPages } from '../professeur/pagination';
 
 const LIMITE_INITIALE = 10;
 
@@ -110,7 +113,11 @@ export default function CommissionsDirecteur() {
     heure: '',
     lieu: '',
     professeurs: [],
+    sujets: [],
   });
+  // Tous les profs et sujets du labo (pas seulement ceux des commissions déjà créées)
+  const [professeursLabo, setProfesseursLabo] = useState([]);
+  const [sujetsLabo, setSujetsLabo] = useState([]);
   const [erreurFormulaire, setErreurFormulaire] = useState('');
   const [soumissionEnCours, setSoumissionEnCours] = useState(false);
   const soumissionVerrouillee = useRef(false);
@@ -168,8 +175,25 @@ export default function CommissionsDirecteur() {
     });
   }, [commissions, recherche]);
 
+  useEffect(() => {
+    const controleur = new AbortController();
+    Promise.all([
+      chargerToutesLesPages(getProfesseursLabo, controleur.signal),
+      chargerToutesLesPages(getSujetsLabo, controleur.signal),
+    ]).then(([profs, sujets]) => {
+      setProfesseursLabo(profs);
+      setSujetsLabo(sujets);
+    }).catch((cause) => {
+      if (cause?.code !== 'ERR_CANCELED') setErreurChargement(messageErreur(cause, 'Impossible de charger les professeurs et sujets du laboratoire.'));
+    });
+    return () => controleur.abort();
+  }, []);
+
   const professeursDisponibles = useMemo(() => {
     const professeursParId = new Map();
+    professeursLabo.forEach((professeur) => {
+      if (professeur?.id != null) professeursParId.set(professeur.id, professeur);
+    });
     commissions.forEach((commission) => {
       (commission.professeurs || []).forEach((professeur) => {
         if (professeur?.id != null) professeursParId.set(professeur.id, professeur);
@@ -177,7 +201,7 @@ export default function CommissionsDirecteur() {
     });
     return [...professeursParId.values()]
       .sort((a, b) => nomProfesseur(a).localeCompare(nomProfesseur(b), 'fr'));
-  }, [commissions]);
+  }, [commissions, professeursLabo]);
   const professeursParId = useMemo(
     () => new Map(professeursDisponibles.map((professeur) => [professeur.id, professeur])),
     [professeursDisponibles]
@@ -240,6 +264,7 @@ export default function CommissionsDirecteur() {
       heure: '',
       lieu: '',
       professeurs: [],
+      sujets: [],
     });
     setErreurFormulaire('');
     setDialogCommissionOuvert(true);
@@ -253,6 +278,9 @@ export default function CommissionsDirecteur() {
       lieu: commission.lieu || '',
       professeurs: (commission.professeurs || [])
         .map((professeur) => professeur?.id)
+        .filter((id) => id != null),
+      sujets: (commission.sujets || [])
+        .map((sujet) => sujet?.id)
         .filter((id) => id != null),
     });
     setErreurFormulaire('');
@@ -281,6 +309,7 @@ export default function CommissionsDirecteur() {
         heure: formulaireCommission.heure,
         lieu: formulaireCommission.lieu.trim(),
         professeurs,
+        sujets: [...new Set(formulaireCommission.sujets)],
       };
       if (modification) {
         await modifierCommission(commissionEnEdition.id, donnees);
@@ -679,7 +708,41 @@ export default function CommissionsDirecteur() {
                   ))}
                 </Select>
                 <FormHelperText>
-                  Choix limité aux membres renvoyés par les commissions de la page actuelle; le backend contrôle leur laboratoire.
+                  Professeurs du laboratoire. Les directeurs des sujets choisis ci-dessous sont ajoutés automatiquement.
+                </FormHelperText>
+              </FormControl>
+              <FormControl fullWidth>
+                <InputLabel id="commission-sujets-label">Sujets examinés</InputLabel>
+                <Select
+                  labelId="commission-sujets-label"
+                  multiple
+                  value={formulaireCommission.sujets}
+                  label="Sujets examinés"
+                  onChange={(event) => {
+                    const selection = event.target.value;
+                    setFormulaireCommission((valeur) => ({
+                      ...valeur,
+                      sujets: typeof selection === 'string'
+                        ? selection.split(',').map(Number)
+                        : selection,
+                    }));
+                  }}
+                  renderValue={(selection) => selection
+                    .map((id) => sujetsLabo.find((sujet) => sujet.id === id)?.titre || `Sujet ${id}`)
+                    .join(', ')}
+                >
+                  {sujetsLabo.map((sujet) => (
+                    <MenuItem key={sujet.id} value={sujet.id}>
+                      <Checkbox checked={formulaireCommission.sujets.includes(sujet.id)} />
+                      <ListItemText
+                        primary={sujet.titre}
+                        secondary={sujet.professeur ? nomProfesseur(sujet.professeur) : null}
+                      />
+                    </MenuItem>
+                  ))}
+                </Select>
+                <FormHelperText>
+                  Les candidats ayant postulé à ces sujets seront examinés par la commission.
                 </FormHelperText>
               </FormControl>
               {erreurFormulaire && <Alert severity="error">{erreurFormulaire}</Alert>}

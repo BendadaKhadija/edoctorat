@@ -70,7 +70,9 @@ export const TYPES_DIPLOME = [
   { code: 'DOCTORATE_EN_MEDICINE', cle: 'candidat.parcours.DOCTORATE_EN_MEDICINE', defaut: 'Doctorat en medecine', options: null },
 ];
 
+// Les noms de champs sont EXACTEMENT ceux de DiplomeRequest cote backend,
+// car candidatApi.formulaireDiplome envoie chaque cle telle quelle.
 export const DIPLOME_VIDE = {
-  type: '', option: '', specialite: '', intitule: '', dateObtention: '',
-  mention: '', universite: '', etablissement: '', ville: '', pays: 'Maroc', moyenne: '',
+  type: '', specialite: '', intitule: '', dateCommission: '',
+  mention: '', etablissement: '', ville: '', province: '', pays: 'Maroc', moyenGenerale: '',
 };

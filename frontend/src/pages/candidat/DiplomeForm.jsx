@@ -20,9 +20,9 @@ export default function DiplomeForm({
   const { t } = useTranslation();
   const config = TYPES_DIPLOME.find((ty) => ty.code === valeur.type);
 
-  // Changer de type remet l option a zero.
+  // Changer de type remet la specialite a zero.
   function maj(champ, v) {
-    onChange({ ...valeur, [champ]: v, ...(champ === 'type' ? { option: '' } : {}) });
+    onChange({ ...valeur, [champ]: v, ...(champ === 'type' ? { specialite: '' } : {}) });
   }
 
   return (
@@ -43,8 +43,8 @@ export default function DiplomeForm({
         <TextField
           select size="small"
           label={t('candidat.parcours.spécialité', 'Specialite')}
-          value={valeur.option}
-          onChange={(e) => maj('option', e.target.value)}
+          value={valeur.specialite}
+          onChange={(e) => maj('specialite', e.target.value)}
         >
           {config.options.map((opt) => (
             <MenuItem key={opt} value={opt}>{opt}</MenuItem>
@@ -60,19 +60,19 @@ export default function DiplomeForm({
       )}
 
       <TextField
-        size="small" label={t('candidat.parcours.intitulé', 'Intitule')}
+        required size="small" label={t('candidat.parcours.intitulé', 'Intitule')}
         value={valeur.intitule} onChange={(e) => maj('intitule', e.target.value)}
       />
 
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
         <TextField
-          type="date" fullWidth size="small"
+          required type="date" fullWidth size="small"
           label={t('candidat.parcours.date', 'Date d obtention')}
           slotProps={{ inputLabel: { shrink: true } }}
-          value={valeur.dateObtention} onChange={(e) => maj('dateObtention', e.target.value)}
+          value={valeur.dateCommission} onChange={(e) => maj('dateCommission', e.target.value)}
         />
         <TextField
-          select fullWidth size="small"
+          required select fullWidth size="small"
           label={t('candidat.parcours.mention', 'Mention')}
           value={valeur.mention} onChange={(e) => maj('mention', e.target.value)}
         >
@@ -82,23 +82,29 @@ export default function DiplomeForm({
 
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
         <TextField
-          fullWidth size="small" label={t('candidat.parcours.université', 'Universite')}
-          value={valeur.universite} onChange={(e) => maj('universite', e.target.value)}
+          required fullWidth size="small" label={t('candidat.parcours.etablissement', 'Etablissement')}
+          value={valeur.etablissement} onChange={(e) => maj('etablissement', e.target.value)}
         />
         <TextField
-          fullWidth size="small" label={t('candidat.parcours.etablissement', 'Etablissement')}
-          value={valeur.etablissement} onChange={(e) => maj('etablissement', e.target.value)}
+          required fullWidth size="small" label={t('candidat.parcours.province', 'Province')}
+          value={valeur.province} onChange={(e) => maj('province', e.target.value)}
         />
       </Stack>
 
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
         <TextField
-          fullWidth size="small" label={t('candidat.parcours.ville', 'Ville')}
+          required fullWidth size="small" label={t('candidat.parcours.ville', 'Ville')}
           value={valeur.ville} onChange={(e) => maj('ville', e.target.value)}
         />
         <TextField
-          fullWidth size="small" label={t('candidat.parcours.moyenne', 'Moyenne generale')}
-          value={valeur.moyenne} onChange={(e) => maj('moyenne', e.target.value)}
+          required fullWidth size="small" label={t('candidat.parcours.pays', 'Pays')}
+          value={valeur.pays} onChange={(e) => maj('pays', e.target.value)}
+        />
+        <TextField
+          required fullWidth size="small" type="number"
+          label={t('candidat.parcours.moyenne', 'Moyenne generale')}
+          slotProps={{ htmlInput: { min: 0, max: 20, step: 0.01 } }}
+          value={valeur.moyenGenerale} onChange={(e) => maj('moyenGenerale', e.target.value)}
         />
       </Stack>
 

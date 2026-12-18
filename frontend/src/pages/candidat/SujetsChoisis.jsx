@@ -34,9 +34,9 @@ export default function SujetsChoisis() {
   useEffect(() => { recharger(); }, [recharger]);
 
   function confirmerRetrait() {
-    const sujet = aRetirer.sujet;
+    const candidatureId = aRetirer.id;   // l id de la candidature, pas celui du sujet
     setARetirer(null);
-    retirerCandidature(sujet.id)
+    retirerCandidature(candidatureId)
       .then(() => {
         setMessage(t('candidat.pages.candidature_retiree', 'Votre candidature a ete retiree.'));
         recharger();

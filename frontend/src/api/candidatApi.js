@@ -29,8 +29,9 @@ export const getMesCandidatures = () =>
 export const postuler = (sujetId) =>
   api.post('/candidat-postules/', { sujetId }).then((r) => r.data);
 
-export const retirerCandidature = (sujetId) =>
-  api.delete(`/candidat-postules/${sujetId}/`);
+// Attention : le backend attend l id de la CANDIDATURE (Postuler), pas celui du sujet.
+export const retirerCandidature = (candidatureId) =>
+  api.delete(`/candidat-postules/${candidatureId}/`);
 
 // ------------------------------------------------------------- mon parcours
 export const getMonParcours = () =>

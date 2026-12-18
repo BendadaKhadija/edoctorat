@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
+import LinearProgress from '@mui/material/LinearProgress';
 import Paper from '@mui/material/Paper';
 import Typography from '@mui/material/Typography';
 
@@ -9,42 +10,79 @@ import Alert from '../../components/Alert';
 import DataTable from '../../components/DataTable';
 import Pagination from '../../components/Pagination';
 import SearchBar from '../../components/SearchBar';
-
-const SUJETS_FICTIFS = [
-  { id: 1, titre: 'Apprentissage profond pour l imagerie medicale', professeur: 'A. Bakouch', formation: 'Informatique et Applications' },
-  { id: 2, titre: 'Traitement automatique de l arabe dialectal',    professeur: 'A. Bakouch', formation: 'Informatique et Applications' },
-  { id: 3, titre: 'Securite des applications web',                  professeur: 'M. Ibriz',   formation: 'Informatique et Applications' },
-  { id: 5, titre: 'Big Data et agriculture de precision',           professeur: 'C. Douma',   formation: 'Informatique et Applications' },
-  { id: 6, titre: 'Materiaux perovskites pour le photovoltaique',   professeur: 'A. Bakouch', formation: 'Physique et Materiaux' },
-  { id: 8, titre: 'Nanocomposites pour le stockage d energie',      professeur: 'C. Douma',   formation: 'Physique et Materiaux' },
-];
+import { getMesCandidatures, getSujetsPublies, postuler } from '../../api/candidatApi';
+import { messageErreur } from '../../api/axios';
 
 export default function Postuler() {
   const { t } = useTranslation();
   const [recherche, setRecherche] = useState('');
   const [limit, setLimit] = useState(5);
   const [offset, setOffset] = useState(0);
-  const [message, setMessage] = useState('');
+  const [page, setPage] = useState({ count: 0, results: [] });
+  const [dejaPostules, setDejaPostules] = useState([]);
+  const [chargement, setChargement] = useState(true);
+  const [succes, setSucces] = useState('');
+  const [erreur, setErreur] = useState('');
 
-  const resultats = useMemo(
-    () => SUJETS_FICTIFS.filter((s) => s.titre.toLowerCase().includes(recherche.toLowerCase())),
-    [recherche]
-  );
+  // La liste vient du backend : c'est lui qui pagine et qui filtre.
+  // Le delai de 300 ms evite un appel a chaque lettre tapee.
+  useEffect(() => {
+    const minuteur = setTimeout(() => {
+      setChargement(true);
+      getSujetsPublies({ limit, offset, recherche: recherche || undefined })
+        .then(setPage)
+        .catch((e) => setErreur(messageErreur(e)))
+        .finally(() => setChargement(false));
+    }, 300);
+    return () => clearTimeout(minuteur);
+  }, [limit, offset, recherche]);
 
-  const pageCourante = resultats.slice(offset, offset + limit);
+  // Mes candidatures : sert a desactiver le bouton des sujets deja choisis.
+  const rechargerCandidatures = useCallback(() => {
+    getMesCandidatures()
+      .then((liste) => setDejaPostules(liste.map((c) => c.sujet.id)))
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => { rechargerCandidatures(); }, [rechargerCandidatures]);
+
+  function envoyerCandidature(sujet) {
+    setErreur('');
+    setSucces('');
+    postuler(sujet.id)
+      .then(() => {
+        setSucces(t('candidat.pages.candidature_envoyee', 'Votre candidature a ete enregistree.'));
+        rechargerCandidatures();
+      })
+      .catch((e) => setErreur(messageErreur(e)));
+  }
 
   const colonnes = [
     { cle: 'titre', libelle: t('candidat.parcours_.sujet', 'Sujet') },
-    { cle: 'professeur', libelle: t('candidat.parcours_.professeur', 'Directeur de these') },
-    { cle: 'formation', libelle: t('candidat.parcours_.formation doctorale', 'Formation doctorale') },
+    {
+      cle: 'professeur',
+      libelle: t('candidat.parcours_.professeur', 'Directeur de these'),
+      rendu: (s) => `${s.professeur?.prenom ?? ''} ${s.professeur?.nom ?? ''}`.trim() || '—',
+    },
+    {
+      cle: 'formation',
+      libelle: t('candidat.parcours_.formation doctorale', 'Formation doctorale'),
+      rendu: (s) => s.formationDoctorale?.titre ?? '—',
+    },
     {
       cle: 'actions',
       libelle: '',
-      rendu: (ligne) => (
-        <Button size="small" variant="contained" onClick={() => setMessage(ligne.titre)}>
-          {t('candidat.postuler', 'Postuler')}
-        </Button>
-      ),
+      rendu: (s) => {
+        const deja = dejaPostules.includes(s.id);
+        return (
+          <Button size="small" variant="contained" disabled={deja}
+                  onClick={() => envoyerCandidature(s)}>
+            {deja
+              ? t('candidat.pages.deja_postule', 'Deja postule')
+              : t('candidat.postuler', 'Postuler')}
+          </Button>
+        );
+      },
     },
   ];
 
@@ -54,7 +92,8 @@ export default function Postuler() {
         {t('candidat.postuler', 'Postuler')}
       </Typography>
 
-      <Alert type="success" message={message} onFermer={() => setMessage('')} />
+      <Alert type="success" message={succes} onFermer={() => setSucces('')} />
+      <Alert type="error" message={erreur} onFermer={() => setErreur('')} />
 
       <Box sx={{ mb: 2 }}>
         <SearchBar
@@ -64,10 +103,16 @@ export default function Postuler() {
         />
       </Box>
 
-      <DataTable colonnes={colonnes} lignes={pageCourante} messageVide="—" />
+      {chargement && <LinearProgress sx={{ mb: 1 }} />}
+
+      <DataTable
+        colonnes={colonnes}
+        lignes={page.results}
+        messageVide={t('commun.aucun_resultat', 'Aucun resultat')}
+      />
 
       <Pagination
-        count={resultats.length}
+        count={page.count}
         limit={limit}
         offset={offset}
         onChange={(nouveauLimit, nouvelOffset) => { setLimit(nouveauLimit); setOffset(nouvelOffset); }}

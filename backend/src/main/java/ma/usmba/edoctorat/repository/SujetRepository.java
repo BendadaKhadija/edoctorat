@@ -11,6 +11,7 @@ public interface SujetRepository extends JpaRepository<Sujet, Long> {
     Page<Sujet> findByPublierTrue(Pageable pageable);
 
     Page<Sujet> findByPublierTrueAndFormationDoctoraleId(Long formationId, Pageable pageable);
+    Page<Sujet> findByPublierTrueAndTitreContainingIgnoreCase(String titre, Pageable pageable);
 
     List<Sujet> findByProfesseurIdOrCoDirecteurId(Long professeurId, Long coDirecteurId);
 

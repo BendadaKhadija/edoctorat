@@ -11,6 +11,13 @@ export const complements = {
         'formation doctorale': 'Formation doctorale',
         action: 'Action',
       },
+            info_perso: {
+        ville: 'Ville de residence',
+        academie: 'Academie',
+        situation_familiale: 'Situation familiale',
+        type_handicap: 'Type de handicap',
+        adresse_ar: 'Adresse en arabe',
+      },
       pages: {
         postule_le: 'Postule le',
         ajouter_diplome: 'Ajouter un diplome',
@@ -24,6 +31,10 @@ export const complements = {
           'Attention : vous inscrire sur ce sujet annulera vos autres admissions. Les sujets liberes passeront a la liste d attente.',
         imprimer: 'Imprimer',
         aucun_diplome: 'Aucun diplome enregistre.',
+         deja_postule: 'Deja postule',
+        candidature_envoyee: 'Votre candidature a ete enregistree.',
+        candidature_retiree: 'Votre candidature a ete retiree.',
+        aucune_candidature: 'Vous n avez postule a aucun sujet.',
       },
     },
     commun: {
@@ -39,6 +50,8 @@ export const complements = {
       documents: 'Documents',
       televerser_cv: 'Televerser mon CV',
       description: 'Description',
+      chargement: 'Chargement...',
+      enregistre: 'Vos informations ont ete enregistrees.',
     },
   },
 
@@ -53,6 +66,13 @@ export const complements = {
         'formation doctorale': 'التكوين الدكتورالي',
         action: 'إجراء',
       },
+       info_perso: {
+        ville: 'مدينة الإقامة',
+        academie: 'الأكاديمية',
+        situation_familiale: 'الحالة العائلية',
+        type_handicap: 'نوع الإعاقة',
+        adresse_ar: 'العنوان بالعربية',
+      },
       pages: {
         postule_le: 'تاريخ الترشيح',
         ajouter_diplome: 'إضافة شهادة',
@@ -66,6 +86,10 @@ export const complements = {
           'تنبيه: تسجيلك في هذا الموضوع سيلغي قبولك في المواضيع الأخرى، وستنتقل المواضيع المحررة إلى لائحة الانتظار.',
         imprimer: 'طباعة',
         aucun_diplome: 'لا توجد شهادات مسجلة.',
+                deja_postule: 'تم الترشيح من قبل',
+        candidature_envoyee: 'تم تسجيل ترشيحك بنجاح.',
+        candidature_retiree: 'تم سحب ترشيحك.',
+        aucune_candidature: 'لم تترشح لأي موضوع.',
       },
     },
     commun: {
@@ -81,6 +105,8 @@ export const complements = {
       documents: 'الوثائق',
       televerser_cv: 'تحميل سيرتي الذاتية',
       description: 'الوصف',
+      chargement: 'جاري التحميل...',
+      enregistre: 'تم حفظ معلوماتك بنجاح.',
     },
   },
 };

@@ -103,12 +103,18 @@ public class CandidatService {
     }
 
     /** GET /api/get-published-subjects/ */
-    public PageResponse<SujetDto> sujetsPublies(Integer limit, Integer offset, Long formationDoctorale) {
+    public PageResponse<SujetDto> sujetsPublies(Integer limit, Integer offset,
+                                                Long formationDoctorale, String recherche) {
         var pagination = OffsetPageRequest.of(limit, offset, Sort.by("titre"));
 
-        Page<Sujet> page = (formationDoctorale == null)
-                ? sujetRepository.findByPublierTrue(pagination)
-                : sujetRepository.findByPublierTrueAndFormationDoctoraleId(formationDoctorale, pagination);
+        Page<Sujet> page;
+        if (formationDoctorale != null) {
+            page = sujetRepository.findByPublierTrueAndFormationDoctoraleId(formationDoctorale, pagination);
+        } else if (recherche != null && !recherche.isBlank()) {
+            page = sujetRepository.findByPublierTrueAndTitreContainingIgnoreCase(recherche.trim(), pagination);
+        } else {
+            page = sujetRepository.findByPublierTrue(pagination);
+        }
 
         return PageResponse.of(page, SujetDto::from);
     }

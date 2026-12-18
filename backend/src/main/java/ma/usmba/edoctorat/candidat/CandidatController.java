@@ -48,8 +48,9 @@ public class CandidatController {
     @GetMapping("/get-published-subjects/")
     public PageResponse<SujetDto> sujetsPublies(@RequestParam(required = false) Integer limit,
                                                 @RequestParam(required = false) Integer offset,
-                                                @RequestParam(required = false) Long formationDoctorale) {
-        return candidatService.sujetsPublies(limit, offset, formationDoctorale);
+                                                @RequestParam(required = false) Long formationDoctorale,
+                                                @RequestParam(required = false) String recherche) {
+        return candidatService.sujetsPublies(limit, offset, formationDoctorale, recherche);
     }
 
     // --------------------------------------------------------------- parcours

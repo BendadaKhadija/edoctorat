@@ -7,6 +7,7 @@ import FactCheckIcon from '@mui/icons-material/FactCheckOutlined';
 import HowToRegIcon from '@mui/icons-material/HowToRegOutlined';
 import EventIcon from '@mui/icons-material/EventOutlined';
 
+import ProtectedRoute from '../auth/ProtectedRoute';
 import DashboardLayout from '../layouts/DashboardLayout';
 import Sujets from '../pages/pole/Sujets';
 import Commissions from '../pages/pole/Commissions';
@@ -25,14 +26,17 @@ const menuPole = [
 ];
 
 const poleRoutes = (
-  <Route path="/pole" element={<DashboardLayout titre="Directeur de pole" menu={menuPole} />}>
-    <Route index element={<Sujets />} />
-    <Route path="sujets" element={<Sujets />} />
-    <Route path="commissions" element={<Commissions />} />
-    <Route path="candidats" element={<Candidats />} />
-    <Route path="resultats" element={<Resultats />} />
-    <Route path="inscriptions" element={<Inscriptions />} />
-    <Route path="calendrier" element={<Calendrier />} />
+  // Seul le role directeur_pole entre dans cet espace (sinon /connexion ou « Acces refuse »)
+  <Route element={<ProtectedRoute roles={['directeur_pole']} />}>
+    <Route path="/pole" element={<DashboardLayout titre="Directeur de pole" menu={menuPole} />}>
+      <Route index element={<Sujets />} />
+      <Route path="sujets" element={<Sujets />} />
+      <Route path="commissions" element={<Commissions />} />
+      <Route path="candidats" element={<Candidats />} />
+      <Route path="resultats" element={<Resultats />} />
+      <Route path="inscriptions" element={<Inscriptions />} />
+      <Route path="calendrier" element={<Calendrier />} />
+    </Route>
   </Route>
 );
 

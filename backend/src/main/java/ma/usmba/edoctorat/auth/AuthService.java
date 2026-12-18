@@ -8,6 +8,7 @@ import ma.usmba.edoctorat.entity.AuthUser;
 import ma.usmba.edoctorat.repository.AuthUserRepository;
 import ma.usmba.edoctorat.repository.CandidatRepository;
 import ma.usmba.edoctorat.repository.ProfesseurRepository;
+import ma.usmba.edoctorat.repository.SujetRepository;
 import ma.usmba.edoctorat.security.CurrentUserService;
 import ma.usmba.edoctorat.security.JwtService;
 import ma.usmba.edoctorat.security.Roles;
@@ -35,16 +36,19 @@ public class AuthService {
     private final CandidatRepository candidats;
     private final ProfesseurRepository professeurs;
     private final CurrentUserService currentUserService;
+    private final SujetRepository sujets;
 
     public AuthService(AuthenticationManager authenticationManager, JwtService jwtService,
                        AuthUserRepository users, CandidatRepository candidats,
-                       ProfesseurRepository professeurs, CurrentUserService currentUserService) {
+                       ProfesseurRepository professeurs, CurrentUserService currentUserService,
+                       SujetRepository sujets) {
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
         this.users = users;
         this.candidats = candidats;
         this.professeurs = professeurs;
         this.currentUserService = currentUserService;
+        this.sujets = sujets;
     }
 
     /** POST /api/token/ : vérifie email + mot de passe, puis renvoie {access, refresh}. */
@@ -101,7 +105,9 @@ public class AuthService {
         if (professeur.isPresent()) {
             var p = professeur.get();
             pathPhoto = p.getPathPhoto();
-            misc = new UserInfoDto.Misc(p.getGrade(), p.getNombreEncadrer(), p.getNombreProposer());
+            // Sujets réellement proposés (la colonne nombreProposer n'est pas tenue à jour)
+            int proposes = (int) sujets.countByProfesseurId(p.getId());
+            misc = new UserInfoDto.Misc(p.getGrade(), p.getNombreEncadrer(), proposes);
         } else {
             pathPhoto = candidats.findByUserId(user.getId()).map(c -> c.getPathPhoto()).orElse(null);
         }

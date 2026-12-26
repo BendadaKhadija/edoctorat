@@ -57,7 +57,7 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http, JwtService jwtService,
-                                           SecurityErrorWriter erreurs, OAuth2LoginHandler oauth2Handler,
+                                           SecurityErrorWriter erreurs, ObjectProvider<OAuth2LoginHandler> oauth2Handlers,
                                            ObjectProvider<ClientRegistrationRepository> clientsGoogle)
             throws Exception {
         http
@@ -77,7 +77,8 @@ public class SecurityConfig {
         // Connexion Google du personnel : /oauth2/authorization/google → Google → /login/oauth2/code/google.
         // Seulement si client-id/client-secret sont dans application-local.properties,
         // sinon l'application démarre quand même (sans le bouton Google).
-        if (clientsGoogle.getIfAvailable() != null) {
+        OAuth2LoginHandler oauth2Handler = oauth2Handlers.getIfAvailable(); // absent dans certains tests
+        if (clientsGoogle.getIfAvailable() != null && oauth2Handler != null) {
             http.oauth2Login(oauth -> oauth
                     .successHandler(oauth2Handler)
                     .failureHandler(oauth2Handler));

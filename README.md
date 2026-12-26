@@ -33,6 +33,123 @@ docs/       plan, schéma de la base, collection Postman
 
 Chaque personne ne modifie que ses dossiers (voir le tableau « Qui touche à quoi » dans le plan). Pour un fichier partagé, on demande à son propriétaire.
 
+## Installation
+
+### Prérequis
+
+| Outil | Version |
+| --- | --- |
+| Java (JDK) | 21 ou plus |
+| Node.js | 20 ou plus (avec npm) |
+| MySQL | 8 (par exemple avec Laragon) |
+| Git | toute version récente |
+
+Maven n'est pas nécessaire : le projet contient `mvnw` (Maven Wrapper).
+
+### 1. Récupérer le projet
+
+```bash
+git clone https://github.com/BendadaKhadija/edoctorat.git
+cd edoctorat
+git checkout develop
+```
+
+### 2. Créer la base de données
+
+Dans MySQL (HeidiSQL, Workbench ou ligne de commande) :
+
+```sql
+CREATE DATABASE edoctorat CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
+
+Puis exécuter, dans cet ordre, sur la base `edoctorat` :
+
+1. `database/schema.sql` : crée les 22 tables (il supprime d'abord les anciennes).
+2. `database/data.sql` : remplit la base avec les données de démonstration.
+
+En ligne de commande :
+
+```bash
+mysql -u root -p edoctorat < database/schema.sql
+mysql -u root -p edoctorat < database/data.sql
+```
+
+À refaire après chaque `git pull` qui modifie un fichier de `database/` : le backend vérifie au démarrage que les tables correspondent aux entités (`ddl-auto=validate`) et refuse de démarrer sinon (`Schema validation: missing column ...`).
+
+### 3. Configurer le backend
+
+Créer `backend/src/main/resources/application-local.properties` (ce fichier est ignoré par Git, ne jamais le pousser) :
+
+```properties
+spring.datasource.password=VOTRE_MOT_DE_PASSE_MYSQL
+app.jwt.secret=une-longue-phrase-secrete-d-au-moins-32-caracteres
+app.dev-user-id=1
+
+# Connexion Google du personnel (facultatif) : demander les valeurs en privé à la Personne 2
+spring.security.oauth2.client.registration.google.client-id=...
+spring.security.oauth2.client.registration.google.client-secret=...
+spring.security.oauth2.client.registration.google.scope=openid,email,profile
+```
+
+Si MySQL n'a pas de mot de passe, laisser `spring.datasource.password=` vide.
+Sans les lignes Google, le backend démarre mais le bouton « Personnel de l'université » répond 404.
+
+### 4. Lancer le backend
+
+```bash
+cd backend
+./mvnw spring-boot:run          # Windows : .\mvnw.cmd spring-boot:run
+```
+
+Le backend est prêt quand la console affiche `Started EdoctoratApplication`. Il écoute sur `http://localhost:8443/api/`.
+
+### 5. Lancer le frontend
+
+Dans un second terminal :
+
+```bash
+cd frontend
+npm install                     # la première fois, et quand package.json change
+npm run dev
+```
+
+Ouvrir `http://localhost:5173`.
+
+## Comptes de démonstration
+
+| Compte | Connexion | Espaces |
+| --- | --- | --- |
+| `candidat1@example.com` … `candidat12@example.com` | « Je suis candidat », mot de passe = l'email | Candidat |
+| `doumachaymae1@gmail.com` | Google | Directeur de pôle, Directeur de CED, Coordonnateur, Professeur |
+| `bennissmeryeme@gmail.com` | Google | Professeur, Coordonnateur |
+| `hasnaeelalaoui4@gmail.com` | Google | Professeur, Directeur de laboratoire |
+| `khadijabendada447@gmail.com` | Google | Scolarité (espace en cours) |
+
+Après une connexion Google, l'application ouvre le premier espace du compte ; pour un autre espace, taper son adresse (`/professeur`, `/ced/sujets`, `/coordonnateur/inscrits`, `/directeur-labo`).
+
+Les établissements, les 3 CED, les 20 formations doctorales et les laboratoires portent les noms officiels de l'USMBA. Les professeurs (hors comptes de l'équipe) et les candidats sont fictifs.
+
+## Tester l'API
+
+1. Importer `docs/edoctorat-p1.postman_collection.json` dans Postman.
+2. Backend lancé avec `app.security.dev-mode=true` (aucun jeton nécessaire, l'utilisateur est `app.dev-user-id`).
+3. Clic droit sur la collection → **Run**. Le dossier « Commissions du laboratoire » demande `app.dev-user-id=4`.
+
+Les requêtes de publication et de création modifient la base : relancer `schema.sql` puis `data.sql` pour revenir à l'état de départ.
+
+## Problèmes fréquents
+
+| Message | Solution |
+| --- | --- |
+| « Serveur injoignable » dans la page | Le backend n'est pas lancé, ou s'est arrêté sur une erreur : regarder sa console |
+| `Schema validation: missing column/table` | Relancer `schema.sql` puis `data.sql` |
+| `Communications link failure` | MySQL n'est pas démarré |
+| `Access denied for user 'root'` | Mauvais `spring.datasource.password` |
+| `Port 8443 already in use` | Un autre backend tourne déjà : l'arrêter (Ctrl + C) |
+| `Found another Vite dev process` | Un autre `npm run dev` tourne déjà : l'arrêter |
+| 404 sur `/oauth2/authorization/google` | Lignes Google absentes de `application-local.properties` |
+| « Accès refusé (403) » | Le compte n'a pas le rôle de cet espace |
+
 ## Travailler avec Git
 
 Branches :

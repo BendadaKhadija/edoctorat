@@ -2,8 +2,9 @@
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
-DROP TABLE IF EXISTS professeur_inscription, professeur_examiner, candidat_postuler,
-candidat_notification, candidat_annexe, candidat_diplome, candidat_candidat,
+DROP TABLE IF EXISTS professeur_inscription, professeur_examiner,
+professeur_selection_workflow, professeur_selection,
+candidat_postuler, candidat_notification, candidat_annexe, candidat_diplome, candidat_candidat,
 professeur_commission_professeurs, professeur_commission, professeur_sujet,
 professeur_formationdoctorale, professeur_laboratoire, professeur_ced,
 professeur_professeur, professeur_etablissement, candidat_pays,
@@ -235,10 +236,14 @@ CREATE TABLE candidat_annexe (
 CREATE TABLE candidat_notification (
        id            BIGINT       NOT NULL AUTO_INCREMENT,
        type          VARCHAR(255) NOT NULL,
+       etat           VARCHAR(30)  NOT NULL DEFAULT 'EN_ATTENTE',
+       dateEnvoi      DATETIME     NULL,
        candidat_id   BIGINT       NOT NULL,
        commission_id BIGINT       NULL DEFAULT NULL,
        sujet_id      BIGINT       NULL DEFAULT NULL,
        PRIMARY KEY (id),
+       UNIQUE KEY uk_notification_commission_sujet_candidat_type
+           (candidat_id, commission_id, sujet_id, type),
        CONSTRAINT fk_notification_candidat   FOREIGN KEY (candidat_id)   REFERENCES candidat_candidat (id),
        CONSTRAINT fk_notification_commission FOREIGN KEY (commission_id) REFERENCES professeur_commission (id),
        CONSTRAINT fk_notification_sujet      FOREIGN KEY (sujet_id)      REFERENCES professeur_sujet (id)
@@ -259,8 +264,11 @@ CREATE TABLE candidat_postuler (
 CREATE TABLE professeur_examiner (
      id            BIGINT       NOT NULL AUTO_INCREMENT,
      decision      VARCHAR(255) NULL DEFAULT NULL,
-     noteDossier   FLOAT        NOT NULL,
-     noteEntretien INT          NOT NULL,
+     noteDossier   FLOAT        NULL,
+     noteEntretien INT          NULL,
+     noteEcrite    INT          NULL,
+     langueDossier VARCHAR(50)  NULL,
+     langueEntretien VARCHAR(50) NULL,
      publier       TINYINT(1)   NOT NULL,
      commission_id BIGINT       NOT NULL,
      sujet_id      BIGINT       NOT NULL,
@@ -270,6 +278,34 @@ CREATE TABLE professeur_examiner (
      CONSTRAINT fk_examiner_commission FOREIGN KEY (commission_id) REFERENCES professeur_commission (id),
      CONSTRAINT fk_examiner_sujet      FOREIGN KEY (sujet_id)      REFERENCES professeur_sujet (id),
      CONSTRAINT fk_examiner_candidat   FOREIGN KEY (candidat_id)   REFERENCES candidat_candidat (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE professeur_selection (
+    id                   BIGINT      NOT NULL AUTO_INCREMENT,
+    commission_id        BIGINT      NOT NULL,
+    sujet_id             BIGINT      NOT NULL,
+    candidat_id          BIGINT      NOT NULL,
+    selected             TINYINT(1)  NOT NULL DEFAULT 0,
+    verrouillee          TINYINT(1)  NOT NULL DEFAULT 0,
+    notification_envoyee TINYINT(1)  NOT NULL DEFAULT 0,
+    notification_date    DATETIME    NULL,
+    notification_etat    VARCHAR(30) NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_selection_commission_sujet_candidat (commission_id, sujet_id, candidat_id),
+    CONSTRAINT fk_selection_commission FOREIGN KEY (commission_id) REFERENCES professeur_commission (id),
+    CONSTRAINT fk_selection_sujet      FOREIGN KEY (sujet_id)      REFERENCES professeur_sujet (id),
+    CONSTRAINT fk_selection_candidat   FOREIGN KEY (candidat_id)   REFERENCES candidat_candidat (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE professeur_selection_workflow (
+    id            BIGINT      NOT NULL AUTO_INCREMENT,
+    commission_id BIGINT      NOT NULL,
+    sujet_id      BIGINT      NOT NULL,
+    verrouillee   TINYINT(1)  NOT NULL DEFAULT 0,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_selection_workflow_commission_sujet (commission_id, sujet_id),
+    CONSTRAINT fk_selection_workflow_commission FOREIGN KEY (commission_id) REFERENCES professeur_commission (id),
+    CONSTRAINT fk_selection_workflow_sujet      FOREIGN KEY (sujet_id)      REFERENCES professeur_sujet (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE professeur_inscription (

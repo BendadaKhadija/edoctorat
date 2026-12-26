@@ -1,25 +1,27 @@
-import { Route } from 'react-router-dom';
-
-import ArticleIcon from '@mui/icons-material/ArticleOutlined';
-import Typography from '@mui/material/Typography';
+import { Navigate, Route } from 'react-router-dom';
 
 import ProtectedRoute from '../auth/ProtectedRoute';
-import DashboardLayout from '../layouts/DashboardLayout';
-
-const menuDirecteurLabo = [
-  { chemin: '/directeur-labo', libelle: 'Espace laboratoire', icone: <ArticleIcon /> },
-];
+import CommissionsDirecteur from '../pages/labo/CommissionsDirecteur';
+import LayoutDirecteurLabo from '../pages/labo/LayoutDirecteurLabo';
+import SujetsLabo from '../pages/labo/SujetsLabo';
+import CandidatsLabo from '../pages/labo/CandidatsLabo';
+import FonctionnalitesLabo from '../pages/labo/FonctionnalitesLabo';
+import ResultatsLabo from '../pages/labo/ResultatsLabo';
+import InscritsLabo from '../pages/labo/InscritsLabo';
 
 const directeurLaboRoutes = (
   <Route element={<ProtectedRoute roles={['directeur_labo']} />}>
     <Route
       path="/directeur-labo"
-      element={<DashboardLayout titre="Espace directeur de laboratoire" menu={menuDirecteurLabo} />}
+      element={<LayoutDirecteurLabo />}
     >
-      <Route
-        index
-        element={<Typography>Contenu provisoire : espace directeur de laboratoire.</Typography>}
-      />
+      <Route index element={<Navigate to="commissions" replace />} />
+      <Route path="commissions" element={<CommissionsDirecteur />} />
+      <Route path="sujets" element={<SujetsLabo />} />
+      <Route path="candidats" element={<CandidatsLabo />} />
+      <Route path="resultats" element={<ResultatsLabo />} />
+      <Route path="inscrits" element={<InscritsLabo />} />
+      <Route path="pv" element={<FonctionnalitesLabo titre="PV global" fonctionnalites={['Génération du PV global', 'Informations du laboratoire, sujets, candidats, résultats et signatures']} />} />
     </Route>
   </Route>
 );

@@ -1,25 +1,35 @@
-import { Route } from 'react-router-dom';
-
-import PersonIcon from '@mui/icons-material/PersonOutlined';
-import Typography from '@mui/material/Typography';
+import { Navigate, Route } from 'react-router-dom';
 
 import ProtectedRoute from '../auth/ProtectedRoute';
-import DashboardLayout from '../layouts/DashboardLayout';
-
-const menuProfesseur = [
-  { chemin: '/professeur', libelle: 'Espace professeur', icone: <PersonIcon /> },
-];
+import Candidats from '../pages/professeur/Candidats';
+import CandidatsCommission from '../pages/professeur/CandidatsCommission';
+import Commissions from '../pages/professeur/Commissions';
+import Dashboard from '../pages/professeur/Dashboard';
+import DossierCandidat from '../pages/professeur/DossierCandidat';
+import Inscriptions from '../pages/professeur/Inscriptions';
+import LayoutProfesseur from '../pages/professeur/LayoutProfesseur';
+import Notifications from '../pages/professeur/Notifications';
+import Sujets from '../pages/professeur/Sujets';
 
 const professeurRoutes = (
   <Route element={<ProtectedRoute roles={['professeur']} />}>
     <Route
       path="/professeur"
-      element={<DashboardLayout titre="Espace professeur" menu={menuProfesseur} />}
+      element={<LayoutProfesseur />}
     >
-      <Route
-        index
-        element={<Typography>Contenu provisoire : espace professeur.</Typography>}
-      />
+      <Route index element={<Navigate to="tableau-de-bord" replace />} />
+      <Route path="tableau-de-bord" element={<Dashboard />} />
+      <Route path="sujets" element={<Sujets />} />
+      <Route path="candidats" element={<Candidats />} />
+      <Route path="candidats/:candidatId" element={<DossierCandidat />} />
+      <Route path="commissions" element={<Commissions />} />
+      <Route path="commissions/:commissionId" element={<Commissions />} />
+      <Route path="commissions/:commissionId/sujets/:sujetId" element={<CandidatsCommission />} />
+      <Route path="commissions/:commissionId/candidats" element={<CandidatsCommission />} />
+      <Route path="evaluations" element={<CandidatsCommission />} />
+      <Route path="inscriptions" element={<Inscriptions />} />
+      <Route path="dossiers-candidats" element={<DossierCandidat />} />
+      <Route path="notifications" element={<Notifications />} />
     </Route>
   </Route>
 );

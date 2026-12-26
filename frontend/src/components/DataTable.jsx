@@ -20,6 +20,9 @@ export default function DataTable({
   lignes = [],
   chargement = false,
   messageVide = 'Aucun resultat.',
+  onRowClick,
+  onDoubleClickRow,
+  selectedRowId,
 }) {
   if (chargement) return <Loader />;
 
@@ -48,7 +51,25 @@ export default function DataTable({
           )}
 
           {lignes.map((ligne, index) => (
-            <TableRow key={ligne.id ?? index} hover>
+            <TableRow
+              key={ligne.id ?? index}
+              hover={Boolean(onRowClick || onDoubleClickRow)}
+              selected={selectedRowId != null && ligne.id === selectedRowId}
+              tabIndex={onRowClick ? 0 : undefined}
+              onClick={onRowClick ? (event) => onRowClick(ligne, event) : undefined}
+              onDoubleClick={onDoubleClickRow
+                ? (event) => onDoubleClickRow(ligne, event)
+                : undefined}
+              onKeyDown={onRowClick
+                ? (event) => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    onRowClick(ligne, event);
+                  }
+                }
+                : undefined}
+              sx={onRowClick ? { cursor: 'pointer' } : undefined}
+            >
               {colonnes.map((colonne) => (
                 <TableCell key={colonne.cle}>
                   {colonne.rendu ? colonne.rendu(ligne) : ligne[colonne.cle]}

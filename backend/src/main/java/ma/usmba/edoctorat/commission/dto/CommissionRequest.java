@@ -12,5 +12,8 @@ import java.util.List;
 public record CommissionRequest(@NotNull(message = "obligatoire") LocalDate dateCommission,
                                 @NotNull(message = "obligatoire") LocalTime heure,
                                 @NotBlank(message = "obligatoire") String lieu,
-                                @NotEmpty(message = "au moins un professeur") List<Long> professeurs) {
+                                @NotEmpty(message = "au moins un professeur") List<Long> professeurs,
+                                // Sujets du labo examinés par cette commission (facultatif).
+                                // Leur directeur et co-directeur deviennent membres automatiquement.
+                                List<Long> sujets) {
 }

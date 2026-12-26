@@ -44,8 +44,7 @@ final class RecuDepotPdf {
             entete.addCell(bande);
             doc.add(entete);
 
-            Paragraph numero = new Paragraph("Reçu n° " + d.dateDiposeDossier().getYear() + "-" + String.format("%05d", d.id())
-                    + "     Déposé le " + d.dateDiposeDossier().format(DATE), police(11, Font.BOLD, BLEU));
+            Paragraph numero = new Paragraph("Reçu n° " + numero(d) + "     Déposé le " + d.dateDiposeDossier().format(DATE), police(11, Font.BOLD, BLEU));
             numero.setSpacingBefore(18);
             numero.setSpacingAfter(12);
             doc.add(numero);
@@ -81,6 +80,12 @@ final class RecuDepotPdf {
             doc.add(signature);
         }
         return out.toByteArray();
+    }
+
+    /** Même numéro sur le reçu et dans le registre : année du dépôt + numéro du dossier. */
+    static String numero(DossierDto d) {
+        String numero = String.format("%05d", d.id());
+        return d.dateDiposeDossier() == null ? numero : d.dateDiposeDossier().getYear() + "-" + numero;
     }
 
     private static void ligne(PdfPTable table, String nom, String valeur) {

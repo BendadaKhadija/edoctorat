@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import Box from '@mui/material/Box';
 import Chip from '@mui/material/Chip';
 import Stack from '@mui/material/Stack';
@@ -19,9 +19,11 @@ const ETATS = { attente: false, valides: true, tous: undefined };
 /** /scolarite/dossiers : on tape le CNE du doctorant au guichet, puis on ouvre son dossier. */
 export default function Dossiers() {
   const navigate = useNavigate();
-  const [texte, setTexte] = useState('');
-  const [recherche, setRecherche] = useState('');
-  const [etat, setEtat] = useState('attente');
+  const [parametres] = useSearchParams();
+  const demandee = parametres.get('recherche') ?? '';   // recherche faite depuis le tableau de bord
+  const [texte, setTexte] = useState(demandee);
+  const [recherche, setRecherche] = useState(demandee);
+  const [etat, setEtat] = useState(demandee ? 'tous' : 'attente');
 
   const charger = useCallback(
     (limit, offset) => getDossiers({ recherche, valider: ETATS[etat] }, limit, offset),
@@ -49,7 +51,13 @@ export default function Dossiers() {
     {
       cle: 'valider',
       libelle: 'État',
-      rendu: (d) => <Chip size="small" label={d.valider ? 'Validé' : 'À contrôler'} color={d.valider ? 'success' : 'warning'} />,
+      rendu: (d) => {
+        if (d.valider) return <Chip size="small" label="Validé" color="success" />;
+        // « Manque : ... » : le dossier est deja passe au guichet (voir ScolariteService).
+        return d.remarque?.startsWith('Manque')
+          ? <Chip size="small" label="Incomplet" color="warning" />
+          : <Chip size="small" label="À contrôler" color="primary" variant="outlined" />;
+      },
     },
   ];
 

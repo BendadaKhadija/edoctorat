@@ -5,7 +5,7 @@ export const ESPACES = {
   directeur_ced: { chemin: '/ced/sujets', nom: 'Directeur de CED' },
   directeur_pole: { chemin: '/pole/sujets', nom: 'Directeur de pôle' },
   coordonnateur_formation: { chemin: '/coordonnateur/inscrits', nom: 'Coordonnateur de formation' },
-  directeur_scolarite: { chemin: '/scolarite/dossiers', nom: 'Scolarité' },
+  directeur_scolarite: { chemin: '/scolarite/tableau-de-bord', nom: 'Scolarité' },
 };
 
 /** Les espaces ouverts a un utilisateur, dans l'ordre ci-dessus. */

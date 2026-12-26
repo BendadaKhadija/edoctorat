@@ -1,13 +1,14 @@
 import { useTranslation } from 'react-i18next';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
-import Chip from '@mui/material/Chip';
 import Container from '@mui/material/Container';
 import Grid from '@mui/material/Grid';
+import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 
 import Alert from '../../components/Alert';
 import Loader from '../../components/Loader';
+import Etoile from '../../components/zellige/Etoile';
 import { getLaboratoires } from '../../api/publicApi';
 import EnTete from './EnTete';
 import usePublicData from './usePublicData';
@@ -30,14 +31,16 @@ export default function Laboratoires() {
             <Grid key={l.id} size={{ xs: 12, md: 6 }}>
               <Card variant="outlined" sx={{ height: '100%' }}>
                 <CardContent>
-                  {l.initial && <Chip label={l.initial} size="small" color="primary" sx={{ mb: 1 }} />}
-                  <Typography variant="h6" gutterBottom>{l.nomLaboratoire}</Typography>
+                  <Stack direction="row" spacing={2} sx={{ alignItems: 'center', mb: 1.5 }}>
+                    <Etoile taille={76} fond="success.main">{l.initial}</Etoile>
+                    <Typography variant="h6">{l.nomLaboratoire}</Typography>
+                  </Stack>
                   {l.description && (
                     <Typography variant="body2" color="text.secondary" gutterBottom>{l.description}</Typography>
                   )}
                   {l.directeur && <Typography variant="body2">Directeur : {l.directeur.prenom} {l.directeur.nom}</Typography>}
                   <Typography variant="body2">CED : {l.ced?.titre}</Typography>
-                  {l.etablissement && <Typography variant="body2">Etablissement : {l.etablissement.nomEtablissement}</Typography>}
+                  {l.etablissement && <Typography variant="body2">Établissement : {l.etablissement.nomEtablissement}</Typography>}
                 </CardContent>
               </Card>
             </Grid>

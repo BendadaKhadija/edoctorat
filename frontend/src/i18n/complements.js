@@ -1,6 +1,22 @@
 // Cles absentes des JSON repris de l ancien projet Angular.
 export const complements = {
   fr: {
+    home: {
+      nav: { formations: 'Formations', laboratoires: 'Laboratoires', ced: 'CED' },
+      accueil: {
+        titre: 'Votre doctorat commence à Fès',
+        texte: "Choisissez un sujet de thèse, déposez votre dossier et suivez votre candidature jusqu'à l'inscription.",
+        personnel: 'Espace du personnel',
+        etapes: 'Les étapes du concours',
+        en_cours: 'En cours',
+        decouvrir: 'Trouvez votre place dans la recherche',
+        formations: 'Les axes de recherche et les établissements qui les portent.',
+        ced: "Centres d'études doctorales",
+        labos: 'Laboratoires de recherche',
+        calendrier: 'Les dates pour les candidats et les professeurs.',
+        conseils: 'Six conseils avant de choisir votre sujet.',
+      },
+    },
     candidat: {
       espace: 'Espace candidat',
       sujets_choisis: 'Sujets choisis',
@@ -57,12 +73,28 @@ export const complements = {
       enregistre: 'Vos informations ont ete enregistrees.',
       modifier: 'Modifier',
       page_introuvable: 'Page introuvable',
-      page_introuvable_texte: 'La page que vous cherchez n existe pas ou a ete deplacee.',
-      retour_accueil: 'Retour a l accueil',
+      page_introuvable_texte: 'La page que vous cherchez n’existe pas ou a été déplacée.',
+      retour_accueil: 'Retour à l’accueil',
     },
   },
 
   ar: {
+    home: {
+      nav: { formations: 'التكوينات', laboratoires: 'المختبرات', ced: 'مراكز الدكتوراه' },
+      accueil: {
+        titre: 'مسار الدكتوراه يبدأ من فاس',
+        texte: 'اختر موضوع أطروحتك، أودع ملفك وتتبع ترشيحك إلى غاية التسجيل.',
+        personnel: 'فضاء الموظفين',
+        etapes: 'مراحل المباراة',
+        en_cours: 'جارية الآن',
+        decouvrir: 'اكتشف مجالات البحث',
+        formations: 'محاور البحث والمؤسسات المحتضنة لها.',
+        ced: 'مراكز دراسات الدكتوراه',
+        labos: 'مختبرات البحث',
+        calendrier: 'المواعيد الخاصة بالمترشحين والأساتذة.',
+        conseils: 'ست نصائح قبل اختيار موضوعك.',
+      },
+    },
     candidat: {
       espace: 'فضاء المترشح',
       sujets_choisis: 'المواضيع المختارة',

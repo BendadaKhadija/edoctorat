@@ -1,0 +1,1175 @@
+{
+  "info": {
+    "name": "eDoctorat - Personne 1 (Chaymae)",
+    "description": "Endpoints de la Personne 1 : publics, directeur de pole, directeur de CED, commissions du laboratoire, coordonnateur de formation.\n\nAvant de lancer : backend demarre (port 8443) et base remplie avec database/schema.sql puis database/data.sql.\n\nMode dev (app.security.dev-mode=true) : aucun jeton necessaire, l'utilisateur est app.dev-user-id.\nMode securise : se connecter, puis coller le jeton d'acces dans la variable token.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8443/api"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "commissionId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Publics (sans connexion)",
+      "description": "Endpoints ouverts a tous, utilises par les pages publiques et le formulaire candidat.",
+      "item": [
+        {
+          "name": "Formations doctorales",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Format pagine {count, next, previous, results}\", () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j).to.have.keys(\"count\", \"next\", \"previous\", \"results\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "formation-doctorale",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                }
+              ],
+              "raw": "{{baseUrl}}/formation-doctorale/?limit=10&offset=0"
+            },
+            "description": "Liste paginee des formations doctorales (CED, etablissement, coordonnateur)."
+          }
+        },
+        {
+          "name": "Laboratoires",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Format pagine {count, next, previous, results}\", () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j).to.have.keys(\"count\", \"next\", \"previous\", \"results\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "get_labo_candidat",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                }
+              ],
+              "raw": "{{baseUrl}}/get_labo_candidat/?limit=10&offset=0"
+            },
+            "description": "Liste paginee des laboratoires (directeur, CED, etablissement)."
+          }
+        },
+        {
+          "name": "Calendrier",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "get-calendrier",
+                ""
+              ],
+              "raw": "{{baseUrl}}/get-calendrier/"
+            },
+            "description": "Les 5 periodes de la campagne (proposition, candidature, entretiens, resultats, inscription)."
+          }
+        },
+        {
+          "name": "Configuration de base",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "get-base-config",
+                ""
+              ],
+              "raw": "{{baseUrl}}/get-base-config/"
+            },
+            "description": "Listes de reference pour les formulaires (pays, etablissements, ...)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Directeur de pole",
+      "description": "Role directeur_pole. En mode dev : app.dev-user-id=1.",
+      "item": [
+        {
+          "name": "Tous les sujets",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Format pagine {count, next, previous, results}\", () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j).to.have.keys(\"count\", \"next\", \"previous\", \"results\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "get-all-sujets",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                }
+              ],
+              "raw": "{{baseUrl}}/get-all-sujets/?limit=10&offset=0"
+            },
+            "description": "Tous les sujets de theses, publies et non publies."
+          }
+        },
+        {
+          "name": "Toutes les commissions",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Format pagine {count, next, previous, results}\", () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j).to.have.keys(\"count\", \"next\", \"previous\", \"results\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "get-all-commissions",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                }
+              ],
+              "raw": "{{baseUrl}}/get-all-commissions/?limit=10&offset=0"
+            },
+            "description": "Commissions de tous les laboratoires avec leurs professeurs."
+          }
+        },
+        {
+          "name": "Tous les candidats",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Format pagine {count, next, previous, results}\", () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j).to.have.keys(\"count\", \"next\", \"previous\", \"results\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "get-all-candidats",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                }
+              ],
+              "raw": "{{baseUrl}}/get-all-candidats/?limit=10&offset=0"
+            },
+            "description": "Candidatures (table postuler) avec candidat et sujet."
+          }
+        },
+        {
+          "name": "Tous les resultats",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Format pagine {count, next, previous, results}\", () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j).to.have.keys(\"count\", \"next\", \"previous\", \"results\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "get-all-resultats",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                }
+              ],
+              "raw": "{{baseUrl}}/get-all-resultats/?limit=10&offset=0"
+            },
+            "description": "Decisions des commissions (examiner) par candidat."
+          }
+        },
+        {
+          "name": "Toutes les inscriptions",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Format pagine {count, next, previous, results}\", () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j).to.have.keys(\"count\", \"next\", \"previous\", \"results\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "get-all-inscriptions",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                }
+              ],
+              "raw": "{{baseUrl}}/get-all-inscriptions/?limit=10&offset=0"
+            },
+            "description": "Doctorants inscrits."
+          }
+        },
+        {
+          "name": "Modifier une periode du calendrier",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "update-calendrier",
+                "1",
+                ""
+              ],
+              "raw": "{{baseUrl}}/update-calendrier/1/"
+            },
+            "description": "Change les dates d'une periode du calendrier.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dateDebut\": \"2026-12-01\",\n  \"dateFin\": \"2027-01-15\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Publier les sujets",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "publier-sujets",
+                ""
+              ],
+              "raw": "{{baseUrl}}/publier-sujets/"
+            },
+            "description": "Publie les sujets donnes ; ids vide ou absent = tous les sujets non publies.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ids\": [\n    4,\n    7\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Publier la liste principale",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "publier-liste-principale",
+                ""
+              ],
+              "raw": "{{baseUrl}}/publier-liste-principale/"
+            },
+            "description": "Publie les resultats 'Liste principale' valides et cree une notification RESULTAT pour chaque candidat.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Publier la liste d'attente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "publier-liste-attente",
+                ""
+              ],
+              "raw": "{{baseUrl}}/publier-liste-attente/"
+            },
+            "description": "Meme chose pour la 'Liste d'attente'.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Rapport d'inscription (PDF)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Fichier PDF\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/pdf\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "get-rapport-inscription",
+                ""
+              ],
+              "raw": "{{baseUrl}}/get-rapport-inscription/"
+            },
+            "description": "Telecharge le rapport PDF des inscrits. Dans Postman : Save Response > Save to a file."
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Directeur de CED",
+      "description": "Role directeur_ced. Uniquement les donnees du CED de l'utilisateur connecte. En mode dev : app.dev-user-id=1.",
+      "item": [
+        {
+          "name": "Sujets du CED",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Format pagine {count, next, previous, results}\", () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j).to.have.keys(\"count\", \"next\", \"previous\", \"results\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "get-ced-sujets",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                }
+              ],
+              "raw": "{{baseUrl}}/get-ced-sujets/?limit=10&offset=0"
+            },
+            "description": "Sujets des formations du CED."
+          }
+        },
+        {
+          "name": "Candidats du CED",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Format pagine {count, next, previous, results}\", () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j).to.have.keys(\"count\", \"next\", \"previous\", \"results\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "get-ced-candidats",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                }
+              ],
+              "raw": "{{baseUrl}}/get-ced-candidats/?limit=10&offset=0"
+            },
+            "description": "Candidatures aux sujets du CED."
+          }
+        },
+        {
+          "name": "Commissions du CED",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Format pagine {count, next, previous, results}\", () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j).to.have.keys(\"count\", \"next\", \"previous\", \"results\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "get-ced-commissions",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                }
+              ],
+              "raw": "{{baseUrl}}/get-ced-commissions/?limit=10&offset=0"
+            },
+            "description": "Commissions des laboratoires du CED."
+          }
+        },
+        {
+          "name": "Resultats du CED",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Format pagine {count, next, previous, results}\", () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j).to.have.keys(\"count\", \"next\", \"previous\", \"results\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "get-ced-resultats",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                }
+              ],
+              "raw": "{{baseUrl}}/get-ced-resultats/?limit=10&offset=0"
+            },
+            "description": "Decisions des commissions pour le CED."
+          }
+        },
+        {
+          "name": "Inscrits du CED",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Format pagine {count, next, previous, results}\", () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j).to.have.keys(\"count\", \"next\", \"previous\", \"results\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "get-ced-inscrits",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                }
+              ],
+              "raw": "{{baseUrl}}/get-ced-inscrits/?limit=10&offset=0"
+            },
+            "description": "Doctorants inscrits dans le CED."
+          }
+        },
+        {
+          "name": "Rapport d'inscription du CED (PDF)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Fichier PDF\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/pdf\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "get-ced-rapport-inscription",
+                ""
+              ],
+              "raw": "{{baseUrl}}/get-ced-rapport-inscription/"
+            },
+            "description": "Rapport PDF des inscrits du CED."
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Commissions du laboratoire",
+      "description": "Role directeur_labo. En mode dev : app.dev-user-id=4 (Hasnae, directrice du labo LIM). Lancer dans l'ordre : Lister, Creer, Modifier, Supprimer.",
+      "item": [
+        {
+          "name": "Lister les commissions",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Format pagine {count, next, previous, results}\", () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j).to.have.keys(\"count\", \"next\", \"previous\", \"results\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "commission",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                }
+              ],
+              "raw": "{{baseUrl}}/commission/?limit=10&offset=0"
+            },
+            "description": "Commissions du laboratoire de l'utilisateur."
+          }
+        },
+        {
+          "name": "Creer une commission",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"commissionId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "commission",
+                ""
+              ],
+              "raw": "{{baseUrl}}/commission/"
+            },
+            "description": "Cree une commission ; les professeurs doivent etre du meme laboratoire. L'id cree est garde dans la variable commissionId.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dateCommission\": \"2027-02-10\",\n  \"heure\": \"10:00\",\n  \"lieu\": \"Salle des reunions, FSDM\",\n  \"professeurs\": [\n    2,\n    3\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Modifier la commission",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "commission",
+                "{{commissionId}}",
+                ""
+              ],
+              "raw": "{{baseUrl}}/commission/{{commissionId}}/"
+            },
+            "description": "Remplace date, heure, lieu et professeurs.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dateCommission\": \"2027-02-12\",\n  \"heure\": \"14:30\",\n  \"lieu\": \"Amphi B, FSDM\",\n  \"professeurs\": [\n    2\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Supprimer la commission",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "commission",
+                "{{commissionId}}",
+                ""
+              ],
+              "raw": "{{baseUrl}}/commission/{{commissionId}}/"
+            },
+            "description": "Supprime la commission. 409 si des candidats ont deja ete examines."
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Coordonnateur de formation",
+      "description": "Role coordonnateur_formation. En mode dev : app.dev-user-id=1 (formation 1) ou 3 (formation 2).",
+      "item": [
+        {
+          "name": "Inscrits de mes formations",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Format pagine {count, next, previous, results}\", () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j).to.have.keys(\"count\", \"next\", \"previous\", \"results\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "get-coordonnateur-inscrits",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                }
+              ],
+              "raw": "{{baseUrl}}/get-coordonnateur-inscrits/?limit=10&offset=0"
+            },
+            "description": "Doctorants inscrits dans les formations dont l'utilisateur est coordonnateur."
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Cas d'erreur",
+      "description": "Verifie le format d'erreur {status, message, errors}.",
+      "item": [
+        {
+          "name": "400 : calendrier sans dateFin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"errors.dateFin\", () => pm.expect(pm.response.json().errors).to.have.property(\"dateFin\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "update-calendrier",
+                "1",
+                ""
+              ],
+              "raw": "{{baseUrl}}/update-calendrier/1/"
+            },
+            "description": "Champ obligatoire manquant.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dateDebut\": \"2026-12-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "404 : periode inexistante",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "update-calendrier",
+                "999",
+                ""
+              ],
+              "raw": "{{baseUrl}}/update-calendrier/999/"
+            },
+            "description": "Id qui n'existe pas.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dateDebut\": \"2026-12-01\",\n  \"dateFin\": \"2027-01-15\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "400 : commission sans professeur",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "commission",
+                ""
+              ],
+              "raw": "{{baseUrl}}/commission/"
+            },
+            "description": "Liste de professeurs vide.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dateCommission\": \"2027-02-10\",\n  \"heure\": \"10:00\",\n  \"lieu\": \"Salle 1\",\n  \"professeurs\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

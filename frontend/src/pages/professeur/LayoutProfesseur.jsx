@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 
 import useAuth from '../../auth/useAuth';
+import ChangerEspace from '../../components/ChangerEspace';
 import ConfirmDialog from '../../components/ConfirmDialog';
+import MenuZellige from '../../components/zellige/MenuZellige';
 import logo from '../../assets/images/usmba-logo-mini.png';
 import AssessmentOutlinedIcon from '@mui/icons-material/AssessmentOutlined';
 import DashboardOutlinedIcon from '@mui/icons-material/DashboardOutlined';
@@ -238,6 +240,7 @@ export default function LayoutProfesseur() {
             </Typography>
           </Box>
           <Stack direction="row" spacing={{ xs: 0.5, sm: 1.5 }} alignItems="center">
+            <ChangerEspace />
             <Box sx={{ textAlign: 'right', display: { xs: 'none', md: 'block' } }}>
               <Typography variant="body2" fontWeight={700} noWrap>{nomUtilisateur}</Typography>
               <Typography variant="caption" color="text.secondary">Professeur</Typography>
@@ -294,7 +297,7 @@ export default function LayoutProfesseur() {
           },
         }}
       >
-        {contenuMenu}
+        <MenuZellige>{contenuMenu}</MenuZellige>
       </Drawer>
 
       <Box

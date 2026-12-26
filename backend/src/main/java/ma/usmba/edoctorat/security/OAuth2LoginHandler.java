@@ -21,6 +21,7 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Fin de la connexion Google du personnel (prof, directeurs, scolarité).
@@ -64,9 +65,9 @@ public class OAuth2LoginHandler implements AuthenticationSuccessHandler, Authent
             return;
         }
 
-        AuthUser user = users.findByEmailIgnoreCase(email).orElse(null);
+        AuthUser user = chercherParEmail(email);
         if (user == null) {
-            log.info("Connexion Google refusée : email inconnu");
+            log.info("Connexion Google refusée : email inconnu ({})", masquer(email));
             refuser(response, "Ce compte Google n'est pas enregistré dans eDoctorat");
             return;
         }
@@ -94,6 +95,49 @@ public class OAuth2LoginHandler implements AuthenticationSuccessHandler, Authent
         terminerSession(request);
         log.info("Connexion Google échouée : {}", exception.getMessage());
         refuser(response, "La connexion avec Google a échoué");
+    }
+
+    /**
+     * Cherche le compte de cet email. Pour Gmail, les points et un "+..." ne comptent pas :
+     * Google peut renvoyer "prenom.nom@gmail.com" alors que la base a "prenomnom@gmail.com".
+     */
+    private AuthUser chercherParEmail(String email) {
+        AuthUser exact = users.findByEmailIgnoreCase(email).orElse(null);
+        if (exact != null || !estGmail(email)) {
+            return exact;
+        }
+        String cle = normaliserGmail(email);
+        return users.findAll().stream()
+                .filter(u -> u.getEmail() != null && estGmail(u.getEmail()))
+                .filter(u -> normaliserGmail(u.getEmail()).equals(cle))
+                .findFirst()
+                .orElse(null);
+    }
+
+    private static boolean estGmail(String email) {
+        String e = email.toLowerCase(Locale.ROOT);
+        return e.endsWith("@gmail.com") || e.endsWith("@googlemail.com");
+    }
+
+    /** "Prenom.Nom+test@gmail.com" -> "prenomnom@gmail.com" */
+    static String normaliserGmail(String email) {
+        String e = email.trim().toLowerCase(Locale.ROOT);
+        int arobase = e.indexOf('@');
+        String local = e.substring(0, arobase);
+        int plus = local.indexOf('+');
+        if (plus >= 0) {
+            local = local.substring(0, plus);
+        }
+        return local.replace(".", "") + "@gmail.com";
+    }
+
+    /** Pour les logs : "has***@gmail.com", jamais l'adresse entière. */
+    private static String masquer(String email) {
+        int arobase = email.indexOf('@');
+        if (arobase <= 0) {
+            return "***";
+        }
+        return email.substring(0, Math.min(3, arobase)) + "***" + email.substring(arobase);
     }
 
     private void refuser(HttpServletResponse response, String message) throws IOException {

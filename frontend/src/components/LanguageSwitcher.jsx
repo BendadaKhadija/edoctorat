@@ -3,7 +3,7 @@ import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
 
 const LANGUES = [
-  { code: 'fr', libelle: 'Francais' },
+  { code: 'fr', libelle: 'Français' },
   { code: 'ar', libelle: 'العربية' },
 ];
 

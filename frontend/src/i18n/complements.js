@@ -1,6 +1,22 @@
 // Cles absentes des JSON repris de l ancien projet Angular.
 export const complements = {
   fr: {
+    home: {
+      nav: { formations: 'Formations', laboratoires: 'Laboratoires', ced: 'CED' },
+      accueil: {
+        titre: 'Votre doctorat commence à Fès',
+        texte: "Choisissez un sujet de thèse, déposez votre dossier et suivez votre candidature jusqu'à l'inscription.",
+        personnel: 'Espace du personnel',
+        etapes: 'Les étapes du concours',
+        en_cours: 'En cours',
+        decouvrir: 'Trouvez votre place dans la recherche',
+        formations: 'Les axes de recherche et les établissements qui les portent.',
+        ced: "Centres d'études doctorales",
+        labos: 'Laboratoires de recherche',
+        calendrier: 'Les dates pour les candidats et les professeurs.',
+        conseils: 'Six conseils avant de choisir votre sujet.',
+      },
+    },
     candidat: {
       espace: 'Espace candidat',
       sujets_choisis: 'Sujets choisis',
@@ -10,6 +26,15 @@ export const complements = {
         professeur: 'Directeur de these',
         'formation doctorale': 'Formation doctorale',
         action: 'Action',
+      },
+            info_perso: {
+        ville: 'Ville de residence',
+        academie: 'Academie',
+        situation_familiale: 'Situation familiale',
+        type_handicap: 'Type de handicap',
+        adresse_ar: 'Adresse en arabe',
+        nom_ar: 'Nom en arabe',
+        prenom_ar: 'Prenom en arabe',
       },
       pages: {
         postule_le: 'Postule le',
@@ -24,6 +49,11 @@ export const complements = {
           'Attention : vous inscrire sur ce sujet annulera vos autres admissions. Les sujets liberes passeront a la liste d attente.',
         imprimer: 'Imprimer',
         aucun_diplome: 'Aucun diplome enregistre.',
+        inscription_enregistree: 'Votre inscription a ete enregistree.',
+         deja_postule: 'Deja postule',
+        candidature_envoyee: 'Votre candidature a ete enregistree.',
+        candidature_retiree: 'Votre candidature a ete retiree.',
+        aucune_candidature: 'Vous n avez postule a aucun sujet.',
       },
     },
     commun: {
@@ -39,10 +69,32 @@ export const complements = {
       documents: 'Documents',
       televerser_cv: 'Televerser mon CV',
       description: 'Description',
+      chargement: 'Chargement...',
+      enregistre: 'Vos informations ont ete enregistrees.',
+      modifier: 'Modifier',
+      page_introuvable: 'Page introuvable',
+      page_introuvable_texte: 'La page que vous cherchez n’existe pas ou a été déplacée.',
+      retour_accueil: 'Retour à l’accueil',
     },
   },
 
   ar: {
+    home: {
+      nav: { formations: 'التكوينات', laboratoires: 'المختبرات', ced: 'مراكز الدكتوراه' },
+      accueil: {
+        titre: 'مسار الدكتوراه يبدأ من فاس',
+        texte: 'اختر موضوع أطروحتك، أودع ملفك وتتبع ترشيحك إلى غاية التسجيل.',
+        personnel: 'فضاء الموظفين',
+        etapes: 'مراحل المباراة',
+        en_cours: 'جارية الآن',
+        decouvrir: 'اكتشف مجالات البحث',
+        formations: 'محاور البحث والمؤسسات المحتضنة لها.',
+        ced: 'مراكز دراسات الدكتوراه',
+        labos: 'مختبرات البحث',
+        calendrier: 'المواعيد الخاصة بالمترشحين والأساتذة.',
+        conseils: 'ست نصائح قبل اختيار موضوعك.',
+      },
+    },
     candidat: {
       espace: 'فضاء المترشح',
       sujets_choisis: 'المواضيع المختارة',
@@ -52,6 +104,15 @@ export const complements = {
         professeur: 'الأستاذ المشرف',
         'formation doctorale': 'التكوين الدكتورالي',
         action: 'إجراء',
+      },
+       info_perso: {
+        ville: 'مدينة الإقامة',
+        academie: 'الأكاديمية',
+        situation_familiale: 'الحالة العائلية',
+        type_handicap: 'نوع الإعاقة',
+        adresse_ar: 'العنوان بالعربية',
+        nom_ar: 'الاسم العائلي بالعربية',
+        prenom_ar: 'الاسم الشخصي بالعربية',
       },
       pages: {
         postule_le: 'تاريخ الترشيح',
@@ -66,6 +127,11 @@ export const complements = {
           'تنبيه: تسجيلك في هذا الموضوع سيلغي قبولك في المواضيع الأخرى، وستنتقل المواضيع المحررة إلى لائحة الانتظار.',
         imprimer: 'طباعة',
         aucun_diplome: 'لا توجد شهادات مسجلة.',
+        inscription_enregistree: 'تم تسجيل تسجيلك بنجاح.',
+                deja_postule: 'تم الترشيح من قبل',
+        candidature_envoyee: 'تم تسجيل ترشيحك بنجاح.',
+        candidature_retiree: 'تم سحب ترشيحك.',
+        aucune_candidature: 'لم تترشح لأي موضوع.',
       },
     },
     commun: {
@@ -81,6 +147,12 @@ export const complements = {
       documents: 'الوثائق',
       televerser_cv: 'تحميل سيرتي الذاتية',
       description: 'الوصف',
+      chargement: 'جاري التحميل...',
+      enregistre: 'تم حفظ معلوماتك بنجاح.',
+      modifier: 'تعديل',
+      page_introuvable: 'الصفحة غير موجودة',
+      page_introuvable_texte: 'الصفحة التي تبحث عنها غير موجودة أو تم نقلها.',
+      retour_accueil: 'العودة إلى الصفحة الرئيسية',
     },
   },
 };

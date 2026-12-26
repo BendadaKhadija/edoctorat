@@ -4,14 +4,8 @@ import Box from '@mui/material/Box';
 import CircularProgress from '@mui/material/CircularProgress';
 import Typography from '@mui/material/Typography';
 
+import { espacesDe } from '../../auth/espaces';
 import useAuth from '../../auth/useAuth';
-
-// Premiere page de chaque espace, selon le role.
-const ACCUEIL_PAR_ROLE = {
-  professeur: '/professeur',
-  directeur_labo: '/directeur-labo',
-  directeur_pole: '/pole/sujets',
-};
 
 /**
  * /oauth2/callback : retour de Google.
@@ -20,7 +14,7 @@ const ACCUEIL_PAR_ROLE = {
  */
 export default function OAuth2Callback() {
   const { connecterAvecJetons, changerRole } = useAuth();
-  const [sansEspace, setSansEspace] = useState(null); // ex. scolarite : espace pas encore fait
+  const [sansEspace, setSansEspace] = useState(null); // compte sans espace du personnel
   const navigate = useNavigate();
   const dejaFait = useRef(false); // en mode dev, React lance useEffect deux fois
 
@@ -41,13 +35,13 @@ export default function OAuth2Callback() {
 
     connecterAvecJetons(access, refresh)
       .then((u) => {
-        const role = u.groups.find((g) => ACCUEIL_PAR_ROLE[g]);
-        if (!role) {
+        const [espace] = espacesDe(u.groups);
+        if (!espace) {
           setSansEspace(u);
           return;
         }
-        changerRole(role);
-        navigate(ACCUEIL_PAR_ROLE[role], { replace: true });
+        changerRole(espace.role);
+        navigate(espace.chemin, { replace: true });
       })
       .catch(() => {
         navigate('/connexion?erreur=' + encodeURIComponent('Impossible de charger votre compte'), { replace: true });

@@ -49,6 +49,36 @@ spring.security.oauth2.client.registration.google.scope=openid,email,profile
 Les rôles viennent de notre base, pas de Google. L'application Google est en mode « Test » :
 seuls les 4 Gmail de l'équipe (ceux de `data.sql`) peuvent se connecter.
 
+## Inscription d'un candidat
+
+| Étape | Page React | API (publique) |
+| --- | --- | --- |
+| 1. Il donne son email | `/candidat/pre-register` | `POST /api/confirm-email/` `{email, nom, prenom}` → 204, un lien part par email |
+| 2. Il ouvre le lien (valable 1 heure) | `/candidat/register#token=...` | `POST /api/verify-token/` `{token}` → `{nom, prenom, email}` |
+| 3. Il remplit le formulaire | même page | `POST /api/register/candidat/` → 201, puis connexion automatique |
+
+- Le jeton est un JWT de type `inscription` : il prouve que l'email est bien le sien, mais ne donne aucun accès.
+- Le compte n'est créé en base qu'à l'étape 3. L'email vient du jeton, jamais du formulaire.
+- Si l'email a déjà un compte, la réponse est la même et c'est l'email qui le dit : on ne peut pas deviner qui est inscrit.
+- Un seul email par adresse et par minute (429 sinon).
+
+### Envoyer de vrais emails
+
+Sans configuration et avec `dev-mode=true`, l'email s'affiche dans la console du backend : copier le lien dans le navigateur.
+Avec `dev-mode=false`, il faut un serveur d'email (sinon 503). Avec Gmail, dans `application-local.properties` :
+
+```properties
+spring.mail.host=smtp.gmail.com
+spring.mail.port=587
+spring.mail.username=adresse@gmail.com
+spring.mail.password=mot-de-passe-d-application
+spring.mail.properties.mail.smtp.auth=true
+spring.mail.properties.mail.smtp.starttls.required=true
+```
+
+Le mot de passe est un « mot de passe d'application » (compte Google → Sécurité → validation en deux étapes), pas celui du compte.
+Pour envoyer un email depuis le code : `EmailService.envoyer(destinataire, sujet, texte)`.
+
 ## HTTPS
 
 Désactivé par défaut (`app.https=false`) : sans rien faire, tout continue en `http://localhost:8443`.

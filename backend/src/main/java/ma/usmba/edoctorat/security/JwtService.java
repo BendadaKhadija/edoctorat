@@ -37,6 +37,9 @@ public class JwtService {
 
     public static final String TYPE_ACCESS = "access";
     public static final String TYPE_REFRESH = "refresh";
+    /** Lien reçu par email : prouve que l'adresse appartient au candidat. Ne donne aucun accès. */
+    public static final String TYPE_INSCRIPTION = "inscription";
+    private static final Duration DUREE_INSCRIPTION = Duration.ofHours(1);
 
     private static final Logger log = LoggerFactory.getLogger(JwtService.class);
 
@@ -81,6 +84,20 @@ public class JwtService {
                 .claim("type", TYPE_REFRESH)
                 .build();
         return signer(claims);
+    }
+
+    /** Jeton du lien de confirmation envoyé par email. */
+    public String creerInscription(String email, String nom, String prenom) {
+        Instant maintenant = Instant.now();
+        return signer(JwtClaimsSet.builder()
+                .issuer("edoctorat")
+                .subject(email)
+                .issuedAt(maintenant)
+                .expiresAt(maintenant.plus(DUREE_INSCRIPTION))
+                .claim("type", TYPE_INSCRIPTION)
+                .claim("nom", nom)
+                .claim("prenom", prenom)
+                .build());
     }
 
     /**

@@ -41,7 +41,7 @@ public class SecurityConfig {
     private static final String[] URLS_PUBLIQUES = {
             "/api/token/", "/api/token/refresh/",
             "/api/formation-doctorale/", "/api/get_labo_candidat/", "/api/get-calendrier/",
-            "/api/confirm-email/", "/api/verify-token/", "/api/register/candidat/",
+            "/api/confirm-email/", "/api/verify-token/", "/api/register/candidat/", "/api/get-pays/",
             "/api/request-password-reset/", "/api/perform-password-reset/",
             "/media/**", "/error",
             "/oauth2/authorization/**", "/login/oauth2/code/**"   // aller-retour avec Google

@@ -71,6 +71,10 @@ export default function LoginCandidat() {
         </Stack>
 
         <Typography variant="body2" sx={{ mt: 3 }}>
+          {t('inscription.pas_de_compte')}{' '}
+          <Link component={RouterLink} to="/candidat/pre-register">{t('inscription.titre')}</Link>
+        </Typography>
+        <Typography variant="body2" sx={{ mt: 1 }}>
           <Link component={RouterLink} to="/connexion">{t('login.retour_profil')}</Link>
         </Typography>
       </Box>

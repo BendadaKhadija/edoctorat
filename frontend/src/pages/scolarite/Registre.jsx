@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import MenuItem from '@mui/material/MenuItem';
@@ -15,16 +16,7 @@ import Pagination from '../../components/Pagination';
 import SearchBar from '../../components/SearchBar';
 import useListePaginee from '../../hooks/useListePaginee';
 import { getDossiers, getStatistiques, telechargerRegistre } from '../../api/scolariteApi';
-
-const COLONNES = [
-  { cle: 'date', libelle: 'Déposé le', rendu: (d) => (d.dateDiposeDossier ? new Date(`${d.dateDiposeDossier}T00:00`).toLocaleDateString('fr-FR') : '-') },
-  { cle: 'cne', libelle: 'CNE', rendu: (d) => <strong>{d.candidat.cne}</strong> },
-  { cle: 'candidat', libelle: 'Doctorant', rendu: (d) => `${d.candidat.nom} ${d.candidat.prenom}` },
-  { cle: 'sujet', libelle: 'Sujet de thèse', rendu: (d) => d.sujet.titre },
-  { cle: 'directeur', libelle: 'Directeur de thèse', rendu: (d) => d.sujet.directeurThese },
-  { cle: 'formation', libelle: 'Formation doctorale', rendu: (d) => d.sujet.formationDoctorale },
-  { cle: 'ced', libelle: 'CED', rendu: (d) => d.sujet.ced },
-];
+import { formaterDate } from './dates';
 
 function Filtre({ libelle, tous, valeur, choix, onChange }) {
   return (
@@ -38,6 +30,8 @@ function Filtre({ libelle, tous, valeur, choix, onChange }) {
 
 /** /scolarite/registre : les doctorants inscrits (dossier valide), avec export Excel et PDF. */
 export default function Registre() {
+  const { t, i18n } = useTranslation();
+  const col = (cle) => t(`scolarite.colonnes.${cle}`);
   const navigate = useNavigate();
   const [formations, setFormations] = useState([]);
   const [ced, setCed] = useState('');
@@ -48,7 +42,7 @@ export default function Registre() {
 
   // On propose seulement les formations qui ont des dossiers.
   useEffect(() => {
-    getStatistiques().then((s) => setFormations(s.formations)).catch(() => setErreur('Impossible de charger les filtres.'));
+    getStatistiques().then((s) => setFormations(s.formations)).catch(() => setErreur('erreur_filtres'));
   }, []);
 
   const charger = useCallback(
@@ -73,8 +67,18 @@ export default function Registre() {
   function telecharger(format) {
     setErreur('');
     telechargerRegistre(format, { recherche, ced, formation })
-      .catch(() => setErreur('Impossible de télécharger le registre.'));
+      .catch(() => setErreur('erreur_export'));
   }
+
+  const colonnes = [
+    { cle: 'date', libelle: col('depose_le'), rendu: (d) => formaterDate(d.dateDiposeDossier, i18n.language) },
+    { cle: 'cne', libelle: col('cne'), rendu: (d) => <strong>{d.candidat.cne}</strong> },
+    { cle: 'candidat', libelle: col('doctorant'), rendu: (d) => `${d.candidat.nom} ${d.candidat.prenom}` },
+    { cle: 'sujet', libelle: col('sujet'), rendu: (d) => d.sujet.titre },
+    { cle: 'directeur', libelle: col('directeur'), rendu: (d) => d.sujet.directeurThese },
+    { cle: 'formation', libelle: col('formation'), rendu: (d) => d.sujet.formationDoctorale },
+    { cle: 'ced', libelle: col('ced'), rendu: (d) => d.sujet.ced },
+  ];
 
   const vide = liste.chargement || liste.count === 0;
 
@@ -82,9 +86,9 @@ export default function Registre() {
     <>
       <Stack direction={{ xs: 'column', md: 'row' }} sx={{ gap: 2, justifyContent: 'space-between', alignItems: { md: 'flex-start' }, mb: 3 }}>
         <Box>
-          <Typography variant="h4" component="h1">Registre des inscrits</Typography>
+          <Typography variant="h4" component="h1">{t('scolarite.menu.registre')}</Typography>
           <Typography color="text.secondary" sx={{ mt: 1, maxWidth: 560 }}>
-            Les doctorants dont le dossier est validé. L'export contient toute la liste filtrée, pas seulement cette page.
+            {t('scolarite.registre.texte')}
           </Typography>
         </Box>
         <Stack direction="row" sx={{ gap: 1, flexShrink: 0 }}>
@@ -95,20 +99,20 @@ export default function Registre() {
 
       <Stack direction={{ xs: 'column', md: 'row' }} sx={{ gap: 2, mb: 2 }}>
         <Box sx={{ flexGrow: 1 }}>
-          <SearchBar valeur={texte} onChange={setTexte} placeholder="CNE ou nom du doctorant" />
+          <SearchBar valeur={texte} onChange={setTexte} placeholder={t('scolarite.recherche')} />
         </Box>
-        <Filtre libelle="CED" tous="Tous les CED" valeur={ced} choix={ceds}
+        <Filtre libelle={col('ced')} tous={t('scolarite.registre.tous_ced')} valeur={ced} choix={ceds}
           onChange={(v) => { setCed(v); setFormation(''); changerPage(limit, 0); }} />
-        <Filtre libelle="Formation doctorale" tous="Toutes les formations" valeur={formation} choix={formationsDuCed}
+        <Filtre libelle={col('formation')} tous={t('scolarite.registre.toutes_formations')} valeur={formation} choix={formationsDuCed}
           onChange={(v) => { setFormation(v); changerPage(limit, 0); }} />
       </Stack>
 
-      <Alert type="error" message={erreur || liste.erreur} />
+      <Alert type="error" message={erreur ? t(`scolarite.registre.${erreur}`) : liste.erreur && t('scolarite.liste.erreur')} />
       <DataTable
-        colonnes={COLONNES}
+        colonnes={colonnes}
         lignes={liste.lignes}
         chargement={liste.chargement}
-        messageVide={recherche || ced || formation ? 'Aucun inscrit ne correspond à ces filtres.' : 'Aucun dossier validé pour le moment.'}
+        messageVide={recherche || ced || formation ? t('scolarite.registre.vide_filtre') : t('scolarite.registre.vide')}
         onRowClick={(d) => navigate(`/scolarite/dossiers/${d.id}`)}
       />
       <Pagination count={liste.count} limit={limit} offset={liste.offset} onChange={changerPage} />

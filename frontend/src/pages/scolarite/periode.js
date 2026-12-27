@@ -1,26 +1,22 @@
-const jour = (iso) => new Date(`${iso}T00:00`);
-const texteDate = (iso) => jour(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
-const pluriel = (n) => `${n} jour${n > 1 ? 's' : ''}`;
+import { formaterDate, joursAvant } from './dates';
 
 /** La periode d'inscription en clair : { nombre (dans l'etoile), titre, texte }. */
-export default function resumePeriode(periode, maintenant = new Date()) {
-  if (!periode) {
-    return { nombre: '?', titre: "Aucune période d'inscription", texte: 'Le directeur de pôle doit la fixer dans le calendrier.' };
-  }
-  const aujourdHui = new Date(maintenant.getFullYear(), maintenant.getMonth(), maintenant.getDate());
-  const ecart = (iso) => Math.round((jour(iso) - aujourdHui) / 86400000);   // arrondi : changement d'heure
-  const dates = `Période d'inscription : du ${texteDate(periode.dateDebut)} au ${texteDate(periode.dateFin)}.`;
+export default function resumePeriode(periode, t, langue, maintenant = new Date()) {
+  const p = (cle, valeurs) => t(`scolarite.periode.${cle}`, valeurs);
+  if (!periode) return { nombre: '?', titre: p('aucune'), texte: p('aucune_texte') };
 
+  const texte = p('dates', {
+    debut: formaterDate(periode.dateDebut, langue, true),
+    fin: formaterDate(periode.dateFin, langue, true),
+  });
   if (periode.ouverte) {
-    const reste = ecart(periode.dateFin);
-    return {
-      nombre: reste > 0 ? `J-${reste}` : 'J',
-      titre: reste > 0 ? `Encore ${pluriel(reste)} pour valider les dossiers` : 'Dernier jour pour valider les dossiers',
-      texte: dates,
-    };
+    const reste = joursAvant(periode.dateFin, maintenant);
+    return reste > 0
+      ? { nombre: p('compte', { n: reste }), titre: p('reste', { count: reste }), texte }
+      : { nombre: p('jour_j'), titre: p('dernier'), texte };
   }
-  const avant = ecart(periode.dateDebut);
+  const avant = joursAvant(periode.dateDebut, maintenant);
   return avant > 0
-    ? { nombre: `J-${avant}`, titre: `Les inscriptions ouvrent dans ${pluriel(avant)}`, texte: dates }
-    : { nombre: 'Fin', titre: 'Les inscriptions sont terminées', texte: dates };
+    ? { nombre: p('compte', { n: avant }), titre: p('ouvre', { count: avant }), texte }
+    : { nombre: p('fin'), titre: p('terminee'), texte };
 }

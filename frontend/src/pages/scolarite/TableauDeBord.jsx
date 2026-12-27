@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link as RouterLink, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Paper from '@mui/material/Paper';
@@ -12,17 +13,18 @@ import Loader from '../../components/Loader';
 import SearchBar from '../../components/SearchBar';
 import Etoile from '../../components/zellige/Etoile';
 import EtoileEtat from '../../components/zellige/EtoileEtat';
-import { ETATS_DOSSIER } from '../../components/zellige/etatsDossier';
-import { messageErreur } from '../../api/axios';
 import { getStatistiques } from '../../api/scolariteApi';
 import resumePeriode from './periode';
 
+const ETATS = ['VALIDE', 'INCOMPLET', 'A_CONTROLER'];
+
 function Periode({ periode }) {
-  const { nombre, titre, texte } = resumePeriode(periode);
+  const { t, i18n } = useTranslation();
+  const { nombre, titre, texte } = resumePeriode(periode, t, i18n.language);
   return (
     <Stack direction="row" sx={{ gap: { xs: 2, sm: 3 }, alignItems: 'center', bgcolor: 'primary.main', color: 'white', borderRadius: 1, p: { xs: 2, sm: 3 }, mb: 3 }}>
       <Etoile taille={92} fond="white" couleur="primary.main">
-        <Box component="span" sx={{ fontSize: 26 }}>{nombre}</Box>
+        <Box component="span" sx={{ fontSize: nombre.length > 4 ? 17 : 26 }}>{nombre}</Box>
       </Etoile>
       <Box>
         <Typography variant="h5" component="h2">{titre}</Typography>
@@ -33,6 +35,7 @@ function Periode({ periode }) {
 }
 
 function Formation({ formation }) {
+  const { t } = useTranslation();
   const { dossiers } = formation;
   const valides = dossiers.filter((d) => d.etat === 'VALIDE').length;
   return (
@@ -43,15 +46,15 @@ function Formation({ formation }) {
           <Typography variant="body2" color="text.secondary">{formation.ced}</Typography>
         </Box>
         <Typography variant="body2" sx={{ whiteSpace: 'nowrap', pt: 0.25 }}>
-          <strong>{valides}</strong> sur {dossiers.length} {valides > 1 ? 'validés' : 'validé'}
+          {t('scolarite.tableau.avancement', { valides, total: dossiers.length })}
         </Typography>
       </Stack>
       <Box component="ul" sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, listStyle: 'none', p: 0, m: 0 }}>
         {dossiers.map((d) => {
-          const etat = ETATS_DOSSIER[d.etat].un;
+          const etat = t(`scolarite.etats.${d.etat}`);
           return (
             <li key={d.id}>
-              <Tooltip arrow title={<>{d.nom}<br />CNE {d.cne}<br />{etat}</>}>
+              <Tooltip arrow title={<>{d.nom}<br />{d.cne}<br />{etat}</>}>
                 <Box component={RouterLink} to={`/scolarite/dossiers/${d.id}`} aria-label={`${d.nom}, ${etat}`}
                   sx={{
                     display: 'block',
@@ -74,20 +77,21 @@ function Formation({ formation }) {
 
 /** /scolarite/tableau-de-bord : une etoile par dossier, la mosaique se complete avec les validations. */
 export default function TableauDeBord() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [stats, setStats] = useState(null);
-  const [erreur, setErreur] = useState('');
+  const [erreur, setErreur] = useState(false);
   const [recherche, setRecherche] = useState('');
 
   useEffect(() => {
     let actif = true;
     getStatistiques()
       .then((s) => actif && setStats(s))
-      .catch((e) => actif && setErreur(messageErreur(e, 'Impossible de charger le tableau de bord.')));
+      .catch(() => actif && setErreur(true));
     return () => { actif = false; };
   }, []);
 
-  if (!stats) return erreur ? <Alert type="error" message={erreur} /> : <Loader />;
+  if (!stats) return erreur ? <Alert type="error" message={t('scolarite.tableau.erreur')} /> : <Loader />;
 
   const nombres = { VALIDE: stats.valides, INCOMPLET: stats.incomplets, A_CONTROLER: stats.aControler };
 
@@ -99,35 +103,35 @@ export default function TableauDeBord() {
   return (
     <>
       <Stack direction={{ xs: 'column', md: 'row' }} sx={{ gap: 2, justifyContent: 'space-between', alignItems: { md: 'center' }, mb: 3 }}>
-        <Typography variant="h4" component="h1">Tableau de bord</Typography>
+        <Typography variant="h4" component="h1">{t('scolarite.menu.tableau')}</Typography>
         <Stack component="form" role="search" direction="row" onSubmit={chercher} sx={{ gap: 1 }}>
           <Box sx={{ flexGrow: 1, width: { md: 320 } }}>
-            <SearchBar valeur={recherche} onChange={setRecherche} placeholder="CNE ou nom du doctorant" />
+            <SearchBar valeur={recherche} onChange={setRecherche} placeholder={t('scolarite.recherche')} />
           </Box>
-          <Button type="submit" variant="contained">Chercher</Button>
+          <Button type="submit" variant="contained">{t('scolarite.chercher')}</Button>
         </Stack>
       </Stack>
 
       <Periode periode={stats.periode} />
 
       <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 } }}>
-        <Typography variant="h5" component="h2">La mosaïque des dossiers</Typography>
+        <Typography variant="h5" component="h2">{t('scolarite.tableau.mosaique')}</Typography>
         <Typography color="text.secondary" sx={{ mt: 0.5 }}>
-          Une étoile par doctorant. Cliquez dessus pour ouvrir son dossier.
+          {t('scolarite.tableau.mosaique_texte')}
         </Typography>
         <Stack direction="row" sx={{ flexWrap: 'wrap', columnGap: 4, rowGap: 1.5, my: 3 }}>
-          {Object.entries(ETATS_DOSSIER).map(([etat, { un, plusieurs }]) => (
+          {ETATS.map((etat) => (
             <Stack key={etat} direction="row" sx={{ gap: 1, alignItems: 'center' }}>
               <EtoileEtat etat={etat} taille={34} />
               <Typography component="span" sx={{ fontSize: 28, fontWeight: 700, lineHeight: 1 }}>{nombres[etat]}</Typography>
-              <Typography component="span">{nombres[etat] > 1 ? plusieurs : un}</Typography>
+              <Typography component="span">{t(`scolarite.${nombres[etat] > 1 ? 'etats_pluriel' : 'etats'}.${etat}`)}</Typography>
             </Stack>
           ))}
         </Stack>
         {stats.formations.map((f) => <Formation key={f.id} formation={f} />)}
         {stats.total === 0 && (
           <Typography color="text.secondary">
-            Aucun dossier pour le moment. Ils apparaissent ici quand un candidat admis choisit son sujet.
+            {t('scolarite.tableau.vide')}
           </Typography>
         )}
       </Paper>

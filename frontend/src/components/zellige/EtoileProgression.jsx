@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { useTranslation } from 'react-i18next';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 
@@ -15,10 +16,11 @@ const point = (part) => {
 
 /** Etoile qui se complete morceau par morceau : valeur pieces sur total. */
 export default function EtoileProgression({ valeur, total, taille = 150 }) {
+  const { t } = useTranslation();
   const id = useId();
   const complet = valeur === total;
   return (
-    <Box role="img" aria-label={`${valeur} pièces reçues sur ${total}`} sx={{ position: 'relative', width: taille, height: taille, flexShrink: 0 }}>
+    <Box role="img" aria-label={t('scolarite.dossier.pieces_nombre', { valeur, total })} sx={{ position: 'relative', width: taille, height: taille, flexShrink: 0 }}>
       <Box component="svg" viewBox="-50 -50 100 100" sx={{ width: '100%', height: '100%' }}>
         <clipPath id={id}><polygon points={POINTS} /></clipPath>
         <g clipPath={`url(#${id})`}>

@@ -1,4 +1,5 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import Paper from '@mui/material/Paper';
 import Typography from '@mui/material/Typography';
 
@@ -19,6 +20,7 @@ const normaliser = (role) => role.replace(/^ROLE_/i, '').toLowerCase();
  * Sans roles    -> il suffit d'etre connecte.
  */
 export default function ProtectedRoute({ roles = [], children }) {
+  const { t } = useTranslation();
   const { estConnecte, roles: mesRoles } = useAuth();
   const location = useLocation();
 
@@ -31,8 +33,8 @@ export default function ProtectedRoute({ roles = [], children }) {
   if (!autorise) {
     return (
       <Paper sx={{ p: 4, m: 4 }}>
-        <Typography variant="h5" gutterBottom>Acces refuse (403)</Typography>
-        <Typography color="text.secondary">Votre compte n'a pas le role necessaire pour cette page.</Typography>
+        <Typography variant="h5" gutterBottom>{t('acces.refuse')}</Typography>
+        <Typography color="text.secondary">{t('acces.refuse_texte')}</Typography>
       </Paper>
     );
   }

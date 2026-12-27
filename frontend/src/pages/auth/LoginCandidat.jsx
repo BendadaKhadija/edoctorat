@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Link from '@mui/material/Link';
@@ -14,6 +15,7 @@ import useAuth from '../../auth/useAuth';
 
 /** /candidat/login : connexion d'un candidat par email + mot de passe (JWT). */
 export default function LoginCandidat() {
+  const { t } = useTranslation();
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -33,21 +35,21 @@ export default function LoginCandidat() {
       navigate(location.state?.depuis ?? '/candidat/infos', { replace: true });
     } catch (err) {
       setErreur(err.response?.status === 401
-        ? 'Email ou mot de passe incorrect.'
-        : messageErreur(err, 'Serveur injoignable, réessayez plus tard.'));
+        ? t('login.incorrect')
+        : messageErreur(err, t('login.injoignable')));
     } finally {
       setEnvoi(false);
     }
   }
 
   return (
-    <EcranConnexion titre="Espace candidat" texte="Connectez-vous avec l'email de votre compte.">
+    <EcranConnexion titre={t('login.candidat_titre')} texte={t('login.candidat_texte')}>
       <Box component="form" onSubmit={seConnecter}>
         <Alert type="error" message={erreur} onFermer={() => setErreur('')} />
 
         <Stack spacing={2}>
           <TextField
-            label="Email"
+            label={t('login.email')}
             type="email"
             autoComplete="username"
             value={email}
@@ -56,7 +58,7 @@ export default function LoginCandidat() {
             autoFocus
           />
           <TextField
-            label="Mot de passe"
+            label={t('login.mot_de_passe')}
             type="password"
             autoComplete="current-password"
             value={motDePasse}
@@ -64,12 +66,12 @@ export default function LoginCandidat() {
             required
           />
           <Button type="submit" variant="contained" size="large" disabled={envoi}>
-            {envoi ? 'Connexion...' : 'Se connecter'}
+            {envoi ? t('login.envoi') : t('login.se_connecter')}
           </Button>
         </Stack>
 
         <Typography variant="body2" sx={{ mt: 3 }}>
-          <Link component={RouterLink} to="/connexion">Retour au choix du profil</Link>
+          <Link component={RouterLink} to="/connexion">{t('login.retour_profil')}</Link>
         </Typography>
       </Box>
     </EcranConnexion>

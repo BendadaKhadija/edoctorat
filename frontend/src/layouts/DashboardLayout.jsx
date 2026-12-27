@@ -37,16 +37,12 @@ export default function DashboardLayout({ titreCle, titre, menu }) {
   const nomEspace = titreCle ? t(titreCle, titre) : titre;
   const nomAffiche = [utilisateur?.prenom, utilisateur?.nom].filter(Boolean).join(' ');
 
-  // MUI 9 ne retourne plus le Drawer tout seul : on lui dit le cote.
-  const cote = theme.direction === 'rtl' ? 'right' : 'left';
-
   return (
     <Box sx={{ display: 'flex', minHeight: '100vh', bgcolor: 'background.default' }}>
       <Drawer
         variant={mobile ? 'temporary' : 'permanent'}
         open={mobile ? menuOuvert : true}
         onClose={() => setMenuOuvert(false)}
-        anchor={cote}
         sx={{
           width: { md: LARGEUR_MENU },
           flexShrink: 0,
@@ -77,7 +73,7 @@ export default function DashboardLayout({ titreCle, titre, menu }) {
         <AppBar position="sticky" color="inherit" elevation={0} sx={{ borderBottom: 1, borderColor: 'divider' }}>
           <Toolbar sx={{ gap: 1.5 }}>
             {mobile && (
-              <IconButton edge="start" color="primary" aria-label="Ouvrir le menu" onClick={() => setMenuOuvert(true)}>
+              <IconButton edge="start" color="primary" aria-label={t('espaces.ouvrir_menu', 'Ouvrir le menu')} onClick={() => setMenuOuvert(true)}>
                 <MenuIcon />
               </IconButton>
             )}

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import Box from '@mui/material/Box';
 import CircularProgress from '@mui/material/CircularProgress';
 import Typography from '@mui/material/Typography';
@@ -13,6 +14,7 @@ import useAuth from '../../auth/useAuth';
  *   /oauth2/callback#access=...&refresh=...
  */
 export default function OAuth2Callback() {
+  const { t } = useTranslation();
   const { connecterAvecJetons, changerRole } = useAuth();
   const [sansEspace, setSansEspace] = useState(null); // compte sans espace du personnel
   const navigate = useNavigate();
@@ -29,7 +31,7 @@ export default function OAuth2Callback() {
     window.history.replaceState(null, '', window.location.pathname);
 
     if (!access || !refresh) {
-      navigate('/connexion?erreur=' + encodeURIComponent('Connexion Google incomplete'), { replace: true });
+      navigate('/connexion?erreur=' + encodeURIComponent(t('login.google_incomplet')), { replace: true });
       return;
     }
 
@@ -44,15 +46,14 @@ export default function OAuth2Callback() {
         navigate(espace.chemin, { replace: true });
       })
       .catch(() => {
-        navigate('/connexion?erreur=' + encodeURIComponent('Impossible de charger votre compte'), { replace: true });
+        navigate('/connexion?erreur=' + encodeURIComponent(t('login.compte_illisible')), { replace: true });
       });
-  }, [connecterAvecJetons, changerRole, navigate]);
+  }, [connecterAvecJetons, changerRole, navigate, t]);
 
   if (sansEspace) {
     return (
       <Typography sx={{ p: 4 }}>
-        Connecte(e) : {sansEspace.prenom} {sansEspace.nom} ({sansEspace.groups.join(', ')}).
-        Votre espace n'est pas encore disponible.
+        {t('login.sans_espace', { nom: `${sansEspace.prenom} ${sansEspace.nom}` })}
       </Typography>
     );
   }
@@ -61,7 +62,7 @@ export default function OAuth2Callback() {
     <Box sx={{ minHeight: '100%', display: 'grid', placeItems: 'center', p: 4 }}>
       <Box sx={{ textAlign: 'center' }}>
         <CircularProgress />
-        <Typography sx={{ mt: 2 }}>Connexion en cours...</Typography>
+        <Typography sx={{ mt: 2 }}>{t('login.en_cours')}</Typography>
       </Box>
     </Box>
   );

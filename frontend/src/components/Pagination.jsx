@@ -22,7 +22,7 @@ export default function Pagination({ count, limit, offset, onChange, disabled = 
       onRowsPerPageChange={(e) => onChange(parseInt(e.target.value, 10), 0)}
       labelRowsPerPage={t('commun.lignes_par_page', 'Lignes par page')}
       labelDisplayedRows={({ from, to, count: total }) =>
-        `${from}–${to} ${t('commun.sur', 'sur')} ${total}`
+        `\u2066${from}–${to}\u2069 ${t('commun.sur', 'sur')} ${total}`
       }
     />
   );

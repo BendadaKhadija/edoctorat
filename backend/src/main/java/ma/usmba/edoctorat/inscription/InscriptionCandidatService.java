@@ -2,6 +2,7 @@ package ma.usmba.edoctorat.inscription;
 
 import ma.usmba.edoctorat.common.BusinessException;
 import ma.usmba.edoctorat.common.EmailService;
+import ma.usmba.edoctorat.common.LimiteEnvois;
 import ma.usmba.edoctorat.entity.AuthGroup;
 import ma.usmba.edoctorat.entity.AuthUser;
 import ma.usmba.edoctorat.entity.Candidat;
@@ -14,23 +15,18 @@ import ma.usmba.edoctorat.repository.AuthUserRepository;
 import ma.usmba.edoctorat.repository.CandidatRepository;
 import ma.usmba.edoctorat.repository.PaysRepository;
 import ma.usmba.edoctorat.security.JwtService;
+import ma.usmba.edoctorat.security.MotsDePasse;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.nio.charset.StandardCharsets;
-import java.time.Duration;
-import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Inscription d'un candidat en 3 étapes :
@@ -42,32 +38,29 @@ import java.util.concurrent.ConcurrentHashMap;
 @Service
 public class InscriptionCandidatService {
 
-    private static final Duration ATTENTE_ENTRE_EMAILS = Duration.ofMinutes(1);
-    private static final int OCTETS_MAX_BCRYPT = 72;
-
     private final AuthUserRepository users;
     private final AuthGroupRepository groupes;
     private final CandidatRepository candidats;
     private final PaysRepository paysRepository;
-    private final PasswordEncoder passwordEncoder;
+    private final MotsDePasse motsDePasse;
     private final JwtService jwtService;
     private final EmailService emails;
+    private final LimiteEnvois limite;
     private final String frontendUrl;
-
-    /** Dernier envoi par adresse : évite qu'on remplisse la boîte de quelqu'un. */
-    private final Map<String, Instant> derniersEnvois = new ConcurrentHashMap<>();
 
     public InscriptionCandidatService(AuthUserRepository users, AuthGroupRepository groupes,
                                       CandidatRepository candidats, PaysRepository paysRepository,
-                                      PasswordEncoder passwordEncoder, JwtService jwtService, EmailService emails,
+                                      MotsDePasse motsDePasse, JwtService jwtService, EmailService emails,
+                                      LimiteEnvois limite,
                                       @Value("${app.frontend-url:http://localhost:5173}") String frontendUrl) {
         this.users = users;
         this.groupes = groupes;
         this.candidats = candidats;
         this.paysRepository = paysRepository;
-        this.passwordEncoder = passwordEncoder;
+        this.motsDePasse = motsDePasse;
         this.jwtService = jwtService;
         this.emails = emails;
+        this.limite = limite;
         this.frontendUrl = frontendUrl;
     }
 
@@ -77,8 +70,7 @@ public class InscriptionCandidatService {
      */
     public void demander(DemandeInscriptionRequest r) {
         String email = normaliser(r.email());
-        reserverEnvoi(email);
-        try {
+        limite.executer("inscription:" + email, () -> {
             if (users.existsByEmailIgnoreCase(email)) {
                 emails.envoyer(email, "eDoctorat : vous avez déjà un compte", """
                         Bonjour,
@@ -104,10 +96,7 @@ public class InscriptionCandidatService {
 
                     Si vous n'avez rien demandé, ignorez ce message.
                     """.formatted(r.prenom().trim(), r.nom().trim(), frontendUrl, jeton));
-        } catch (RuntimeException e) {
-            derniersEnvois.remove(email);   // rien n'est parti : il peut réessayer tout de suite
-            throw e;
-        }
+        });
     }
 
     /** Étape 2. */
@@ -129,9 +118,7 @@ public class InscriptionCandidatService {
     @Transactional
     public void inscrire(InscriptionCandidatRequest r) {
         PreInscriptionDto pre = verifier(r.token());
-        if (r.password().getBytes(StandardCharsets.UTF_8).length > OCTETS_MAX_BCRYPT) {
-            throw new BusinessException("Mot de passe trop long (72 caractères au maximum).");
-        }
+        String motDePasse = motsDePasse.hacher(r.password());
         String cne = r.cne().trim().toUpperCase(Locale.ROOT);
         if (candidats.existsByCne(cne)) {
             throw new BusinessException(HttpStatus.CONFLICT, "Ce CNE est déjà utilisé par un autre candidat.");
@@ -146,7 +133,7 @@ public class InscriptionCandidatService {
         user.setEmail(pre.email());
         user.setLastName(pre.nom());
         user.setFirstName(pre.prenom());
-        user.setPassword(passwordEncoder.encode(r.password()));
+        user.setPassword(motDePasse);
         user.setDateJoined(LocalDateTime.now());
         user.getGroups().add(groupe);
 
@@ -178,16 +165,6 @@ public class InscriptionCandidatService {
     @Transactional(readOnly = true)
     public List<String> pays() {
         return paysRepository.findAll().stream().map(Pays::getNom).toList();
-    }
-
-    private void reserverEnvoi(String email) {
-        Instant maintenant = Instant.now();
-        Instant limite = maintenant.minus(ATTENTE_ENTRE_EMAILS);
-        derniersEnvois.values().removeIf(envoi -> envoi.isBefore(limite));
-        if (derniersEnvois.putIfAbsent(email, maintenant) != null) {
-            throw new BusinessException(HttpStatus.TOO_MANY_REQUESTS,
-                    "Un email vient d'être envoyé à cette adresse. Attendez une minute avant de recommencer.");
-        }
     }
 
     private static BusinessException compteExistant() {

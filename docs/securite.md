@@ -62,7 +62,19 @@ seuls les 4 Gmail de l'équipe (ceux de `data.sql`) peuvent se connecter.
 - Si l'email a déjà un compte, la réponse est la même et c'est l'email qui le dit : on ne peut pas deviner qui est inscrit.
 - Un seul email par adresse et par minute (429 sinon).
 
-### Envoyer de vrais emails
+## Mot de passe oublié (candidats)
+
+| Étape | Page React | API (publique) |
+| --- | --- | --- |
+| 1. Il donne son email | `/candidat/recover_password` | `POST /api/request-password-reset/` `{email}` → 204 |
+| 2. Il ouvre le lien (1 heure, une seule fois) et choisit un mot de passe | `/candidat/perform-reset#token=...` | `PATCH /api/perform-password-reset/` `{token, password}` → 204 |
+
+- Un email part toujours, même si le compte n'existe pas : la réponse de l'API ne dit pas qui est inscrit.
+- Le personnel reçoit un email qui le renvoie vers la connexion Google : il n'a pas de mot de passe.
+- Le jeton contient une empreinte du mot de passe actuel. Dès qu'il change, le lien ne marche plus.
+- Limite connue : une session déjà ouverte ailleurs reste valable jusqu'à la fin de son jeton (24 heures au maximum).
+
+## Envoyer de vrais emails
 
 Sans configuration et avec `dev-mode=true`, l'email s'affiche dans la console du backend : copier le lien dans le navigateur.
 Avec `dev-mode=false`, il faut un serveur d'email (sinon 503). Avec Gmail, dans `application-local.properties` :

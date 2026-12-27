@@ -2,6 +2,7 @@ package ma.usmba.edoctorat.inscription;
 
 import ma.usmba.edoctorat.common.BusinessException;
 import ma.usmba.edoctorat.common.EmailService;
+import ma.usmba.edoctorat.common.LimiteEnvois;
 import ma.usmba.edoctorat.entity.AuthGroup;
 import ma.usmba.edoctorat.entity.AuthUser;
 import ma.usmba.edoctorat.entity.Candidat;
@@ -13,6 +14,7 @@ import ma.usmba.edoctorat.repository.AuthUserRepository;
 import ma.usmba.edoctorat.repository.CandidatRepository;
 import ma.usmba.edoctorat.repository.PaysRepository;
 import ma.usmba.edoctorat.security.JwtService;
+import ma.usmba.edoctorat.security.MotsDePasse;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -40,7 +42,7 @@ class InscriptionCandidatServiceTest {
     private final JwtService jwt = new JwtService("cle-de-test-d-au-moins-32-caracteres", 30, 24);
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(4);
     private final InscriptionCandidatService service = new InscriptionCandidatService(
-            users, groupes, candidats, pays, encoder, jwt, emails, "https://site.test");
+            users, groupes, candidats, pays, new MotsDePasse(encoder), jwt, emails, new LimiteEnvois(), "https://site.test");
 
     @BeforeEach
     void preparer() {

@@ -30,6 +30,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         CommissionWorkflowSecurityTest.TestBeans.class})
 @TestPropertySource(properties = {
         "app.security.dev-mode=false",
+        "app.https=false",
         "app.jwt.secret=qa-only-test-key-that-is-at-least-32-bytes",
         "app.frontend-urls=http://localhost:5173"
 })

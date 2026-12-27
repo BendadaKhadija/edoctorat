@@ -41,7 +41,7 @@ public class SecurityConfig {
     private static final String[] URLS_PUBLIQUES = {
             "/api/token/", "/api/token/refresh/",
             "/api/formation-doctorale/", "/api/get_labo_candidat/", "/api/get-calendrier/",
-            "/api/confirm-email/", "/api/verify-token/", "/api/register/candidat/",
+            "/api/confirm-email/", "/api/verify-token/", "/api/register/candidat/", "/api/get-pays/",
             "/api/request-password-reset/", "/api/perform-password-reset/",
             "/media/**", "/error",
             "/oauth2/authorization/**", "/login/oauth2/code/**"   // aller-retour avec Google
@@ -51,6 +51,23 @@ public class SecurityConfig {
 
     @Value("${app.security.dev-mode:true}")
     private boolean devMode;
+
+    /** true : HTTPS sur server.port, et le port HTTP (app.http-port) redirige vers lui (voir HttpsConfig). */
+    @Value("${app.https:false}")
+    private boolean https;
+
+    @Value("${app.http-port:8082}")
+    private int httpPort;
+
+    @Value("${server.port:8443}")
+    private int httpsPort;
+
+    /**
+     * HSTS : le navigateur retient qu'il faut toujours utiliser HTTPS pour ce nom de domaine.
+     * Seulement en production : sur localhost, il bloquerait aussi les autres projets en http://localhost.
+     */
+    @Value("${app.hsts:false}")
+    private boolean hsts;
 
     @Value("${app.frontend-urls:http://localhost:5173,https://localhost:5173}")
     private List<String> frontendUrls;
@@ -73,6 +90,14 @@ public class SecurityConfig {
                                 erreurs.ecrire(res, 403, "Accès refusé")))              // mauvais rôle
                 .addFilterBefore(new JwtAuthenticationFilter(jwtService, erreurs),
                         UsernamePasswordAuthenticationFilter.class);
+
+        if (https) {
+            http.portMapper(ports -> ports.http(httpPort).mapsTo(httpsPort))
+                    .redirectToHttps(Customizer.withDefaults());    // http://...:8082 → https://...:8443
+        }
+        if (!hsts) {
+            http.headers(h -> h.httpStrictTransportSecurity(s -> s.disable()));
+        }
 
         // Connexion Google du personnel : /oauth2/authorization/google → Google → /login/oauth2/code/google.
         // Seulement si client-id/client-secret sont dans application-local.properties,

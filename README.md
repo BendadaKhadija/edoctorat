@@ -101,7 +101,7 @@ cd backend
 ./mvnw spring-boot:run          # Windows : .\mvnw.cmd spring-boot:run
 ```
 
-Le backend est prêt quand la console affiche `Started EdoctoratApplication`. Il écoute sur `http://localhost:8443/api/`.
+Le backend est prêt quand la console affiche `Started EdoctoratApplication`. Il écoute sur `http://localhost:8443/api/` (`https://` si HTTPS est activé, voir plus bas).
 
 ### 5. Lancer le frontend
 
@@ -114,6 +114,14 @@ npm run dev
 ```
 
 Ouvrir `http://localhost:5173`.
+
+### 6. Activer HTTPS (facultatif pour développer, à faire pour la démo)
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\activer-https.ps1
+```
+
+Relancer le backend et le frontend, puis ouvrir `https://localhost:5173`. Détails : `docs/securite.md`.
 
 ## Comptes de démonstration
 

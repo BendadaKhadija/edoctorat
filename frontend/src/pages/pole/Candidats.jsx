@@ -7,6 +7,7 @@ import DataTable from '../../components/DataTable';
 import Pagination from '../../components/Pagination';
 import useListePaginee from '../../hooks/useListePaginee';
 import { getCandidats } from '../../api/poleApi';
+import { libelleDecision } from './decisions';
 
 export default function Candidats() {
   const liste = useListePaginee(getCandidats);
@@ -20,7 +21,7 @@ export default function Candidats() {
       cle: 'resultat',
       libelle: 'Decision',
       rendu: (c) =>
-        c.resultat?.decision ? <Chip label={c.resultat.decision} size="small" /> : <Chip label="En attente" size="small" variant="outlined" />,
+        c.resultat?.decision ? <Chip label={libelleDecision(c.resultat.decision)} size="small" /> : <Chip label="En attente" size="small" variant="outlined" />,
     },
   ];
 

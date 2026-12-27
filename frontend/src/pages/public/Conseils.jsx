@@ -3,8 +3,10 @@ import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import Container from '@mui/material/Container';
 import Grid from '@mui/material/Grid';
+import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 
+import Etoile from '../../components/zellige/Etoile';
 import EnTete from './EnTete';
 
 /** /home/conseils : 6 conseils aux futurs doctorants (textes dans i18n/fr.json et ar.json). */
@@ -21,9 +23,10 @@ export default function Conseils() {
             <Grid key={n} size={{ xs: 12, md: 6 }}>
               <Card variant="outlined" sx={{ height: '100%' }}>
                 <CardContent>
-                  <Typography variant="h6" color="primary" gutterBottom>
-                    {n}. {t(`home.conseils.titre${n}`)}
-                  </Typography>
+                  <Stack direction="row" spacing={2} sx={{ alignItems: 'center', mb: 1.5 }}>
+                    <Etoile taille={56} fond={n % 2 ? 'primary.main' : 'secondary.main'} />
+                    <Typography variant="h6">{t(`home.conseils.titre${n}`)}</Typography>
+                  </Stack>
                   <Typography variant="body2">{t(`home.conseils.text${n}`).trim()}</Typography>
                 </CardContent>
               </Card>

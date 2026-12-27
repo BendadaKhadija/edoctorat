@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link as RouterLink, useParams } from 'react-router-dom';
 
 import Alert from '@mui/material/Alert';
 import Card from '@mui/material/Card';
@@ -59,6 +59,12 @@ export default function DossierCandidat() {
     >
       {chargement && <Loader />}
       {erreur && <Alert severity="error">{erreur}</Alert>}
+      {!candidatId && (
+        <Alert severity="info">
+          Choisissez un candidat dans « Mes candidats » puis cliquez sur « Consulter » pour ouvrir son dossier.{' '}
+          <RouterLink to="/professeur/candidats">Ouvrir Mes candidats</RouterLink>
+        </Alert>
+      )}
       {dossier && (
         <Stack spacing={2}>
           <Card variant="outlined">

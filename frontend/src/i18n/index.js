@@ -4,6 +4,7 @@ import { initReactI18next } from 'react-i18next';
 import fr from './fr.json';
 import ar from './ar.json';
 import { complements } from './complements';
+import { textesP2 } from './khadija';
 
 const langueInitiale = localStorage.getItem('langue') || 'fr';
 
@@ -27,8 +28,8 @@ function appliquerDirection(langue) {
 
 i18n.use(initReactI18next).init({
   resources: {
-    fr: { translation: fusionner(fr, complements.fr) },
-    ar: { translation: fusionner(ar, complements.ar) },
+    fr: { translation: fusionner(fusionner(fr, complements.fr), textesP2.fr) },
+    ar: { translation: fusionner(fusionner(ar, complements.ar), textesP2.ar) },
   },
   lng: langueInitiale,
   fallbackLng: 'fr',

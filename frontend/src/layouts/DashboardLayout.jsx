@@ -1,97 +1,98 @@
-import { NavLink, Outlet } from 'react-router-dom';
+import { useState } from 'react';
+import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@mui/material/styles';
+import useMediaQuery from '@mui/material/useMediaQuery';
 import AppBar from '@mui/material/AppBar';
 import Avatar from '@mui/material/Avatar';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Drawer from '@mui/material/Drawer';
+import IconButton from '@mui/material/IconButton';
 import List from '@mui/material/List';
 import ListItemButton from '@mui/material/ListItemButton';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
+import Stack from '@mui/material/Stack';
 import Toolbar from '@mui/material/Toolbar';
 import Typography from '@mui/material/Typography';
+import MenuIcon from '@mui/icons-material/MenuOutlined';
+
 import useAuth from '../auth/useAuth';
+import ChangerEspace from '../components/ChangerEspace';
 import LanguageSwitcher from '../components/LanguageSwitcher';
+import MenuZellige from '../components/zellige/MenuZellige';
 import logo from '../assets/images/usmba-logo-mini.png';
 
-const LARGEUR_MENU = 260;
+const LARGEUR_MENU = 272;
 
 export default function DashboardLayout({ titreCle, titre, menu }) {
   const { t } = useTranslation();
   const theme = useTheme();
-    const { utilisateur, logout } = useAuth();
-  const nomAffiche = utilisateur
-    ? `${utilisateur.prenom ?? ''} ${utilisateur.nom ?? ''}`.trim()
-    : '';
+  const navigate = useNavigate();
+  const mobile = useMediaQuery(theme.breakpoints.down('md'));
+  const [menuOuvert, setMenuOuvert] = useState(false);
+  const { utilisateur, logout } = useAuth();
 
-  // MUI 9 ne retourne plus le Drawer tout seul : on lui dit le cote.
-  const cote = theme.direction === 'rtl' ? 'right' : 'left';
+  const nomEspace = titreCle ? t(titreCle, titre) : titre;
+  const nomAffiche = [utilisateur?.prenom, utilisateur?.nom].filter(Boolean).join(' ');
 
   return (
-    <Box sx={{ display: 'flex', minHeight: '100vh' }}>
-      <AppBar position="fixed" sx={{ zIndex: (th) => th.zIndex.drawer + 1 }}>
-        <Toolbar>
-          <Box
-            component="img"
-            src={logo}
-            alt="USMBA"
-            sx={{ height: 36, marginInlineEnd: 2, bgcolor: 'white', borderRadius: 1, p: 0.5 }}
-          />
-           <Typography variant="h6" sx={{ flexGrow: 1 }}>
-            {titreCle ? t(titreCle, titre) : titre}
-          </Typography>
-
-          <LanguageSwitcher surFondSombre />
-
-                    <Avatar src={utilisateur?.pathPhoto || undefined} sx={{ width: 32, height: 32, mx: 1 }} />
-          <Typography sx={{ marginInlineEnd: 2, display: { xs: 'none', sm: 'block' } }}>
-            {nomAffiche}
-          </Typography>
-          <Button color="inherit" onClick={logout}>
-            {t('candidat.deconnexion', 'Deconnexion')}
-          </Button>
-        </Toolbar>
-      </AppBar>
-
+    <Box sx={{ display: 'flex', minHeight: '100vh', bgcolor: 'background.default' }}>
       <Drawer
-        variant="permanent"
-        anchor={cote}
+        variant={mobile ? 'temporary' : 'permanent'}
+        open={mobile ? menuOuvert : true}
+        onClose={() => setMenuOuvert(false)}
         sx={{
-          width: LARGEUR_MENU,
+          width: { md: LARGEUR_MENU },
           flexShrink: 0,
-          '& .MuiDrawer-paper': { width: LARGEUR_MENU, boxSizing: 'border-box' },
+          '& .MuiDrawer-paper': { width: LARGEUR_MENU, boxSizing: 'border-box', border: 0 },
         }}
       >
-        <Toolbar />
-        <List>
-          {menu.map((item) => (
-            <ListItemButton
-              key={item.chemin}
-              component={NavLink}
-              to={item.chemin}
-              sx={{
-                '&.active': {
-                  bgcolor: 'action.selected',
-                  borderInlineEnd: 3,
-                  borderColor: 'primary.main',
-                },
-              }}
-            >
-              <ListItemIcon sx={{ minWidth: 40 }}>{item.icone}</ListItemIcon>
-              <ListItemText primary={item.cle ? t(item.cle, item.libelle) : item.libelle} />
-            </ListItemButton>
-          ))}
-        </List>
+        <MenuZellige>
+          <Stack direction="row" sx={{ gap: 1.5, alignItems: 'center', px: 2.5, py: 2.5 }}>
+            <Box component="img" src={logo} alt="USMBA" sx={{ width: 46, height: 46, objectFit: 'contain' }} />
+            <Box sx={{ minWidth: 0 }}>
+              <Typography sx={{ fontWeight: 700, fontSize: 18, lineHeight: 1.2 }}>eDoctorat</Typography>
+              <Typography variant="body2" sx={{ opacity: 0.85 }}>{nomEspace}</Typography>
+            </Box>
+          </Stack>
+          <List component="nav" aria-label={nomEspace} sx={{ px: 1.5 }}>
+            {menu.map((item) => (
+              <ListItemButton key={item.chemin} component={NavLink} to={item.chemin}
+                onClick={() => setMenuOuvert(false)} sx={{ minHeight: 46 }}>
+                <ListItemIcon sx={{ minWidth: 40 }}>{item.icone}</ListItemIcon>
+                <ListItemText primary={item.cle ? t(item.cle, item.libelle) : item.libelle} />
+              </ListItemButton>
+            ))}
+          </List>
+        </MenuZellige>
       </Drawer>
 
-      <Box
-        component="main"
-        sx={{ flexGrow: 1, minWidth: 0, p: 3, bgcolor: 'background.default' }}
-      >
-        <Toolbar />
-        <Outlet />
+      <Box sx={{ flexGrow: 1, minWidth: 0 }}>
+        <AppBar position="sticky" color="inherit" elevation={0} sx={{ borderBottom: 1, borderColor: 'divider' }}>
+          <Toolbar sx={{ gap: 1.5 }}>
+            {mobile && (
+              <IconButton edge="start" color="primary" aria-label={t('espaces.ouvrir_menu', 'Ouvrir le menu')} onClick={() => setMenuOuvert(true)}>
+                <MenuIcon />
+              </IconButton>
+            )}
+            <Box sx={{ flexGrow: 1 }} />
+            <ChangerEspace />
+            <LanguageSwitcher />
+            <Avatar src={utilisateur?.pathPhoto || undefined} sx={{ width: 34, height: 34, bgcolor: 'primary.main', fontSize: 15 }}>
+              {nomAffiche.charAt(0) || undefined}
+            </Avatar>
+            <Typography variant="body2" sx={{ fontWeight: 600, display: { xs: 'none', lg: 'block' } }}>{nomAffiche}</Typography>
+            <Button color="inherit" sx={{ whiteSpace: 'nowrap' }}
+              onClick={() => { logout(); navigate('/connexion', { replace: true }); }}>
+              {t('candidat.deconnexion', 'Déconnexion')}
+            </Button>
+          </Toolbar>
+        </AppBar>
+        <Box component="main" sx={{ p: { xs: 2, sm: 3, lg: 4 }, maxWidth: 1500, mx: 'auto' }}>
+          <Outlet />
+        </Box>
       </Box>
     </Box>
   );

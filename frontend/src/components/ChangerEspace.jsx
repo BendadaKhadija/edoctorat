@@ -1,0 +1,45 @@
+import { useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import Button from '@mui/material/Button';
+import Menu from '@mui/material/Menu';
+import MenuItem from '@mui/material/MenuItem';
+import SwapHorizIcon from '@mui/icons-material/SwapHorizOutlined';
+
+import { espacesDe } from '../auth/espaces';
+import useAuth from '../auth/useAuth';
+
+/**
+ * Passer d'un role a l'autre sans se reconnecter (demande du prof).
+ * N'affiche rien si le compte n'a qu'un seul espace.
+ */
+export default function ChangerEspace() {
+  const { t } = useTranslation();
+  const { roles, changerRole } = useAuth();
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const [ancre, setAncre] = useState(null);
+  const espaces = espacesDe(roles);
+
+  if (espaces.length < 2) return null;
+
+  function ouvrir(espace) {
+    setAncre(null);
+    changerRole(espace.role);
+    navigate(espace.chemin);
+  }
+
+  return (
+    <>
+      <Button color="primary" startIcon={<SwapHorizIcon />} aria-haspopup="menu" aria-expanded={Boolean(ancre)}
+        onClick={(e) => setAncre(e.currentTarget)} sx={{ whiteSpace: 'nowrap', minWidth: 44 }}>
+        {t('espaces.changer')}
+      </Button>
+      <Menu anchorEl={ancre} open={Boolean(ancre)} onClose={() => setAncre(null)}>
+        {espaces.map((e) => (
+          <MenuItem key={e.role} selected={pathname.split('/')[1] === e.chemin.split('/')[1]} onClick={() => ouvrir(e)}>{t(`espaces.${e.role}`, e.nom)}</MenuItem>
+        ))}
+      </Menu>
+    </>
+  );
+}

@@ -3,6 +3,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 
 import useAuth from '../../auth/useAuth';
 import ConfirmDialog from '../../components/ConfirmDialog';
+import MenuZellige from '../../components/zellige/MenuZellige';
 import logo from '../../assets/images/usmba-logo-mini.png';
 import EventNoteOutlinedIcon from '@mui/icons-material/EventNoteOutlined';
 import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
@@ -268,7 +269,7 @@ export default function LayoutDirecteurLabo() {
           },
         }}
       >
-        {contenuMenu}
+        <MenuZellige>{contenuMenu}</MenuZellige>
       </Drawer>
 
       <Box

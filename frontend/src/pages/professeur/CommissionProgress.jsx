@@ -1,13 +1,11 @@
 import useMediaQuery from '@mui/material/useMediaQuery';
 import { useTheme } from '@mui/material/styles';
-import Chip from '@mui/material/Chip';
 import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
 import Step from '@mui/material/Step';
 import StepLabel from '@mui/material/StepLabel';
 import Stepper from '@mui/material/Stepper';
 import Typography from '@mui/material/Typography';
-import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 
 const etapes = [
   'Commission',
@@ -38,12 +36,6 @@ export default function CommissionProgress({ etapeActive }) {
             Les étapes restent manuelles; aucune sélection n’est calculée automatiquement.
           </Typography>
         </Stack>
-        <Chip
-          icon={<InfoOutlinedIcon />}
-          label="Données en attente du backend"
-          color="warning"
-          variant="outlined"
-        />
       </Stack>
 
       <Stepper
@@ -53,8 +45,8 @@ export default function CommissionProgress({ etapeActive }) {
         aria-label="Étapes du parcours de commission"
         sx={{ mt: 3 }}
       >
-        {etapes.map((etape) => (
-          <Step key={etape} completed={false}>
+        {etapes.map((etape, index) => (
+          <Step key={etape} completed={index < etapeActive}>
             <StepLabel>{etape}</StepLabel>
           </Step>
         ))}

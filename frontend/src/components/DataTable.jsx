@@ -28,11 +28,11 @@ export default function DataTable({
 
   return (
     <TableContainer component={Paper} variant="outlined">
-      <Table size="small">
+      <Table size="medium">
         <TableHead>
-          <TableRow sx={{ bgcolor: 'primary.main' }}>
+          <TableRow>
             {colonnes.map((colonne) => (
-              <TableCell key={colonne.cle} sx={{ color: 'white', fontWeight: 600 }}>
+              <TableCell key={colonne.cle} sx={{ py: 1.25 }}>
                 {colonne.libelle}
               </TableCell>
             ))}

@@ -49,6 +49,36 @@ spring.security.oauth2.client.registration.google.scope=openid,email,profile
 Les rôles viennent de notre base, pas de Google. L'application Google est en mode « Test » :
 seuls les 4 Gmail de l'équipe (ceux de `data.sql`) peuvent se connecter.
 
+## HTTPS
+
+Désactivé par défaut (`app.https=false`) : sans rien faire, tout continue en `http://localhost:8443`.
+
+Pour l'activer sur son PC, une seule fois, depuis la racine du projet :
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\activer-https.ps1
+```
+
+Le script crée un certificat pour `localhost` avec `keytool` et remplit `application-local.properties` et `frontend/.env.local`. Le certificat et son mot de passe sont ignorés par Git. Relancer ensuite le backend et le frontend.
+
+| Adresse | Réponse |
+| --- | --- |
+| `https://localhost:8443` | l'API, chiffrée |
+| `http://localhost:8082` | 302 vers `https://localhost:8443` (`HttpsConfig` ouvre le port, `SecurityConfig` redirige) |
+| `https://localhost:5173` | le site React |
+
+Le certificat est auto-signé, donc le navigateur affiche un avertissement. Pour que Windows lui fasse confiance (seulement sur ce PC) :
+
+```powershell
+Import-Certificate -FilePath backend\src\main\resources\edoctorat.crt -CertStoreLocation Cert:\CurrentUser\Root
+```
+
+Pour la connexion Google, ajouter `https://localhost:8443/login/oauth2/code/google` aux « URI de redirection autorisés » du client OAuth dans Google Cloud.
+
+Revenir à HTTP : `app.https=false` et supprimer la ligne `app.frontend-url` dans `application-local.properties`, puis supprimer les 3 lignes HTTPS de `frontend/.env.local`.
+
+HSTS (« toujours HTTPS ») n'est actif qu'en production (`app.hsts=true`) : sur `localhost`, il bloquerait aussi les autres projets en HTTP.
+
 ## Mode dev et vraie sécurité
 
 `application.properties` contient `app.security.dev-mode=true` :

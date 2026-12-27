@@ -8,7 +8,7 @@ candidat_postuler, candidat_notification, candidat_annexe, candidat_diplome, can
 professeur_commission_professeurs, professeur_commission, professeur_sujet,
 professeur_formationdoctorale, professeur_laboratoire, professeur_ced,
 professeur_professeur, professeur_etablissement, candidat_pays,
-directeur_pole_calendrier, auth_user_groups, auth_user, auth_group;
+directeur_pole_calendrier, directeur_pole_decision_conseil, auth_user_groups, auth_user, auth_group;
 
 SET FOREIGN_KEY_CHECKS = 1;
 
@@ -67,6 +67,19 @@ CREATE TABLE directeur_pole_calendrier (
    dateFin   DATE         NOT NULL,
    pour      VARCHAR(50)  NOT NULL,
    PRIMARY KEY (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+
+-- Décisions du conseil : le conseil valide une liste (LP ou LA) avant que le pôle la publie
+CREATE TABLE directeur_pole_decision_conseil (
+   id          BIGINT       NOT NULL AUTO_INCREMENT,
+   dateConseil DATE         NOT NULL,
+   reference   VARCHAR(100) NOT NULL,
+   liste       VARCHAR(10)  NOT NULL,
+   observation LONGTEXT     NULL,
+   dateSaisie  DATETIME(6)  NOT NULL,
+   PRIMARY KEY (id),
+   UNIQUE KEY uk_decision_conseil_reference (reference)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 

@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import AddIcon from '@mui/icons-material/Add';
+import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
+import Chip from '@mui/material/Chip';
 import LinearProgress from '@mui/material/LinearProgress';
 import Link from '@mui/material/Link';
 import Paper from '@mui/material/Paper';
@@ -10,7 +12,6 @@ import Typography from '@mui/material/Typography';
 
 import Alert from '../../components/Alert';
 import ConfirmDialog from '../../components/ConfirmDialog';
-import DataTable from '../../components/DataTable';
 import Modal from '../../components/Modal';
 import DiplomeForm from './DiplomeForm';
 import { DIPLOME_VIDE, TYPES_DIPLOME } from './diplomes';
@@ -33,8 +34,95 @@ function versFormulaire(d) {
   };
 }
 
+/** Du plus ancien au plus recent : le bac en haut, le dernier diplome en bas. */
+function parDate(a, b) {
+  if (!a.dateCommission) return 1;          // sans date : rejete a la fin
+  if (!b.dateCommission) return -1;
+  return a.dateCommission.localeCompare(b.dateCommission);
+}
+
+/**
+ * Un jalon de la frise : la pastille est posee sur le trait vertical.
+ * insetInlineStart (et non left) pour que la frise passe a droite en arabe.
+ */
+function Jalon({ diplome, libelleType, formaterAnnee, t, onModifier, onSupprimer }) {
+  const lieu = [diplome.etablissement, diplome.ville, diplome.pays].filter(Boolean).join(' \u00b7 ');
+  const annexes = diplome.annexes ?? [];
+
+  return (
+    <Box component="li" sx={{ position: 'relative', pb: 3 }}>
+      <Box
+        aria-hidden
+        sx={{
+          position: 'absolute',
+          insetInlineStart: '-37px',
+          top: 14,
+          width: 18,
+          height: 18,
+          borderRadius: '50%',
+          bgcolor: 'primary.main',
+          border: '3px solid',
+          borderColor: 'background.paper',
+        }}
+      />
+      <Paper variant="outlined" sx={{ p: 2.5 }}>
+        <Stack
+          direction={{ xs: 'column', sm: 'row' }}
+          sx={{ gap: 1, justifyContent: 'space-between', alignItems: { sm: 'flex-start' } }}
+        >
+          <Box sx={{ minWidth: 0 }}>
+            <Stack direction="row" sx={{ gap: 1, alignItems: 'baseline', flexWrap: 'wrap' }}>
+              <Typography variant="h6" component="h3">{libelleType(diplome.type)}</Typography>
+              <Typography variant="body2" color="text.secondary">
+                {formaterAnnee(diplome.dateCommission)}
+              </Typography>
+            </Stack>
+            {diplome.intitule && <Typography>{diplome.intitule}</Typography>}
+            {diplome.specialite && (
+              <Typography variant="body2" color="text.secondary">{diplome.specialite}</Typography>
+            )}
+            {lieu && <Typography variant="body2" color="text.secondary">{lieu}</Typography>}
+          </Box>
+
+          {/* La note, bien visible : c est ce qu on regarde en premier sur un parcours. */}
+          <Stack sx={{ alignItems: { sm: 'flex-end' }, flexShrink: 0 }}>
+            {diplome.moyen_generale != null && (
+              <Typography sx={{ fontSize: 26, fontWeight: 700, lineHeight: 1.1 }}>
+                {diplome.moyen_generale}
+                <Box component="span" sx={{ fontSize: 15, fontWeight: 400, color: 'text.secondary' }}>
+                  {' '}/ 20
+                </Box>
+              </Typography>
+            )}
+            {diplome.mention && <Chip size="small" label={diplome.mention} sx={{ mt: 0.5 }} />}
+          </Stack>
+        </Stack>
+
+        {annexes.length > 0 && (
+          <Stack direction="row" sx={{ gap: 2, flexWrap: 'wrap', mt: 1.5 }}>
+            {annexes.map((a) => (
+              <Link key={a.id} href={`${API_URL}/media/${a.pathFile}`} target="_blank" rel="noreferrer">
+                {a.titre || a.typeAnnexe}
+              </Link>
+            ))}
+          </Stack>
+        )}
+
+        <Stack direction="row" sx={{ gap: 1, mt: 1.5 }}>
+          <Button size="small" onClick={() => onModifier(diplome)}>
+            {t('commun.modifier', 'Modifier')}
+          </Button>
+          <Button size="small" color="error" onClick={() => onSupprimer(diplome)}>
+            {t('commun.retirer', 'Supprimer')}
+          </Button>
+        </Stack>
+      </Paper>
+    </Box>
+  );
+}
+
 export default function Parcours() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   const [diplomes, setDiplomes] = useState([]);
   const [chargement, setChargement] = useState(true);
@@ -106,46 +194,17 @@ export default function Parcours() {
     return ty ? t(ty.cle, ty.defaut) : (code ?? '\u2014');
   }
 
-  const colonnes = [
-    { cle: 'type', libelle: t('candidat.parcours.type', 'Type'), rendu: (l) => libelleType(l.type) },
-    { cle: 'specialite', libelle: t('candidat.parcours.sp\u00e9cialit\u00e9', 'Specialite'),
-      rendu: (l) => l.specialite || '\u2014' },
-    { cle: 'dateCommission', libelle: t('candidat.parcours.date', 'Date d obtention'),
-      rendu: (l) => l.dateCommission ?? '\u2014' },
-    { cle: 'mention', libelle: t('candidat.parcours.mention', 'Mention'),
-      rendu: (l) => l.mention || '\u2014' },
-    { cle: 'etablissement', libelle: t('candidat.parcours.etablissement', 'Etablissement'),
-      rendu: (l) => l.etablissement || '\u2014' },
-    { cle: 'moyenne', libelle: t('candidat.parcours.moyenne', 'Moyenne generale'),
-      rendu: (l) => (l.moyen_generale ?? '\u2014') },
-    { cle: 'annexes', libelle: t('commun.documents', 'Documents'),
-      rendu: (l) => (
-        <Stack spacing={0.5}>
-          {(l.annexes ?? []).map((a) => (
-            <Link key={a.id} href={`${API_URL}/media/${a.pathFile}`} target="_blank" rel="noreferrer">
-              {a.titre || a.typeAnnexe}
-            </Link>
-          ))}
-          {(l.annexes ?? []).length === 0 && '\u2014'}
-        </Stack>
-      ) },
-    { cle: 'actions', libelle: t('candidat.parcours_.action', 'Action'),
-      rendu: (l) => (
-        <Stack direction="row" spacing={1}>
-          <Button size="small" onClick={() => ouvrirModification(l)}>
-            {t('commun.modifier', 'Modifier')}
-          </Button>
-          <Button size="small" color="error" onClick={() => setASupprimer(l)}>
-            {t('commun.retirer', 'Supprimer')}
-          </Button>
-        </Stack>
-      ) },
-  ];
+  function formaterAnnee(date) {
+    if (!date) return t('candidat.parcours_.date_inconnue', 'Date non renseignee');
+    return new Date(date).toLocaleDateString(i18n.language === 'ar' ? 'ar-MA' : 'fr-FR');
+  }
+
+  const frise = [...diplomes].sort(parDate);
 
   return (
     <Paper sx={{ p: 3 }}>
-      <Stack direction="row" sx={{ alignItems: 'center', mb: 2 }}>
-        <Typography variant="h5" sx={{ flexGrow: 1 }}>
+      <Stack direction="row" sx={{ alignItems: 'center', gap: 2, mb: 2 }}>
+        <Typography variant="h5" component="h1" sx={{ flexGrow: 1 }}>
           {t('candidat.parcours.parcours', 'Mon parcours')}
         </Typography>
         <Button variant="contained" startIcon={<AddIcon />} onClick={ouvrirAjout}>
@@ -158,11 +217,40 @@ export default function Parcours() {
 
       {chargement && <LinearProgress sx={{ mb: 1 }} />}
 
-      <DataTable
-        colonnes={colonnes}
-        lignes={diplomes}
-        messageVide={t('candidat.pages.aucun_diplome', 'Aucun diplome enregistre.')}
-      />
+      {frise.length === 0 && !chargement && (
+        <Typography color="text.secondary">
+          {t('candidat.pages.aucun_diplome', 'Aucun diplome enregistre.')}
+        </Typography>
+      )}
+
+      {frise.length > 0 && (
+        <Box
+          component="ol"
+          sx={{
+            listStyle: 'none',
+            m: 0,
+            p: 0,
+            mt: 1,
+            borderInlineStart: '2px solid',
+            borderColor: 'divider',
+            marginInlineStart: '9px',
+            paddingInlineStart: '24px',
+            paddingBlockStart: '4px',
+          }}
+        >
+          {frise.map((d) => (
+            <Jalon
+              key={d.id}
+              diplome={d}
+              libelleType={libelleType}
+              formaterAnnee={formaterAnnee}
+              t={t}
+              onModifier={ouvrirModification}
+              onSupprimer={setASupprimer}
+            />
+          ))}
+        </Box>
+      )}
 
       <Modal
         ouvert={Boolean(brouillon)}

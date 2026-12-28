@@ -15,6 +15,7 @@ import ConfirmDialog from '../../components/ConfirmDialog';
 import Modal from '../../components/Modal';
 import DiplomeForm from './DiplomeForm';
 import { DIPLOME_VIDE, TYPES_DIPLOME } from './diplomes';
+import { ordonnerDiplomes } from './frise';
 import { ajouterDiplome, getMonParcours, modifierDiplome, supprimerDiplome } from '../../api/candidatApi';
 import { API_URL, messageErreur } from '../../api/axios';
 
@@ -32,13 +33,6 @@ function versFormulaire(d) {
     pays: d.pays ?? 'Maroc',
     moyenGenerale: d.moyen_generale ?? '',
   };
-}
-
-/** Du plus ancien au plus recent : le bac en haut, le dernier diplome en bas. */
-function parDate(a, b) {
-  if (!a.dateCommission) return 1;          // sans date : rejete a la fin
-  if (!b.dateCommission) return -1;
-  return a.dateCommission.localeCompare(b.dateCommission);
 }
 
 /**
@@ -199,7 +193,7 @@ export default function Parcours() {
     return new Date(date).toLocaleDateString(i18n.language === 'ar' ? 'ar-MA' : 'fr-FR');
   }
 
-  const frise = [...diplomes].sort(parDate);
+  const frise = ordonnerDiplomes(diplomes);
 
   return (
     <Paper sx={{ p: 3 }}>

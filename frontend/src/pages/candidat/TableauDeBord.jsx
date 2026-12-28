@@ -13,6 +13,7 @@ import Alert from '../../components/Alert';
 import Etoile from '../../components/zellige/Etoile';
 import { getMesCandidatures, getMesNotifications, getMonParcours } from '../../api/candidatApi';
 import { getCalendrier } from '../../api/publicApi';
+import { cleDelai, etapesDuCandidat, etatEtape, joursAAfficher } from './echeances';
 import { messageErreur } from '../../api/axios';
 
 /** Regle metier du professeur : trois candidatures au maximum. */
@@ -21,19 +22,6 @@ const MAX_CANDIDATURES = 3;
 /** AAAA-MM-JJ d aujourd hui, pour comparer aux dates du calendrier (memes chaines). */
 function aujourdhui() {
   return new Date().toISOString().slice(0, 10);
-}
-
-/** 'a_venir' | 'en_cours' | 'termine' */
-function etatEtape(etape, jour) {
-  if (jour < etape.dateDebut) return 'a_venir';
-  if (jour > etape.dateFin) return 'termine';
-  return 'en_cours';
-}
-
-/** Nombre de jours entiers entre deux dates AAAA-MM-JJ (peut etre negatif). */
-function joursEntre(depuis, jusqua) {
-  const UN_JOUR = 24 * 60 * 60 * 1000;
-  return Math.round((Date.parse(jusqua) - Date.parse(depuis)) / UN_JOUR);
 }
 
 /** Un chiffre dans une etoile de zellige, avec son libelle. */
@@ -59,22 +47,11 @@ function Compteur({ valeur, total, libelle, lien, texteLien }) {
   );
 }
 
-/**
- * Singulier ou pluriel choisi a la main : i18next demande six formes en arabe
- * (zero, one, two, few, many, other), ce qui est inutile ici.
- */
-function cleDelai(etat, jours) {
-  const base = etat === 'en_cours' ? 'candidat.tableau.jours_restants' : 'candidat.tableau.jours_avant';
-  return jours === 1 ? `${base}_un` : base;
-}
-
 /** Une etape du calendrier : titre, dates, etat et jours restants. */
 function Echeance({ etape, jour, t, formater }) {
   const etat = etatEtape(etape, jour);
   const couleurs = { a_venir: 'default', en_cours: 'success', termine: 'default' };
-  const restants = etat === 'en_cours' ? joursEntre(jour, etape.dateFin)
-    : etat === 'a_venir' ? joursEntre(jour, etape.dateDebut)
-      : null;
+  const restants = joursAAfficher(etape, jour);
 
   return (
     <Box
@@ -146,12 +123,7 @@ export default function TableauDeBord() {
   const jour = aujourdhui();
   const formater = (date) => new Date(date).toLocaleDateString(i18n.language === 'ar' ? 'ar-MA' : 'fr-FR');
 
-  // Les etapes qui concernent le candidat, en cours puis a venir puis terminees.
-  const rang = { en_cours: 0, a_venir: 1, termine: 2 };
-  const mesEtapes = etapes
-    .filter((e) => e.pour === 'candidat')
-    .sort((a, b) => rang[etatEtape(a, jour)] - rang[etatEtape(b, jour)]
-      || a.dateDebut.localeCompare(b.dateDebut));
+  const mesEtapes = etapesDuCandidat(etapes, jour);
 
   const resultats = notifications.filter((n) => n.type === 'RESULTAT').length;
 

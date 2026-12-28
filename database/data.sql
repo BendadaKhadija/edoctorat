@@ -74,12 +74,12 @@ INSERT INTO professeur_etablissement (idEtablissement, nomEtablissement) VALUES
     ('ENCGF', 'École Nationale de Commerce et de Gestion de Fès'),
     ('FCHF', 'Faculté de Charia de Fès');
 
-INSERT INTO directeur_pole_calendrier (id, action, dateDebut, dateFin, pour) VALUES
-    (1, 'Proposition des sujets', '2026-12-01', '2027-01-15', 'professeur'),
-    (2, 'Candidature aux sujets', '2026-12-01', '2027-01-31', 'candidat'),
-    (3, 'Entretiens des commissions', '2027-02-01', '2027-02-28', 'professeur'),
-    (4, 'Publication des résultats', '2027-03-01', '2027-03-10', 'candidat'),
-    (5, 'Inscription des doctorants', '2027-03-11', '2027-04-15', 'candidat');
+INSERT INTO directeur_pole_calendrier (id, action, actionAr, dateDebut, dateFin, pour) VALUES
+    (1, 'Proposition des sujets', 'اقتراح المواضيع', '2026-12-01', '2027-01-15', 'professeur'),
+    (2, 'Candidature aux sujets', 'الترشح للمواضيع', '2026-12-01', '2027-01-31', 'candidat'),
+    (3, 'Entretiens des commissions', 'مقابلات اللجان', '2027-02-01', '2027-02-28', 'professeur'),
+    (4, 'Publication des résultats', 'نشر النتائج', '2027-03-01', '2027-03-10', 'candidat'),
+    (5, 'Inscription des doctorants', 'تسجيل طلبة الدكتوراه', '2027-03-11', '2027-04-15', 'candidat');
 
 -- Comptes : 1-4 équipe (Google), 5-7 et 18-26 candidats (mot de passe = email), 8-17 professeurs fictifs (Google)
 INSERT INTO auth_user (id, password, last_login, is_superuser, username, first_name, last_name, email, is_staff, is_active, date_joined) VALUES
@@ -87,9 +87,9 @@ INSERT INTO auth_user (id, password, last_login, is_superuser, username, first_n
     (2, '!', NULL, 0, 'khadijabendada447@gmail.com', 'Khadija', 'Bendada', 'khadijabendada447@gmail.com', 1, 1, '2026-11-20 09:00:00'),
     (3, '!', NULL, 0, 'bennissmeryeme@gmail.com', 'Meryem', 'Bennis', 'bennissmeryeme@gmail.com', 1, 1, '2026-11-20 09:00:00'),
     (4, '!', NULL, 0, 'hasnaeelalaoui4@gmail.com', 'Hasnae', 'El Alaoui', 'hasnaeelalaoui4@gmail.com', 1, 1, '2026-11-20 09:00:00'),
-    (5, '$2a$10$GxOU8PA.4r2hhfU4s8KpeuQ4TGxbL45HkCTYrzb1GIsYsy8gQpcBK', NULL, 0, 'candidat1@example.com', 'Salma', 'Amrani', 'candidat1@example.com', 0, 1, '2026-11-20 09:00:00'),
-    (6, '$2a$10$UsVrdq5wDtSi8lSK.phD/OfR7nNltVNxt5ukYT5Bi.yqJ8HVOqldO', NULL, 0, 'candidat2@example.com', 'Omar', 'Berrada', 'candidat2@example.com', 0, 1, '2026-11-20 09:00:00'),
-    (7, '$2a$10$UUbqM4K34mTjwmpmCyHXqO4NmamNZr/B/M0HENtg3MMr/AElnhrqS', NULL, 0, 'candidat3@example.com', 'Imane', 'Fassi', 'candidat3@example.com', 0, 1, '2026-11-20 09:00:00'),
+    (5, '$2a$10$jRb1DONG0wLI8XJFqQz1C.5PwVJNp9EcvIyZiQBB9Eg6MEBN2jblG', NULL, 0, 'candidat1@example.com', 'Salma', 'Amrani', 'candidat1@example.com', 0, 1, '2026-11-20 09:00:00'),
+    (6, '$2a$10$Am69HlSL72gR9PCQNLPDSuOdJUgELSsjtki/qyrBah.9WZ8M2WppC', NULL, 0, 'candidat2@example.com', 'Omar', 'Berrada', 'candidat2@example.com', 0, 1, '2026-11-20 09:00:00'),
+    (7, '$2a$10$o25tcPycx0nzU/lxj5qshe1Nnj.VenagROqEcqG7bF6oNyTzLxKmG', NULL, 0, 'candidat3@example.com', 'Imane', 'Fassi', 'candidat3@example.com', 0, 1, '2026-11-20 09:00:00'),
     (8, '!', NULL, 0, 'k.benjelloun@example.com', 'Karim', 'Benjelloun', 'k.benjelloun@example.com', 1, 1, '2026-11-20 09:00:00'),
     (9, '!', NULL, 0, 'n.tazi@example.com', 'Nadia', 'Tazi', 'n.tazi@example.com', 1, 1, '2026-11-20 09:00:00'),
     (10, '!', NULL, 0, 'y.alami@example.com', 'Youssef', 'Alami', 'y.alami@example.com', 1, 1, '2026-11-20 09:00:00'),
@@ -100,15 +100,15 @@ INSERT INTO auth_user (id, password, last_login, is_superuser, username, first_n
     (15, '!', NULL, 0, 'm.sefrioui@example.com', 'Mounir', 'Sefrioui', 'm.sefrioui@example.com', 1, 1, '2026-11-20 09:00:00'),
     (16, '!', NULL, 0, 'fz.bennani@example.com', 'Fatima Zahra', 'Bennani', 'fz.bennani@example.com', 1, 1, '2026-11-20 09:00:00'),
     (17, '!', NULL, 0, 'a.tahiri@example.com', 'Abdelaziz', 'Tahiri', 'a.tahiri@example.com', 1, 1, '2026-11-20 09:00:00'),
-    (18, '$2a$10$.XYXE0b18HAfaNGdVJwh3eYv9E4mPIQTNF7lzW8XYHhKyNRIBtq7W', NULL, 0, 'candidat4@example.com', 'Anas', 'Ouazzani', 'candidat4@example.com', 0, 1, '2026-11-20 09:00:00'),
-    (19, '$2a$10$l2Fhih6elkluK0WPG/Oedet51YpiGuK9zVk7aeLdCvkNj6SszODjm', NULL, 0, 'candidat5@example.com', 'Hiba', 'Saidi', 'candidat5@example.com', 0, 1, '2026-11-20 09:00:00'),
-    (20, '$2a$10$mWl1LY7Kj685wEEjhsAYB.SJx/7Ycr5f8g.vpNOfUEE3lZidR0Etq', NULL, 0, 'candidat6@example.com', 'Mehdi', 'Kabbaj', 'candidat6@example.com', 0, 1, '2026-11-20 09:00:00'),
-    (21, '$2a$10$AT36FyPKgVOJQq78K38UHO0sKE.9Q.NVV/vqj0vmRlk3AZ6VPr.1S', NULL, 0, 'candidat7@example.com', 'Sara', 'Lamrani', 'candidat7@example.com', 0, 1, '2026-11-20 09:00:00'),
-    (22, '$2a$10$OqMC4mwDrayfsyOqKKwW..kFw/BfJjqzOcTeYqMbtgNu.O2MjlB0u', NULL, 0, 'candidat8@example.com', 'Yassine', 'Chafik', 'candidat8@example.com', 0, 1, '2026-11-20 09:00:00'),
-    (23, '$2a$10$hoGYe89a09rwZLalpQM7JO3gRIeTfiU7z59HPVLpB3nwVfSWG86JC', NULL, 0, 'candidat9@example.com', 'Khaoula', 'Bouzidi', 'candidat9@example.com', 0, 1, '2026-11-20 09:00:00'),
-    (24, '$2a$10$VlY/UCapfc3HZkFcEc4QL.PLOYSXYXj.sZzrKoZCAxc5RCK6QyZPK', NULL, 0, 'candidat10@example.com', 'Ayoub', 'Naciri', 'candidat10@example.com', 0, 1, '2026-11-20 09:00:00'),
-    (25, '$2a$10$xBcWo8.McEPtEOlxyHj36OEGf4ejpEVmV05rXK4jpnCJT1l8CAQFy', NULL, 0, 'candidat11@example.com', 'Aminata', 'Diallo', 'candidat11@example.com', 0, 1, '2026-11-20 09:00:00'),
-    (26, '$2a$10$BqjEaaqOWh5V1qnPpmgLxu4PPVwmhQ3rhQiA82ki4dXK6ny.srmZy', NULL, 0, 'candidat12@example.com', 'Zakaria', 'Hamdouchi', 'candidat12@example.com', 0, 1, '2026-11-20 09:00:00');
+    (18, '$2a$10$pQzlWQ/vTkaQO0aw.xyLMelJoAYX2OdxFccK8.fRzyOE/PJjutOCi', NULL, 0, 'candidat4@example.com', 'Anas', 'Ouazzani', 'candidat4@example.com', 0, 1, '2026-11-20 09:00:00'),
+    (19, '$2a$10$SKtOE/rRUPI/18JL.ImnqOYEXMMpbatpLlKVqoqG1BmbljFwBQ4cS', NULL, 0, 'candidat5@example.com', 'Hiba', 'Saidi', 'candidat5@example.com', 0, 1, '2026-11-20 09:00:00'),
+    (20, '$2a$10$hgzbIdHQLpdpSJB8CK0yEeE20J7Zh96u4VZBae.k8kVMN22mVA2a6', NULL, 0, 'candidat6@example.com', 'Mehdi', 'Kabbaj', 'candidat6@example.com', 0, 1, '2026-11-20 09:00:00'),
+    (21, '$2a$10$R9wStIL3xcPBTWx1NtiZquiLOYyeJ3bxZAr/dZc.J33TP60mlFLMC', NULL, 0, 'candidat7@example.com', 'Sara', 'Lamrani', 'candidat7@example.com', 0, 1, '2026-11-20 09:00:00'),
+    (22, '$2a$10$Si5eHChioojAZKk8fcLZEua7nit3OfFPiZjiimqdI2CQQQQOkVUP6', NULL, 0, 'candidat8@example.com', 'Yassine', 'Chafik', 'candidat8@example.com', 0, 1, '2026-11-20 09:00:00'),
+    (23, '$2a$10$2xY/pK9sZ8TTDH6Paow7hO0G.NGnU1CIHzK5cEDljaLJUWQCR.Vhu', NULL, 0, 'candidat9@example.com', 'Khaoula', 'Bouzidi', 'candidat9@example.com', 0, 1, '2026-11-20 09:00:00'),
+    (24, '$2a$10$aHNCXy.FfO5ldx4NQ4H9LevqRdT3JCNBEa4fPB2WTXa7ulxOXPUS6', NULL, 0, 'candidat10@example.com', 'Ayoub', 'Naciri', 'candidat10@example.com', 0, 1, '2026-11-20 09:00:00'),
+    (25, '$2a$10$LLWzqbfI1tCA9nEVZ/xwge2Zy3taNL9VtHFVSOq.ByAzz8J9gAI1C', NULL, 0, 'candidat11@example.com', 'Aminata', 'Diallo', 'candidat11@example.com', 0, 1, '2026-11-20 09:00:00'),
+    (26, '$2a$10$gLLhkMxzQ.epUvYfFowx3ujLEwKKGZPPIxgREg2FUp37/pC4FZ8be', NULL, 0, 'candidat12@example.com', 'Zakaria', 'Hamdouchi', 'candidat12@example.com', 0, 1, '2026-11-20 09:00:00');
 
 INSERT INTO auth_user_groups (user_id, group_id) VALUES
     (1, 5),

@@ -63,6 +63,7 @@ CREATE TABLE professeur_etablissement (
 CREATE TABLE directeur_pole_calendrier (
    id        INT          NOT NULL AUTO_INCREMENT,
    action    VARCHAR(500) NOT NULL,
+   actionAr  VARCHAR(500) NULL,
    dateDebut DATE         NOT NULL,
    dateFin   DATE         NOT NULL,
    pour      VARCHAR(50)  NOT NULL,

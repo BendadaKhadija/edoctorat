@@ -15,6 +15,11 @@ export const getCalendrier = () => api.get('/get-calendrier/').then((r) => r.dat
 export const updateCalendrier = (id, dateDebut, dateFin) =>
   api.patch(`/update-calendrier/${id}/`, { dateDebut, dateFin }).then((r) => r.data);
 
+// Decisions du conseil (une decision LP ou LA autorise la publication de la liste)
+export const getDecisionsConseil = page('/get-decisions-conseil/');
+export const ajouterDecisionConseil = (decision) => api.post('/add-decision-conseil/', decision).then((r) => r.data);
+export const supprimerDecisionConseil = (id) => api.delete(`/delete-decision-conseil/${id}/`);
+
 // Publications
 export const publierSujets = (ids) => api.patch('/publier-sujets/', { ids }).then((r) => r.data);
 export const publierListePrincipale = () => api.post('/publier-liste-principale/').then((r) => r.data);

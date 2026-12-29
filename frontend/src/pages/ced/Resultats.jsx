@@ -7,6 +7,7 @@ import DataTable from '../../components/DataTable';
 import Pagination from '../../components/Pagination';
 import useListePaginee from '../../hooks/useListePaginee';
 import { getResultatsCed } from '../../api/cedApi';
+import { libelleDecision } from '../pole/decisions';
 
 export default function Resultats() {
   const liste = useListePaginee(getResultatsCed);
@@ -16,7 +17,7 @@ export default function Resultats() {
     { cle: 'sujet', libelle: 'Sujet', rendu: (r) => r.sujet.titre },
     { cle: 'noteDossier', libelle: 'Note dossier' },
     { cle: 'noteEntretien', libelle: 'Note entretien' },
-    { cle: 'decision', libelle: 'Decision' },
+    { cle: 'decision', libelle: 'Decision', rendu: (r) => libelleDecision(r.decision) },
     { cle: 'valider', libelle: 'Valide (labo)', rendu: (r) => (r.valider ? 'Oui' : 'Non') },
     {
       cle: 'publier',

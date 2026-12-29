@@ -2,6 +2,7 @@
 application-local.properties
 application-secret.properties
 *.p12
+*.crt
 *.jks
 *.keystore
 .env

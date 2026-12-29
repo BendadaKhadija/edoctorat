@@ -19,6 +19,10 @@ public class Calendrier {
     @Column(nullable = false, length = 500)
     private String action;
 
+    /** Libellé arabe de l'action, affiché quand l'interface est en arabe. */
+    @Column(length = 500)
+    private String actionAr;
+
     @Column(nullable = false)
     private LocalDate dateDebut;
 

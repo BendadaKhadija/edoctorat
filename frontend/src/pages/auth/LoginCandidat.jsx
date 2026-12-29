@@ -45,6 +45,7 @@ export default function LoginCandidat() {
   return (
     <EcranConnexion titre={t('login.candidat_titre')} texte={t('login.candidat_texte')}>
       <Box component="form" onSubmit={seConnecter}>
+        {location.state?.motDePasseChange && !erreur && <Alert type="success" message={t('oublie.change')} />}
         <Alert type="error" message={erreur} onFermer={() => setErreur('')} />
 
         <Stack spacing={2}>
@@ -71,6 +72,13 @@ export default function LoginCandidat() {
         </Stack>
 
         <Typography variant="body2" sx={{ mt: 3 }}>
+          <Link component={RouterLink} to="/candidat/recover_password">{t('oublie.lien')}</Link>
+        </Typography>
+        <Typography variant="body2" sx={{ mt: 1 }}>
+          {t('inscription.pas_de_compte')}{' '}
+          <Link component={RouterLink} to="/candidat/pre-register">{t('inscription.titre')}</Link>
+        </Typography>
+        <Typography variant="body2" sx={{ mt: 1 }}>
           <Link component={RouterLink} to="/connexion">{t('login.retour_profil')}</Link>
         </Typography>
       </Box>

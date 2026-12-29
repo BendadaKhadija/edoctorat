@@ -49,6 +49,78 @@ spring.security.oauth2.client.registration.google.scope=openid,email,profile
 Les rôles viennent de notre base, pas de Google. L'application Google est en mode « Test » :
 seuls les 4 Gmail de l'équipe (ceux de `data.sql`) peuvent se connecter.
 
+## Inscription d'un candidat
+
+| Étape | Page React | API (publique) |
+| --- | --- | --- |
+| 1. Il donne son email | `/candidat/pre-register` | `POST /api/confirm-email/` `{email, nom, prenom}` → 204, un lien part par email |
+| 2. Il ouvre le lien (valable 1 heure) | `/candidat/register#token=...` | `POST /api/verify-token/` `{token}` → `{nom, prenom, email}` |
+| 3. Il remplit le formulaire | même page | `POST /api/register/candidat/` → 201, puis connexion automatique |
+
+- Le jeton est un JWT de type `inscription` : il prouve que l'email est bien le sien, mais ne donne aucun accès.
+- Le compte n'est créé en base qu'à l'étape 3. L'email vient du jeton, jamais du formulaire.
+- Si l'email a déjà un compte, la réponse est la même et c'est l'email qui le dit : on ne peut pas deviner qui est inscrit.
+- Un seul email par adresse et par minute (429 sinon).
+
+## Mot de passe oublié (candidats)
+
+| Étape | Page React | API (publique) |
+| --- | --- | --- |
+| 1. Il donne son email | `/candidat/recover_password` | `POST /api/request-password-reset/` `{email}` → 204 |
+| 2. Il ouvre le lien (1 heure, une seule fois) et choisit un mot de passe | `/candidat/perform-reset#token=...` | `PATCH /api/perform-password-reset/` `{token, password}` → 204 |
+
+- Un email part toujours, même si le compte n'existe pas : la réponse de l'API ne dit pas qui est inscrit.
+- Le personnel reçoit un email qui le renvoie vers la connexion Google : il n'a pas de mot de passe.
+- Le jeton contient une empreinte du mot de passe actuel. Dès qu'il change, le lien ne marche plus.
+- Limite connue : une session déjà ouverte ailleurs reste valable jusqu'à la fin de son jeton (24 heures au maximum).
+
+## Envoyer de vrais emails
+
+Sans configuration et avec `dev-mode=true`, l'email s'affiche dans la console du backend : copier le lien dans le navigateur.
+Avec `dev-mode=false`, il faut un serveur d'email (sinon 503). Avec Gmail, dans `application-local.properties` :
+
+```properties
+spring.mail.host=smtp.gmail.com
+spring.mail.port=587
+spring.mail.username=adresse@gmail.com
+spring.mail.password=mot-de-passe-d-application
+spring.mail.properties.mail.smtp.auth=true
+spring.mail.properties.mail.smtp.starttls.required=true
+```
+
+Le mot de passe est un « mot de passe d'application » (compte Google → Sécurité → validation en deux étapes), pas celui du compte.
+Pour envoyer un email depuis le code : `EmailService.envoyer(destinataire, sujet, texte)`.
+
+## HTTPS
+
+Désactivé par défaut (`app.https=false`) : sans rien faire, tout continue en `http://localhost:8443`.
+
+Pour l'activer sur son PC, une seule fois, depuis la racine du projet :
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\activer-https.ps1
+```
+
+Le script crée un certificat pour `localhost` avec `keytool` et remplit `application-local.properties` et `frontend/.env.local`. Le certificat et son mot de passe sont ignorés par Git. Relancer ensuite le backend et le frontend.
+
+| Adresse | Réponse |
+| --- | --- |
+| `https://localhost:8443` | l'API, chiffrée |
+| `http://localhost:8082` | 302 vers `https://localhost:8443` (`HttpsConfig` ouvre le port, `SecurityConfig` redirige) |
+| `https://localhost:5173` | le site React |
+
+Le certificat est auto-signé, donc le navigateur affiche un avertissement. Pour que Windows lui fasse confiance (seulement sur ce PC) :
+
+```powershell
+Import-Certificate -FilePath backend\src\main\resources\edoctorat.crt -CertStoreLocation Cert:\CurrentUser\Root
+```
+
+Pour la connexion Google, ajouter `https://localhost:8443/login/oauth2/code/google` aux « URI de redirection autorisés » du client OAuth dans Google Cloud.
+
+Revenir à HTTP : `app.https=false` et supprimer la ligne `app.frontend-url` dans `application-local.properties`, puis supprimer les 3 lignes HTTPS de `frontend/.env.local`.
+
+HSTS (« toujours HTTPS ») n'est actif qu'en production (`app.hsts=true`) : sur `localhost`, il bloquerait aussi les autres projets en HTTP.
+
 ## Mode dev et vraie sécurité
 
 `application.properties` contient `app.security.dev-mode=true` :

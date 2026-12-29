@@ -26,6 +26,10 @@
     {
       "key": "commissionId",
       "value": ""
+    },
+    {
+      "key": "decisionId",
+      "value": ""
     }
   ],
   "item": [
@@ -474,6 +478,118 @@
                 }
               }
             }
+          }
+        },
+        {
+          "name": "Décisions du conseil",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Format pagine\", () => pm.expect(pm.response.json()).to.have.keys(\"count\",\"next\",\"previous\",\"results\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/get-decisions-conseil/?limit=10&offset=0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "get-decisions-conseil",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                }
+              ]
+            },
+            "description": "Décisions du conseil, de la plus récente à la plus ancienne."
+          }
+        },
+        {
+          "name": "Ajouter une décision du conseil",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"decisionId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/add-decision-conseil/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "add-decision-conseil",
+                ""
+              ]
+            },
+            "description": "Le conseil valide une liste (LP ou LA) : sans décision pour cette liste, sa publication est refusée (409).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dateConseil\": \"2027-03-02\",\n  \"reference\": \"CED-STSM/2027/TEST\",\n  \"liste\": \"LP\",\n  \"observation\": \"Décision de test Postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Supprimer la décision du conseil",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/delete-decision-conseil/{{decisionId}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "delete-decision-conseil",
+                "{{decisionId}}",
+                ""
+              ]
+            },
+            "description": "Supprime la décision créée juste avant."
           }
         },
         {
@@ -1161,6 +1277,49 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"dateCommission\": \"2027-02-10\",\n  \"heure\": \"10:00\",\n  \"lieu\": \"Salle 1\",\n  \"professeurs\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "400 : décision du conseil sans liste valide",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/add-decision-conseil/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "add-decision-conseil",
+                ""
+              ]
+            },
+            "description": "liste doit valoir LP ou LA.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dateConseil\": \"2027-03-02\",\n  \"reference\": \"X-1\",\n  \"liste\": \"LISTE\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

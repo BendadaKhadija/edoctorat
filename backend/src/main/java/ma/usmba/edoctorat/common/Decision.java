@@ -1,15 +1,14 @@
 package ma.usmba.edoctorat.common;
 
 /**
- * Valeurs de professeur_examiner.decision (saisies par le professeur, Personne 4).
- * Toute l'équipe utilise ces constantes pour que la publication des listes retrouve les bonnes lignes.
+ * Valeurs de professeur_examiner.decision, telles que l'espace professeur les enregistre
+ * (LP, LA ou AUCUN). La publication des listes et l'inscription du candidat cherchent ces valeurs.
  */
 public final class Decision {
 
-    public static final String LISTE_PRINCIPALE = "Liste principale";
-    public static final String LISTE_ATTENTE = "Liste d'attente";
-    public static final String REJETER = "Rejeter";
-    public static final String ABSENT = "Absent";
+    public static final String LISTE_PRINCIPALE = "LP";
+    public static final String LISTE_ATTENTE = "LA";
+    public static final String NON_RETENU = "AUCUN";
 
     private Decision() {
     }

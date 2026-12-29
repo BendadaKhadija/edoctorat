@@ -11,6 +11,7 @@ import DataTable from '../../components/DataTable';
 import Pagination from '../../components/Pagination';
 import useListePaginee from '../../hooks/useListePaginee';
 import { getResultats, messageErreur, publierListeAttente, publierListePrincipale } from '../../api/poleApi';
+import { libelleDecision } from './decisions';
 
 const LISTES = {
   principale: { titre: 'Publier la liste principale', action: publierListePrincipale },
@@ -39,7 +40,7 @@ export default function Resultats() {
     { cle: 'sujet', libelle: 'Sujet', rendu: (r) => r.sujet.titre },
     { cle: 'noteDossier', libelle: 'Note dossier' },
     { cle: 'noteEntretien', libelle: 'Note entretien' },
-    { cle: 'decision', libelle: 'Decision' },
+    { cle: 'decision', libelle: 'Decision', rendu: (r) => libelleDecision(r.decision) },
     { cle: 'valider', libelle: 'Valide (labo)', rendu: (r) => (r.valider ? 'Oui' : 'Non') },
     {
       cle: 'publier',

@@ -12,6 +12,7 @@ import ma.usmba.edoctorat.candidat.dto.SujetDto;
 import ma.usmba.edoctorat.common.PageResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -32,6 +33,7 @@ import java.util.List;
 /** Espace candidat. */
 @RestController
 @RequestMapping("/api")
+@PreAuthorize("hasRole('CANDIDAT')")
 public class CandidatController {
 
     private final CandidatService candidatService;
@@ -114,7 +116,9 @@ public class CandidatController {
         return candidatService.modifierMesInfos(requete, pathPhoto, pathCv);
     }
 
+    /** Dossier complet d'un candidat : lu par les professeurs et les commissions, pas par les candidats. */
     @GetMapping("/get-candidat-profile/{id}")
+    @PreAuthorize("hasRole('PROFESSEUR')")
     public CandidatProfileDto profilCandidat(@PathVariable Long id) {
         return candidatService.profilCandidat(id);
     }

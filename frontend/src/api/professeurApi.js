@@ -22,6 +22,22 @@ export async function supprimerSujetProfesseur(id) {
   await api.delete(`/sujets/${encodeURIComponent(id)}/`);
 }
 
+/** Tous les co-directeurs possibles (le backend limite une page a 200). */
+export async function getProfesseurs(signal) {
+  const professeurs = [];
+  let total = 0;
+  do {
+    const { data } = await api.get('/get-professeurs/', {
+      params: { limit: 200, offset: professeurs.length },
+      signal,
+    });
+    if (!data.results.length) break;
+    professeurs.push(...data.results);
+    total = data.count;
+  } while (professeurs.length < total);
+  return professeurs;
+}
+
 export async function getCommissionsProfesseur(limit = 50, offset = 0, signal) {
   const { data } = await api.get('/participant/', {
     params: { limit, offset },

@@ -90,6 +90,12 @@ export async function getResultatsLabo(limit = 50, offset = 0, signal) {
   return data;
 }
 
+/** Validation définitive d'un résultat par le directeur de laboratoire. */
+export async function validerResultatLabo(id) {
+  const { data } = await api.put(`/labo_valider_examiner/${encodeURIComponent(id)}/`, { valider: true });
+  return data;
+}
+
 export async function getInscritsLabo(limit = 50, offset = 0, signal) {
   const { data } = await api.get('/labo/inscrits/', {
     params: { limit, offset },

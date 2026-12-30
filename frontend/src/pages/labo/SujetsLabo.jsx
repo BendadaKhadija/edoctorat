@@ -32,6 +32,7 @@ import ConfirmDialog from '../../components/ConfirmDialog';
 import DataTable from '../../components/DataTable';
 import Pagination from '../../components/Pagination';
 import FileUpload from '../../components/FileUpload';
+import SelectCoDirecteur from '../professeur/SelectCoDirecteur';
 
 export default function SujetsLabo() {
   const [sujets, setSujets] = useState([]);
@@ -50,6 +51,7 @@ export default function SujetsLabo() {
     description: '',
     formationDoctoraleId: '',
     professeurId: '',
+    coDirecteurId: '',
   });
   const [erreurFormulaire, setErreurFormulaire] = useState('');
   const [soumission, setSoumission] = useState(false);
@@ -111,6 +113,7 @@ export default function SujetsLabo() {
               description: sujet.description || '',
               formationDoctoraleId: sujet.formationDoctorale?.id || '',
               professeurId: sujet.professeur?.id || '',
+              coDirecteurId: sujet.coDirecteur?.id || '',
             });
             setDialogOuvert(true);
           }}>
@@ -137,8 +140,7 @@ export default function SujetsLabo() {
       description: formulaire.description.trim(),
       formationDoctoraleId: Number(formulaire.formationDoctoraleId),
       professeurId: Number(formulaire.professeurId),
-      coDirecteurId: null,
-      publier: false,
+      coDirecteurId: formulaire.coDirecteurId ? Number(formulaire.coDirecteurId) : null,
     };
     try {
       if (enEdition) await modifierSujetLabo(enEdition.id, donnees);
@@ -199,7 +201,7 @@ export default function SujetsLabo() {
           Import CSV
         </Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-          Entêtes requis : titre,description,formationDoctoraleId,professeurId,coDirecteurId,publier
+          Entêtes requis : titre,formationDoctoraleId,professeurId (facultatifs : description,coDirecteurId)
         </Typography>
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} alignItems={{ sm: 'center' }}>
           <FileUpload
@@ -223,7 +225,7 @@ export default function SujetsLabo() {
           <Typography variant="h6" fontWeight={700}>Registre des sujets</Typography>
           <Button variant="contained" startIcon={<AddIcon />} onClick={() => {
             setEnEdition(null);
-            setFormulaire({ titre: '', description: '', formationDoctoraleId: '', professeurId: '' });
+            setFormulaire({ titre: '', description: '', formationDoctoraleId: '', professeurId: '', coDirecteurId: '' });
             setErreurFormulaire('');
             setDialogOuvert(true);
           }}>
@@ -264,6 +266,12 @@ export default function SujetsLabo() {
                   </MenuItem>
                 ))}
               </TextField>
+              <SelectCoDirecteur
+                professeurs={professeurs.filter((p) => p.id !== Number(formulaire.professeurId))}
+                actuel={enEdition?.coDirecteur}
+                value={formulaire.coDirecteurId}
+                onChange={(coDirecteurId) => setFormulaire((value) => ({ ...value, coDirecteurId }))}
+              />
               <TextField select required label="Formation doctorale" value={formulaire.formationDoctoraleId}
                 onChange={(event) => setFormulaire((value) => ({ ...value, formationDoctoraleId: event.target.value }))}>
                 {formations.map((formation) => (

@@ -24,9 +24,10 @@ import java.util.stream.Collectors;
 public final class CommissionPvPdf {
 
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
-    private static final List<String> DECISIONS = List.of("LP", "LA", "AUCUN");
+    private static final List<String> DECISIONS = List.of("LP", "LA", "AUCUN", "REJETE", "ABSENT");
     private static final List<String> DECISION_LABELS = List.of(
-            "Liste principale (LP)", "Liste d'attente (LA)", "Non retenus (AUCUN)");
+            "Liste principale (LP)", "Liste d'attente (LA)", "Non retenus (AUCUN)",
+            "Dossiers rejetés (REJETE)", "Absents à l'entretien (ABSENT)");
 
     private CommissionPvPdf() {
     }

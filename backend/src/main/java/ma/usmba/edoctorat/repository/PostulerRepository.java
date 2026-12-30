@@ -16,6 +16,9 @@ public interface PostulerRepository extends JpaRepository<Postuler, Long> {
 
     List<Postuler> findBySujetProfesseurId(Long professeurId);
 
+    /** Candidatures aux sujets d'un professeur, comme directeur ou co-directeur (passer deux fois son id). */
+    List<Postuler> findBySujetProfesseurIdOrSujetCoDirecteurId(Long professeurId, Long coDirecteurId);
+
     List<Postuler> findBySujetProfesseurLaboId(Long laboId);
 
     Page<Postuler> findBySujetFormationDoctoraleCedId(Long cedId, Pageable pageable);

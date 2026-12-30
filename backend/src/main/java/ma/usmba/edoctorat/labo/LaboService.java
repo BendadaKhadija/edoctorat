@@ -3,6 +3,7 @@ package ma.usmba.edoctorat.labo;
 import ma.usmba.edoctorat.common.BusinessException;
 import ma.usmba.edoctorat.common.OffsetPageRequest;
 import ma.usmba.edoctorat.common.PageResponse;
+import ma.usmba.edoctorat.common.PeriodeService;
 import ma.usmba.edoctorat.common.ResourceNotFoundException;
 import ma.usmba.edoctorat.common.PdfReport;
 import ma.usmba.edoctorat.entity.*;
@@ -14,6 +15,7 @@ import ma.usmba.edoctorat.professeur.dto.ExaminerRequest;
 import ma.usmba.edoctorat.professeur.dto.SujetDto;
 import ma.usmba.edoctorat.professeur.dto.SujetRequest;
 import ma.usmba.edoctorat.professeur.CommissionPvPdf;
+import ma.usmba.edoctorat.professeur.ProfesseurService;
 import ma.usmba.edoctorat.publics.dto.ProfesseurRefDto;
 import ma.usmba.edoctorat.publics.dto.RefDto;
 import ma.usmba.edoctorat.repository.*;
@@ -52,6 +54,7 @@ public class LaboService {
     private final NotificationRepository notificationRepository;
     private final CommissionRepository commissionRepository;
     private final InscriptionRepository inscriptionRepository;
+    private final PeriodeService periodeService;
 
     public LaboService(CurrentUserService currentUserService,
                        LaboratoireRepository laboratoireRepository,
@@ -62,7 +65,8 @@ public class LaboService {
                        ExaminerRepository examinerRepository,
                        NotificationRepository notificationRepository,
                        CommissionRepository commissionRepository,
-                       InscriptionRepository inscriptionRepository) {
+                       InscriptionRepository inscriptionRepository,
+                       PeriodeService periodeService) {
         this.currentUserService = currentUserService;
         this.laboratoireRepository = laboratoireRepository;
         this.professeurRepository = professeurRepository;
@@ -73,6 +77,7 @@ public class LaboService {
         this.notificationRepository = notificationRepository;
         this.commissionRepository = commissionRepository;
         this.inscriptionRepository = inscriptionRepository;
+        this.periodeService = periodeService;
     }
 
     private Laboratoire laboratoireCourant() {
@@ -91,6 +96,7 @@ public class LaboService {
 
     @Transactional
     public SujetDto creerSujet(SujetRequest request) {
+        periodeService.verifier(ProfesseurService.PERIODE_SUJETS);
         Laboratoire laboratoire = laboratoireCourant();
         Sujet sujet = new Sujet();
         appliquerSujet(sujet, request, laboratoire);
@@ -99,6 +105,7 @@ public class LaboService {
 
     @Transactional
     public SujetDto modifierSujet(Long id, SujetRequest request) {
+        periodeService.verifier(ProfesseurService.PERIODE_SUJETS);
         Laboratoire laboratoire = laboratoireCourant();
         Sujet sujet = sujetRepository.findById(id)
                 .filter(s -> s.getProfesseur().getLabo() != null
@@ -110,6 +117,7 @@ public class LaboService {
 
     @Transactional
     public void supprimerSujet(Long id) {
+        periodeService.verifier(ProfesseurService.PERIODE_SUJETS);
         Laboratoire laboratoire = laboratoireCourant();
         Sujet sujet = sujetRepository.findById(id)
                 .filter(s -> s.getProfesseur().getLabo() != null
@@ -141,8 +149,14 @@ public class LaboService {
         if (request.coDirecteurId() != null) {
             coDirecteur = professeurRepository.findById(request.coDirecteurId())
                     .orElseThrow(() -> ResourceNotFoundException.of("Professeur", request.coDirecteurId()));
-            if (coDirecteur.getLabo() == null
-                    || !Objects.equals(coDirecteur.getLabo().getId(), laboratoire.getId())) {
+            if (coDirecteur.getId().equals(professeur.getId())) {
+                throw new BusinessException("Le co-directeur doit etre different du directeur du sujet");
+            }
+            // Un professeur peut avoir choisi un co-directeur d'un autre laboratoire : on le conserve
+            boolean dejaCoDirecteur = sujet.getCoDirecteur() != null
+                    && Objects.equals(sujet.getCoDirecteur().getId(), coDirecteur.getId());
+            if (!dejaCoDirecteur && (coDirecteur.getLabo() == null
+                    || !Objects.equals(coDirecteur.getLabo().getId(), laboratoire.getId()))) {
                 throw new BusinessException("Le co-directeur doit appartenir au laboratoire");
             }
         }
@@ -151,7 +165,7 @@ public class LaboService {
         sujet.setFormationDoctorale(formation);
         sujet.setCoDirecteur(coDirecteur);
         sujet.setProfesseur(professeur);
-        sujet.setPublier(request.publier() != null ? request.publier() : false);
+        // "publier" n'est jamais modifie ici : seul le directeur de pole publie les sujets
     }
 
     public PageResponse<ProfesseurRefDto> professeurs(Integer limit, Integer offset) {
@@ -220,15 +234,17 @@ public class LaboService {
                     "Cette decision est definitive et ne peut plus etre modifiee");
         }
         if (request.valider() != null) examiner.setValider(request.valider());
-        if (request.publier() != null) examiner.setPublier(request.publier());
         if (request.decision() != null) {
-            if (!Set.of("LP", "LA", "AUCUN").contains(decisionDemandee)) {
-                throw new BusinessException("Decision invalide : LP, LA ou AUCUN");
+            // REJETE et ABSENT dependent de la convocation : seule la commission les saisit
+            if (!Objects.equals(decisionDemandee, examiner.getDecision())
+                    && !Set.of("LP", "LA", "AUCUN").contains(decisionDemandee)) {
+                throw new BusinessException("Decision invalide : LP, LA ou AUCUN "
+                        + "(REJETE et ABSENT sont saisis par la commission)");
             }
             examiner.setDecision(decisionDemandee);
         }
         if (Boolean.TRUE.equals(request.valider()) && examiner.getDecision() == null) {
-            throw new BusinessException("Une decision LP, LA ou AUCUN est requise avant validation");
+            throw new BusinessException("Une decision est requise avant validation");
         }
         return ResultatCandidatDto.from(examinerRepository.save(examiner));
     }
@@ -331,10 +347,13 @@ public class LaboService {
                 Long coDirecteurId = coDirecteur == null || coDirecteur.isBlank()
                         ? null : parseId(coDirecteur, "coDirecteurId");
                 String publierValeur = colonneOptionnelle(valeurs, colonnesEntete, "publier");
-                boolean publier = publierValeur != null && !publierValeur.isBlank()
-                        ? parseBoolean(publierValeur, numeroLigne) : false;
+                if (publierValeur != null && !publierValeur.isBlank()
+                        && parseBoolean(publierValeur, numeroLigne)) {
+                    throw new BusinessException("Ligne " + numeroLigne
+                            + " : seul le directeur de pole peut publier un sujet (laisser publier vide ou false)");
+                }
                 SujetRequest request = new SujetRequest(
-                        titre, description, formationId, coDirecteurId, professeurId, publier);
+                        titre, description, formationId, coDirecteurId, professeurId);
                 creerSujet(request);
                 importes++;
             }

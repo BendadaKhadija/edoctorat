@@ -11,6 +11,7 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 
 import { messageErreur } from '../../api/axios';
+import { libelleDecision } from '../pole/decisions';
 import { getCommissionsProfesseur, getEvaluationsProfesseur } from '../../api/professeurApi';
 import { chargerToutesLesPages } from './pagination';
 import DataTable from '../../components/DataTable';
@@ -172,7 +173,7 @@ export default function Commissions() {
                 cle: 'decision',
                 libelle: 'Décision',
                 rendu: (ligne) => ligne.decision
-                  ? <Chip size="small" label={ligne.decision} color={ligne.valider ? 'success' : 'default'} variant="outlined" />
+                  ? <Chip size="small" label={libelleDecision(ligne.decision)} color={ligne.valider ? 'success' : 'default'} variant="outlined" />
                   : 'En attente',
               },
               {

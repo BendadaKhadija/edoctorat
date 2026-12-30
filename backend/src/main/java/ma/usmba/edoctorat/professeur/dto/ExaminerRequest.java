@@ -12,6 +12,5 @@ public record ExaminerRequest(@DecimalMin("0.0") @DecimalMax("20.0") Float noteD
                               @Size(max = 50) String langueDossier,
                               @Size(max = 50) String langueEntretien,
                               String decision,
-                              Boolean valider,
-                              Boolean publier) {
+                              Boolean valider) {
 }

@@ -20,6 +20,8 @@ class CommissionPvPdfTest {
             assertTrue(contenu.contains("Liste principale (LP) : Aucun candidat"));
             assertTrue(contenu.contains("Liste d'attente (LA) : Aucun candidat"));
             assertTrue(contenu.contains("Non retenus (AUCUN) : Aucun candidat"));
+            assertTrue(contenu.contains("(REJETE) : Aucun candidat"));
+            assertTrue(contenu.contains("(ABSENT) : Aucun candidat"));
             assertTrue(contenu.contains("Nombre de candidats non retenus (AUCUN) : 0"));
             assertTrue(contenu.contains("À transmettre au directeur du laboratoire"));
         }

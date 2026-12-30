@@ -1,8 +1,10 @@
 package ma.usmba.edoctorat.professeur;
 
 import ma.usmba.edoctorat.common.BusinessException;
+import ma.usmba.edoctorat.common.Decision;
 import ma.usmba.edoctorat.common.OffsetPageRequest;
 import ma.usmba.edoctorat.common.PageResponse;
+import ma.usmba.edoctorat.common.PeriodeService;
 import ma.usmba.edoctorat.common.ResourceNotFoundException;
 import ma.usmba.edoctorat.common.PdfReport;
 import ma.usmba.edoctorat.commission.dto.CommissionDto;
@@ -11,6 +13,7 @@ import ma.usmba.edoctorat.pole.dto.CandidatureDto;
 import ma.usmba.edoctorat.pole.dto.CandidatRefDto;
 import ma.usmba.edoctorat.pole.dto.InscriptionPoleDto;
 import ma.usmba.edoctorat.pole.dto.ResultatCandidatDto;
+import ma.usmba.edoctorat.publics.dto.ProfesseurRefDto;
 import ma.usmba.edoctorat.publics.dto.RefDto;
 import ma.usmba.edoctorat.professeur.dto.ExaminerRequest;
 import ma.usmba.edoctorat.professeur.dto.SujetDto;
@@ -28,14 +31,22 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 @Service
 @Transactional(readOnly = true)
 public class ProfesseurService {
+
+    private static final Set<String> DECISIONS = Set.of(Decision.LISTE_PRINCIPALE, Decision.LISTE_ATTENTE,
+            Decision.NON_RETENU, Decision.REJETE, Decision.ABSENT);
+
+    /** Mot cherche dans le calendrier du pole : « Proposition des sujets ». */
+    public static final String PERIODE_SUJETS = "proposition";
 
     private final CurrentUserService currentUserService;
     private final SujetRepository sujetRepository;
@@ -52,6 +63,7 @@ public class ProfesseurService {
     private final DiplomeRepository diplomeRepository;
     private final AnnexeRepository annexeRepository;
     private final LaboratoireRepository laboratoireRepository;
+    private final PeriodeService periodeService;
 
     public ProfesseurService(CurrentUserService currentUserService,
                              SujetRepository sujetRepository,
@@ -67,7 +79,8 @@ public class ProfesseurService {
                              CandidatRepository candidatRepository,
                              DiplomeRepository diplomeRepository,
                              AnnexeRepository annexeRepository,
-                             LaboratoireRepository laboratoireRepository) {
+                             LaboratoireRepository laboratoireRepository,
+                             PeriodeService periodeService) {
         this.currentUserService = currentUserService;
         this.sujetRepository = sujetRepository;
         this.formationRepository = formationRepository;
@@ -83,6 +96,7 @@ public class ProfesseurService {
         this.diplomeRepository = diplomeRepository;
         this.annexeRepository = annexeRepository;
         this.laboratoireRepository = laboratoireRepository;
+        this.periodeService = periodeService;
     }
 
     private Professeur professeurCourant() {
@@ -94,11 +108,23 @@ public class ProfesseurService {
         List<Sujet> sujets = sujetRepository.findByProfesseurIdOrCoDirecteurId(
                 professeur.getId(), professeur.getId());
         Page<Sujet> page = pageList(sujets, limit, offset);
-        return PageResponse.of(page.map(SujetDto::from));
+        return PageResponse.of(page.map(s -> SujetDto.pourProfesseur(s, professeur.getId())));
+    }
+
+    /** Detail d'un sujet dont le professeur connecte est directeur ou co-directeur. */
+    public SujetDto sujet(Long id) {
+        Professeur professeur = professeurCourant();
+        return sujetRepository.findById(id)
+                .filter(s -> s.getProfesseur().getId().equals(professeur.getId())
+                        || (s.getCoDirecteur() != null
+                        && s.getCoDirecteur().getId().equals(professeur.getId())))
+                .map(s -> SujetDto.pourProfesseur(s, professeur.getId()))
+                .orElseThrow(() -> ResourceNotFoundException.of("Sujet", id));
     }
 
     @Transactional
     public SujetDto creerSujet(SujetRequest request) {
+        periodeService.verifier(PERIODE_SUJETS);
         Professeur professeur = professeurCourant();
         Sujet sujet = new Sujet();
         appliquerSujet(sujet, request, professeur);
@@ -107,6 +133,7 @@ public class ProfesseurService {
 
     @Transactional
     public SujetDto modifierSujet(Long id, SujetRequest request) {
+        periodeService.verifier(PERIODE_SUJETS);
         Professeur professeur = professeurCourant();
         Sujet sujet = sujetAutorise(id, professeur);
         appliquerSujet(sujet, request, professeur);
@@ -115,6 +142,7 @@ public class ProfesseurService {
 
     @Transactional
     public void supprimerSujet(Long id) {
+        periodeService.verifier(PERIODE_SUJETS);
         Professeur professeur = professeurCourant();
         Sujet sujet = sujetAutorise(id, professeur);
         if (!postulerRepository.findBySujetProfesseurId(professeur.getId()).stream()
@@ -137,13 +165,29 @@ public class ProfesseurService {
         if (request.coDirecteurId() != null) {
             coDirecteur = professeurRepository.findById(request.coDirecteurId())
                     .orElseThrow(() -> ResourceNotFoundException.of("Professeur", request.coDirecteurId()));
+            if (coDirecteur.getId().equals(professeur.getId())) {
+                throw new BusinessException("Le co-directeur doit etre different du directeur du sujet");
+            }
         }
         sujet.setTitre(request.titre().trim());
         sujet.setDescription(request.description());
         sujet.setFormationDoctorale(formation);
         sujet.setCoDirecteur(coDirecteur);
         sujet.setProfesseur(professeur);
-        sujet.setPublier(request.publier() != null ? request.publier() : false);
+        // "publier" n'est jamais modifie ici : seul le directeur de pole publie les sujets
+    }
+
+    /** Professeurs proposables comme co-directeur : tous, sauf le professeur connecte. */
+    public PageResponse<ProfesseurRefDto> professeurs(Integer limit, Integer offset) {
+        Professeur professeur = professeurCourant();
+        List<ProfesseurRefDto> professeurs = professeurRepository.findAll().stream()
+                .filter(p -> !p.getId().equals(professeur.getId()))
+                .map(ProfesseurRefDto::from)
+                .sorted(Comparator.comparing(ProfesseurRefDto::nom, String.CASE_INSENSITIVE_ORDER)
+                        .thenComparing(ProfesseurRefDto::prenom, String.CASE_INSENSITIVE_ORDER)
+                        .thenComparing(ProfesseurRefDto::id))
+                .toList();
+        return PageResponse.of(pageList(professeurs, limit, offset));
     }
 
     public PageResponse<CommissionDto> commissions(Integer limit, Integer offset) {
@@ -158,7 +202,8 @@ public class ProfesseurService {
 
     public PageResponse<CandidatureDto> candidats(Integer limit, Integer offset) {
         Professeur professeur = professeurCourant();
-        List<Postuler> candidatures = postulerRepository.findBySujetProfesseurId(professeur.getId());
+        List<Postuler> candidatures = postulerRepository.findBySujetProfesseurIdOrSujetCoDirecteurId(
+                professeur.getId(), professeur.getId());
         Page<Postuler> page = pageList(candidatures, limit, offset);
         return PageResponse.of(page.map(p -> new CandidatureDto(
                 p.getId(),
@@ -175,7 +220,8 @@ public class ProfesseurService {
 
     public PageResponse<InscriptionPoleDto> inscrits(Integer limit, Integer offset) {
         Professeur professeur = professeurCourant();
-        List<Inscription> inscriptions = inscriptionRepository.findBySujetProfesseurId(professeur.getId());
+        List<Inscription> inscriptions = inscriptionRepository
+                .findBySujetProfesseurIdOrSujetCoDirecteurId(professeur.getId(), professeur.getId());
         Page<Inscription> page = pageList(inscriptions, limit, offset);
         return PageResponse.of(page.map(InscriptionPoleDto::from));
     }
@@ -210,7 +256,20 @@ public class ProfesseurService {
                 .filter(e -> e.getCommission().getProfesseurs().stream()
                         .anyMatch(p -> p.getId().equals(professeur.getId())))
                 .orElseThrow(() -> ResourceNotFoundException.of("Evaluation", id));
-        verifierEvaluationConvoquee(examiner);
+        if (Boolean.TRUE.equals(request.valider())) {
+            throw new BusinessException(HttpStatus.FORBIDDEN,
+                    "Seul le directeur du laboratoire valide les resultats");
+        }
+        String decision = request.decision() == null
+                ? examiner.getDecision() : request.decision().trim().toUpperCase(Locale.ROOT);
+        if (request.decision() != null && !DECISIONS.contains(decision)) {
+            throw new BusinessException("Decision invalide : LP, LA, AUCUN, REJETE ou ABSENT");
+        }
+        if (Decision.REJETE.equals(decision)) {
+            verifierNonConvoque(examiner);
+        } else {
+            verifierEvaluationConvoquee(examiner);
+        }
         if (Boolean.TRUE.equals(examiner.getValider())
                 && (request.noteDossier() != null || request.noteEntretien() != null
                 || request.noteEcrite() != null || request.langueDossier() != null
@@ -219,24 +278,46 @@ public class ProfesseurService {
             throw new BusinessException(HttpStatus.CONFLICT,
                     "Cette evaluation est definitive et ne peut plus etre modifiee");
         }
+        boolean sansEntretien = Decision.REJETE.equals(decision) || Decision.ABSENT.equals(decision);
+        if (sansEntretien && (request.noteEntretien() != null || request.noteEcrite() != null
+                || request.langueEntretien() != null)) {
+            throw new BusinessException(
+                    "Un candidat rejete ou absent n'a ni note d'entretien, ni note ecrite, ni langue d'entretien");
+        }
         if (request.noteDossier() != null) examiner.setNoteDossier(request.noteDossier());
         if (request.noteEntretien() != null) examiner.setNoteEntretien(request.noteEntretien());
         if (request.noteEcrite() != null) examiner.setNoteEcrite(request.noteEcrite());
         if (request.langueDossier() != null) examiner.setLangueDossier(request.langueDossier().trim());
         if (request.langueEntretien() != null) examiner.setLangueEntretien(request.langueEntretien().trim());
-        if (request.decision() != null) {
-            String decision = request.decision().trim().toUpperCase();
-            if (!decision.equals("LP") && !decision.equals("LA") && !decision.equals("AUCUN")) {
-                throw new BusinessException("Decision invalide : LP, LA ou AUCUN");
-            }
-            examiner.setDecision(decision);
+        if (sansEntretien) {
+            examiner.setNoteEntretien(null);
+            examiner.setNoteEcrite(null);
+            examiner.setLangueEntretien(null);
         }
-        if (Boolean.TRUE.equals(request.valider()) && examiner.getDecision() == null) {
-            throw new BusinessException("Une decision LP, LA ou AUCUN est requise avant validation");
-        }
-        if (request.valider() != null) examiner.setValider(request.valider());
-        if (request.publier() != null) examiner.setPublier(request.publier());
+        examiner.setDecision(decision);
         return ResultatCandidatDto.from(examinerRepository.save(examiner));
+    }
+
+    /** REJETE = dossier refuse : la selection est validee et le candidat n'en fait pas partie. */
+    private void verifierNonConvoque(Examiner examiner) {
+        Long commissionId = examiner.getCommission().getId();
+        Long sujetId = examiner.getSujet().getId();
+        boolean selectionValidee = workflowRepository
+                .findByCommissionIdAndSujetId(commissionId, sujetId)
+                .map(CommissionSelectionWorkflow::getVerrouillee)
+                .orElse(false);
+        if (!selectionValidee) {
+            throw new BusinessException(HttpStatus.CONFLICT,
+                    "La selection doit etre validee avant de rejeter un dossier");
+        }
+        boolean convoque = selectionRepository
+                .findByCommissionIdAndSujetIdAndCandidatId(commissionId, sujetId, examiner.getCandidat().getId())
+                .map(s -> Boolean.TRUE.equals(s.getSelected()))
+                .orElse(false);
+        if (convoque) {
+            throw new BusinessException(HttpStatus.CONFLICT,
+                    "Ce candidat est convoque : choisir AUCUN (non retenu) ou ABSENT au lieu de REJETE");
+        }
     }
 
     private void verifierEvaluationConvoquee(Examiner examiner) {

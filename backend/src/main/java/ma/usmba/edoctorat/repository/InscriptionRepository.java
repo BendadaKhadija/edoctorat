@@ -13,6 +13,9 @@ public interface InscriptionRepository extends JpaRepository<Inscription, Long> 
 
     List<Inscription> findBySujetProfesseurId(Long professeurId);
 
+    /** Inscriptions aux sujets d'un professeur, comme directeur ou co-directeur (passer deux fois son id). */
+    List<Inscription> findBySujetProfesseurIdOrSujetCoDirecteurId(Long professeurId, Long coDirecteurId);
+
     Page<Inscription> findByValiderFalse(Pageable pageable);
 
     boolean existsByCandidatIdAndSujetId(Long candidatId, Long sujetId);

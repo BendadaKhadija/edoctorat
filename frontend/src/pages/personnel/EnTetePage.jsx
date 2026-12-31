@@ -6,7 +6,7 @@ import Typography from '@mui/material/Typography';
 import Zellige from '../../components/zellige/Zellige';
 
 /** Bandeau de titre commun aux deux espaces, avec une frise de zellige. */
-export default function EnTetePage({ espace, titre, description, icone, actions }) {
+export default function EnTetePage({ titre, description, icone, actions }) {
   return (
     <Paper component="header" variant="outlined" sx={{ display: 'flex', overflow: 'hidden' }}>
       <Stack
@@ -31,7 +31,6 @@ export default function EnTetePage({ espace, titre, description, icone, actions 
             {icone}
           </Box>
           <Box sx={{ minWidth: 0 }}>
-            <Typography variant="body2" color="text.secondary">{espace}</Typography>
             <Typography
               component="h1"
               variant="h4"

@@ -33,7 +33,7 @@ export default function ChangerEspace() {
   return (
     <>
       <Button color="primary" startIcon={<SwapHorizIcon />} aria-label={t('espaces.changer')} aria-haspopup="menu" aria-expanded={Boolean(ancre)}
-        onClick={(e) => setAncre(e.currentTarget)} sx={{ whiteSpace: 'nowrap', minWidth: 44, '& .MuiButton-startIcon': { mx: { xs: 0, sm: undefined } } }}>
+        onClick={(e) => setAncre(e.currentTarget)} sx={{ whiteSpace: 'nowrap', minWidth: 44, '& .MuiButton-startIcon': { ml: { xs: 0, sm: -0.5 }, mr: { xs: 0, sm: 1 } } }}>
         <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>{t('espaces.changer')}</Box>
       </Button>
       <Menu anchorEl={ancre} open={Boolean(ancre)} onClose={() => setAncre(null)}>

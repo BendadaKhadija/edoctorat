@@ -3,11 +3,11 @@ import { Link as RouterLink, useParams } from 'react-router-dom';
 
 import Alert from '@mui/material/Alert';
 import Avatar from '@mui/material/Avatar';
+import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import Chip from '@mui/material/Chip';
-import Link from '@mui/material/Link';
 import Stack from '@mui/material/Stack';
 import FolderOpenOutlinedIcon from '@mui/icons-material/FolderOpenOutlined';
 import Typography from '@mui/material/Typography';
@@ -16,6 +16,8 @@ import { messageErreur } from '../../api/axios';
 import { getDossierCandidat } from '../../api/professeurApi';
 import Loader from '../../components/Loader';
 import { urlMedia } from '../personnel/photo';
+import VisionneuseDocument from '../personnel/VisionneuseDocument';
+import '../personnel/espace.css';
 import { PageProfesseur } from './PageProfesseur';
 
 /** Page : gabarit de l'espace ; retour : la liste des candidats de cet espace. */
@@ -95,50 +97,41 @@ export default function DossierCandidat({ Page = PageProfesseur, retour = '/prof
               </Stack>
             </CardContent>
           </Card>
-          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
-            {dossier.pathCv && (
-              <Link href={urlMedia(dossier.pathCv)} target="_blank" rel="noopener">
-                Télécharger le CV
-              </Link>
-            )}
-            {dossier.pathPhoto && (
-              <Link href={urlMedia(dossier.pathPhoto)} target="_blank" rel="noopener">
-                Voir la photo
-              </Link>
-            )}
-            {!dossier.pathCv && !dossier.pathPhoto && (
-              <Typography variant="body2" color="text.secondary">Aucun CV ou fichier principal enregistré.</Typography>
-            )}
+          <Stack direction="row" spacing={1}>
+            {dossier.pathCv
+              ? <VisionneuseDocument chemin={dossier.pathCv} titre={`CV de ${dossier.prenom} ${dossier.nom}`} libelle="Voir le CV" />
+              : <Typography variant="body2" color="text.secondary">Aucun CV déposé.</Typography>}
           </Stack>
-          {(dossier.diplomes || []).map((diplome) => (
-            <Card key={diplome.id} variant="outlined">
-              <CardContent>
-                <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>{diplome.intitule}</Typography>
-                <Typography variant="body2" color="text.secondary">
-                  {[diplome.type, diplome.specialite, diplome.etablissement, diplome.ville]
-                    .filter(Boolean).join(' · ') || 'Informations non renseignées'}
-                </Typography>
-                <Typography variant="body2" sx={{ mt: 1 }}>
-                  Mention : {diplome.mention || '—'} · Moyenne : {diplome.moyenGenerale ?? '—'}
-                </Typography>
-                <Stack spacing={0.5} sx={{ mt: 1 }}>
-                  {(diplome.annexes || []).map((annexe) => (
-                    <Link
-                      key={annexe.id}
-                      href={urlMedia(annexe.pathFile)}
-                      target="_blank"
-                      rel="noopener"
+          {dossier.diplomes?.length > 0 && (
+            <Card variant="outlined">
+              <CardContent sx={{ p: 3 }}>
+                <Typography component="h2" variant="h6" gutterBottom>Parcours académique</Typography>
+                <Box component="ol" sx={{ m: 0, p: 0, listStyle: 'none' }}>
+                  {dossier.diplomes.map((diplome, n) => (
+                    <Box
+                      component="li"
+                      key={diplome.id}
+                      sx={{ position: 'relative', pl: 4, pb: 3, '&:not(:last-child)::before': { content: '""', position: 'absolute', left: 8, top: 14, bottom: -6, width: 2, bgcolor: 'divider' } }}
                     >
-                      {annexe.titre || annexe.type}
-                    </Link>
+                      <Box aria-hidden="true" className="es-point" style={{ '--n': n }} sx={{ position: 'absolute', left: 0, top: 4, width: 18, height: 18, borderRadius: '50%', bgcolor: 'primary.main', border: '4px solid', borderColor: 'background.paper', boxShadow: 1 }} />
+                      <Typography sx={{ fontWeight: 700 }}>{diplome.intitule}</Typography>
+                      <Typography variant="body2" color="text.secondary">
+                        {[diplome.etablissement, diplome.ville].filter(Boolean).join(', ') || 'Établissement non renseigné'}
+                      </Typography>
+                      <Typography variant="body2">
+                        Moyenne {diplome.moyenGenerale ?? '—'}/20{diplome.mention && `, mention ${diplome.mention.replace('Tres', 'Très').toLowerCase()}`}
+                      </Typography>
+                      <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap', mt: 1 }}>
+                        {(diplome.annexes || []).map((annexe) => (
+                          <VisionneuseDocument key={annexe.id} chemin={annexe.pathFile} titre={annexe.titre || annexe.type} libelle={annexe.titre || annexe.type} />
+                        ))}
+                      </Stack>
+                    </Box>
                   ))}
-                  {!diplome.annexes?.length && (
-                    <Typography variant="body2" color="text.secondary">Aucune annexe enregistrée.</Typography>
-                  )}
-                </Stack>
+                </Box>
               </CardContent>
             </Card>
-          ))}
+          )}
           {!dossier.diplomes?.length && (
             <Alert severity="info">Aucun diplôme n’est enregistré dans ce dossier.</Alert>
           )}

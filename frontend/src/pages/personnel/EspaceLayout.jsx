@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 
 import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
@@ -10,6 +10,7 @@ import Box from '@mui/material/Box';
 import ButtonBase from '@mui/material/ButtonBase';
 import Drawer from '@mui/material/Drawer';
 import IconButton from '@mui/material/IconButton';
+import MuiLink from '@mui/material/Link';
 import List from '@mui/material/List';
 import ListItemButton from '@mui/material/ListItemButton';
 import ListItemIcon from '@mui/material/ListItemIcon';
@@ -30,6 +31,7 @@ import BandeauEspace from '../../components/hublots/BandeauEspace';
 import MenuHublots from '../../components/hublots/MenuHublots';
 import MenuNotifications from './MenuNotifications';
 import { urlMedia } from './photo';
+import RechercheRapide from './RechercheRapide';
 
 const LARGEUR = 272;
 const HAUTEUR = 68;
@@ -39,7 +41,7 @@ const HAUTEUR = 68;
  * sections : [{ titre?, liens: [{ chemin, libelle, icone, aussi? }] }]
  *            aussi : autres débuts d'adresse qui activent ce lien
  */
-export default function EspaceLayout({ titre, role, cheminProfil, sections, chargerAlertes, lienNotifications }) {
+export default function EspaceLayout({ titre, role, cheminProfil, sections, chargerAlertes, lienNotifications, chargerRecherche }) {
   const { utilisateur, logout } = useAuth();
   const theme = useTheme();
   const mobile = useMediaQuery(theme.breakpoints.down('md'));
@@ -50,6 +52,8 @@ export default function EspaceLayout({ titre, role, cheminProfil, sections, char
   const [deconnexion, setDeconnexion] = useState(false);
 
   const nom = [utilisateur?.prenom, utilisateur?.nom].filter(Boolean).join(' ') || utilisateur?.email || role;
+  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+
   const liens = sections.flatMap((section) => section.liens);
   const estActif = ({ chemin, aussi = [] }) => [chemin, ...aussi]
     .some((debut) => pathname === debut || pathname.startsWith(`${debut}/`));
@@ -143,6 +147,7 @@ export default function EspaceLayout({ titre, role, cheminProfil, sections, char
           <Typography component="p" noWrap sx={{ flexGrow: 1, fontWeight: 650, visibility: { xs: 'hidden', sm: 'visible' } }}>
             {titre}
           </Typography>
+          <RechercheRapide pages={liens} charger={chargerRecherche} />
           <ChangerEspace />
           <MenuNotifications charger={chargerAlertes} lienComplet={lienNotifications} />
           <ButtonBase
@@ -184,9 +189,21 @@ export default function EspaceLayout({ titre, role, cheminProfil, sections, char
 
       <Box component="main" sx={{ ml: { md: `${LARGEUR}px` }, pt: `${HAUTEUR}px`, minHeight: '100vh' }}>
         <BandeauEspace espace={titre} personne={nom} menu={liens} />
-        <Box className="hb-corps" sx={{ maxWidth: 1440, mx: 'auto', p: { xs: 2, sm: 3 } }}>
+        {/* key : chaque page rejoue son entrée */}
+        <Box key={pathname} className="hb-corps" sx={{ maxWidth: 1440, mx: 'auto', p: { xs: 2, sm: 3 } }}>
           <Outlet />
         </Box>
+        <Stack
+          component="footer"
+          direction={{ xs: 'column', sm: 'row' }}
+          spacing={{ xs: 1, sm: 3 }}
+          sx={{ px: 3, py: 2.5, borderTop: 1, borderColor: 'divider', bgcolor: 'background.paper' }}
+        >
+          <Typography variant="body2" color="text.secondary" sx={{ flexGrow: 1 }}>Université Sidi Mohamed Ben Abdellah, Pôle des études doctorales</Typography>
+          <MuiLink component={Link} to="/home/calendrier" variant="body2">Calendrier</MuiLink>
+          <MuiLink component={Link} to="/home/formations" variant="body2">Formations doctorales</MuiLink>
+          <MuiLink component={Link} to="/home/conseils" variant="body2">Conseils</MuiLink>
+        </Stack>
       </Box>
 
       <ConfirmDialog

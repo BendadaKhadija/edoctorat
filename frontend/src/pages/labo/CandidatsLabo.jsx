@@ -17,6 +17,10 @@ const FILTRES = [
   { cle: 'professeur', libelle: 'Professeur', valeur: (ligne) => ligne.professeur },
   { cle: 'statut', libelle: 'Statut', valeur: (ligne) => libelleStatut(ligne.resultat?.decision) },
 ];
+const EXPORT = {
+  nom: 'candidats-laboratoire',
+  colonnes: [['Nom', (l) => l.candidat?.nom], ['Prénom', (l) => l.candidat?.prenom], ['CNE', (l) => l.candidat?.cne], ['Sujet', (l) => l.sujet?.titre], ['Professeur', (l) => l.professeur], ['Statut', (l) => libelleStatut(l.resultat?.decision)]],
+};
 const COLONNES = [
   colonneCandidat,
   colonneSujet,
@@ -50,6 +54,7 @@ export default function CandidatsLabo() {
         texte={texteCandidat}
         placeholder="Nom, CNE, sujet ou professeur"
         filtres={FILTRES}
+        exporter={EXPORT}
         messageVide="Aucune candidature aux sujets du laboratoire."
       />
     </PageLabo>

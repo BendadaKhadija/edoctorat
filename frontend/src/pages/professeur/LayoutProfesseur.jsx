@@ -1,4 +1,5 @@
 import AssessmentOutlinedIcon from '@mui/icons-material/AssessmentOutlined';
+import CalendarMonthOutlinedIcon from '@mui/icons-material/CalendarMonthOutlined';
 import DashboardOutlinedIcon from '@mui/icons-material/DashboardOutlined';
 import EventNoteOutlinedIcon from '@mui/icons-material/EventNoteOutlined';
 import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined';
@@ -7,8 +8,9 @@ import MenuBookOutlinedIcon from '@mui/icons-material/MenuBookOutlined';
 import PersonOutlineOutlinedIcon from '@mui/icons-material/PersonOutlineOutlined';
 import PictureAsPdfOutlinedIcon from '@mui/icons-material/PictureAsPdfOutlined';
 
-import { getCommissionsProfesseur, getEvaluationsProfesseur } from '../../api/professeurApi';
+import { getCandidatsProfesseur, getCommissionsProfesseur, getEvaluationsProfesseur, getSujetsProfesseur } from '../../api/professeurApi';
 import { alertesProfesseur } from '../personnel/alertes';
+import { contenusRecherche } from '../personnel/contenusRecherche';
 import EspaceLayout from '../personnel/EspaceLayout';
 import { chargerToutesLesPages } from './pagination';
 
@@ -20,6 +22,7 @@ const sections = [
       { chemin: '/professeur/profil', libelle: 'Mon profil', icone: <PersonOutlineOutlinedIcon /> },
       { chemin: '/professeur/sujets', libelle: 'Mes sujets', icone: <MenuBookOutlinedIcon /> },
       { chemin: '/professeur/commissions', libelle: 'Mes commissions', icone: <EventNoteOutlinedIcon /> },
+      { chemin: '/professeur/agenda', libelle: 'Agenda', icone: <CalendarMonthOutlinedIcon /> },
       { chemin: '/professeur/inscriptions', libelle: 'Mes inscriptions', icone: <HowToRegOutlinedIcon /> },
       { chemin: '/professeur/proces-verbaux', libelle: 'Procès-verbaux', icone: <PictureAsPdfOutlinedIcon /> },
     ],
@@ -38,6 +41,11 @@ const chargerAlertes = (signal) => Promise.all([
   chargerToutesLesPages(getCommissionsProfesseur, signal),
 ]).then(([evaluations, commissions]) => alertesProfesseur(evaluations, commissions));
 
+const chargerRecherche = (signal) => Promise.all([
+  chargerToutesLesPages(getSujetsProfesseur, signal),
+  chargerToutesLesPages(getCandidatsProfesseur, signal),
+]).then(([sujets, candidatures]) => contenusRecherche('/professeur', sujets, candidatures));
+
 export default function LayoutProfesseur() {
   return (
     <EspaceLayout
@@ -46,6 +54,7 @@ export default function LayoutProfesseur() {
       cheminProfil="/professeur/profil"
       sections={sections}
       chargerAlertes={chargerAlertes}
+      chargerRecherche={chargerRecherche}
       lienNotifications={{ chemin: '/professeur/notifications', libelle: 'Convocations envoyées aux candidats' }}
     />
   );

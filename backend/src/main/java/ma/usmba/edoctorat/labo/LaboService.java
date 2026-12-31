@@ -14,6 +14,7 @@ import ma.usmba.edoctorat.pole.dto.InscriptionPoleDto;
 import ma.usmba.edoctorat.professeur.dto.ExaminerRequest;
 import ma.usmba.edoctorat.professeur.dto.SujetDto;
 import ma.usmba.edoctorat.professeur.dto.SujetRequest;
+import ma.usmba.edoctorat.labo.dto.MembreLaboDto;
 import ma.usmba.edoctorat.professeur.CommissionPvPdf;
 import ma.usmba.edoctorat.professeur.LanguePv;
 import ma.usmba.edoctorat.professeur.ProfesseurService;
@@ -175,6 +176,26 @@ public class LaboService {
                 .stream().map(ProfesseurRefDto::from).toList();
         Page<ProfesseurRefDto> page = pageList(professeurs, limit, offset);
         return PageResponse.of(page);
+    }
+
+    /** Les professeurs du laboratoire avec leur activité (sujets dirigés, commissions, doctorants inscrits). */
+    public PageResponse<MembreLaboDto> equipe(Integer limit, Integer offset) {
+        Laboratoire laboratoire = laboratoireCourant();
+        List<Sujet> sujets = sujetRepository.findByProfesseurLaboId(
+                laboratoire.getId(), org.springframework.data.domain.Pageable.unpaged()).getContent();
+        List<Commission> commissions = commissionRepository.findByLaboId(laboratoire.getId());
+        List<MembreLaboDto> membres = professeurRepository.findByLaboId(laboratoire.getId()).stream()
+                .map(p -> MembreLaboDto.from(p,
+                        laboratoire.getDirecteur() != null && laboratoire.getDirecteur().getId().equals(p.getId()),
+                        sujets.stream().filter(s -> s.getProfesseur().getId().equals(p.getId())).count(),
+                        commissions.stream().filter(c -> c.getProfesseurs().stream()
+                                .anyMatch(m -> m.getId().equals(p.getId()))).count(),
+                        inscriptionRepository.findBySujetProfesseurId(p.getId()).stream()
+                                .filter(i -> Boolean.TRUE.equals(i.getValider())).count()))
+                .sorted(java.util.Comparator.comparing(MembreLaboDto::nom, String.CASE_INSENSITIVE_ORDER)
+                        .thenComparing(MembreLaboDto::id))
+                .toList();
+        return PageResponse.of(pageList(membres, limit, offset));
     }
 
     public PageResponse<CandidatureDto> candidats(Integer limit, Integer offset) {

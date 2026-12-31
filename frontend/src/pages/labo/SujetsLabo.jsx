@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Link as RouterLink } from 'react-router-dom';
 
 import AddIcon from '@mui/icons-material/Add';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutlineOutlined';
@@ -12,6 +13,7 @@ import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import DialogTitle from '@mui/material/DialogTitle';
 import IconButton from '@mui/material/IconButton';
+import Link from '@mui/material/Link';
 import MenuItem from '@mui/material/MenuItem';
 import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
@@ -90,7 +92,11 @@ export default function SujetsLabo() {
   }, [rechargement]);
 
   const colonnes = useMemo(() => [
-    { cle: 'titre', libelle: 'Sujet' },
+    {
+      cle: 'titre',
+      libelle: 'Sujet',
+      rendu: (sujet) => <Link component={RouterLink} to={`/directeur-labo/sujets/${sujet.id}`} sx={{ fontWeight: 600 }}>{sujet.titre}</Link>,
+    },
     {
       cle: 'professeur',
       libelle: 'Professeur',

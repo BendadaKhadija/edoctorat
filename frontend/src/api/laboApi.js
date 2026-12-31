@@ -52,6 +52,11 @@ export async function getProfesseursLabo(limit = 50, offset = 0, signal) {
   return data;
 }
 
+export async function getEquipeLabo(limit = 50, offset = 0, signal) {
+  const { data } = await api.get('/labo/equipe/', { params: { limit, offset }, signal });
+  return data;
+}
+
 export async function getCandidatsLabo(limit = 50, offset = 0, signal) {
   const { data } = await api.get('/labo_candidat/', {
     params: { limit, offset },

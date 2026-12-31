@@ -16,6 +16,10 @@ const FILTRES = [
   filtreSujet,
   { cle: 'statut', libelle: 'Statut', valeur: (ligne) => libelleStatut(ligne.resultat?.decision) },
 ];
+const EXPORT = {
+  nom: 'mes-candidats',
+  colonnes: [['Nom', (l) => l.candidat?.nom], ['Prénom', (l) => l.candidat?.prenom], ['CNE', (l) => l.candidat?.cne], ['Sujet', (l) => l.sujet?.titre], ['Statut', (l) => libelleStatut(l.resultat?.decision)]],
+};
 const COLONNES = [
   colonneCandidat,
   colonneSujet,
@@ -49,6 +53,7 @@ export default function Candidats() {
         texte={texteCandidat}
         placeholder="Nom, CNE ou sujet"
         filtres={FILTRES}
+        exporter={EXPORT}
         messageVide="Aucun candidat pour vos sujets ni pour vos commissions."
       />
     </PageProfesseur>

@@ -54,6 +54,13 @@ public class LaboController {
         return service.professeurs(limit, offset);
     }
 
+    @GetMapping("/labo/equipe/")
+    public PageResponse<ma.usmba.edoctorat.labo.dto.MembreLaboDto> equipe(
+            @RequestParam(required = false) Integer limit,
+            @RequestParam(required = false) Integer offset) {
+        return service.equipe(limit, offset);
+    }
+
     @GetMapping("/labo_candidat/")
     public PageResponse<CandidatureDto> candidats(@RequestParam(required = false) Integer limit,
                                                    @RequestParam(required = false) Integer offset) {

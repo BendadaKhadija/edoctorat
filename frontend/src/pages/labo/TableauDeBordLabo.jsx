@@ -11,8 +11,13 @@ import Grid from '@mui/material/Grid';
 import {
   getCandidatsLabo, getCommissions, getInscritsLabo, getProfesseursLabo, getResultatsLabo, getSujetsLabo,
 } from '../../api/laboApi';
-import { ProchainesCommissions, RepartitionDecisions } from '../personnel/BlocsTableauDeBord';
+import { alertesLabo } from '../personnel/alertes';
+import {
+  AFaire, Bloc, Campagne, ProchainesCommissions, RepartitionDecisions,
+} from '../personnel/BlocsTableauDeBord';
 import CarteStatistique from '../personnel/CarteStatistique';
+import { BarresHorizontales, Colonnes } from '../personnel/graphiques';
+import { anneeUniversitaire, classer, compterPar } from '../personnel/statistiques';
 import useListe from '../personnel/useListe';
 import PageLabo from './PageLabo';
 
@@ -31,8 +36,12 @@ export default function TableauDeBordLabo() {
     return liste.erreur ? '—' : valeur;
   };
 
+  const parProfesseur = classer(compterPar(candidats.lignes, (c) => c.professeur));
+  const parAnnee = compterPar(inscrits.lignes, (i) => i.dateDiposeDossier && anneeUniversitaire(i.dateDiposeDossier))
+    .sort((a, b) => a.libelle.localeCompare(b.libelle)).slice(-6);
+
   const cartes = [
-    { titre: 'Professeurs du laboratoire', valeur: nombre(professeurs), icone: <SchoolOutlinedIcon />, chemin: '/directeur-labo/commissions' },
+    { titre: 'Professeurs du laboratoire', valeur: nombre(professeurs), icone: <SchoolOutlinedIcon />, chemin: '/directeur-labo/professeurs' },
     { titre: 'Sujets', valeur: nombre(sujets), icone: <MenuBookOutlinedIcon />, chemin: '/directeur-labo/sujets' },
     { titre: 'Candidats', valeur: nombre(candidats, new Set(candidats.lignes.map((c) => c.candidat?.id)).size), icone: <GroupsOutlinedIcon />, chemin: '/directeur-labo/candidats', couleur: 'success' },
     { titre: 'Commissions', valeur: nombre(commissions), icone: <EventNoteOutlinedIcon />, chemin: '/directeur-labo/commissions', couleur: 'secondary' },
@@ -48,18 +57,36 @@ export default function TableauDeBordLabo() {
     >
       {erreur && <Alert severity="error">{erreur}</Alert>}
       <Grid container spacing={2}>
-        {cartes.map((carte) => (
-          <Grid key={carte.titre} size={{ xs: 12, sm: 6, lg: 4 }}><CarteStatistique {...carte} /></Grid>
+        {cartes.map((carte, rang) => (
+          <Grid key={carte.titre} size={{ xs: 12, sm: 6, lg: 4 }}><CarteStatistique {...carte} rang={rang} /></Grid>
         ))}
       </Grid>
+      <Campagne />
       <Grid container spacing={2}>
+        <Grid size={{ xs: 12, lg: 5 }}>
+          <AFaire
+            alertes={alertesLabo(resultats.lignes, commissions.lignes)}
+            chargement={resultats.chargement || commissions.chargement}
+          />
+        </Grid>
         <Grid size={{ xs: 12, lg: 7 }}>
-          <ProchainesCommissions commissions={commissions.lignes} chemin="/directeur-labo/commissions" />
+          <ProchainesCommissions commissions={commissions.lignes} chargement={commissions.chargement} chemin="/directeur-labo/agenda" />
         </Grid>
         <Grid size={{ xs: 12, lg: 5 }}>
+          <Bloc titre="Doctorants inscrits" sousTitre="Par année universitaire" chemin="/directeur-labo/inscrits" chargement={inscrits.chargement} vide={!parAnnee.length && 'Aucune inscription pour le moment.'}>
+            <Colonnes donnees={parAnnee} />
+          </Bloc>
+        </Grid>
+        <Grid size={{ xs: 12, lg: 7 }}>
+          <Bloc titre="Candidatures par professeur" sousTitre="Sujets dirigés dans le laboratoire" chemin="/directeur-labo/professeurs" chargement={candidats.chargement} vide={!parProfesseur.length && 'Aucune candidature pour le moment.'}>
+            <BarresHorizontales donnees={parProfesseur} />
+          </Bloc>
+        </Grid>
+        <Grid size={12}>
           <RepartitionDecisions
             titre="Candidatures par décision"
             decisions={candidats.lignes.map((c) => c.resultat?.decision)}
+            chargement={candidats.chargement}
             chemin="/directeur-labo/resultats"
           />
         </Grid>

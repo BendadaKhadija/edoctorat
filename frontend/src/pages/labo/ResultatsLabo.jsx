@@ -19,6 +19,10 @@ const FILTRES = [
   { cle: 'decision', libelle: 'Décision', valeur: (ligne) => libelleStatut(ligne.decision) },
   { cle: 'validation', libelle: 'Validation', valeur: (ligne) => (ligne.valider ? 'Validé' : 'À valider') },
 ];
+const EXPORT = {
+  nom: 'resultats-laboratoire',
+  colonnes: [['Nom', (l) => l.candidat?.nom], ['Prénom', (l) => l.candidat?.prenom], ['CNE', (l) => l.candidat?.cne], ['Sujet', (l) => l.sujet?.titre], ['Note dossier', (l) => l.noteDossier], ['Note écrite', (l) => l.noteEcrite], ['Note orale', (l) => l.noteEntretien], ['Décision', (l) => libelleStatut(l.decision)], ['Validé', (l) => (l.valider ? 'Oui' : 'Non')]],
+};
 
 export default function ResultatsLabo() {
   const { lignes, setLignes, chargement, erreur, setErreur } = useListe(
@@ -86,6 +90,7 @@ export default function ResultatsLabo() {
         texte={texteCandidat}
         placeholder="Nom, CNE ou sujet"
         filtres={FILTRES}
+        exporter={EXPORT}
         messageVide="Aucun résultat enregistré pour ce laboratoire."
       />
       <ConfirmDialog

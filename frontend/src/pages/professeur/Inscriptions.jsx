@@ -16,6 +16,10 @@ const FILTRES = [
   filtreSujet,
   { cle: 'statut', libelle: 'Statut', valeur: (ligne) => (ligne.valider ? 'Validée' : 'En attente') },
 ];
+const EXPORT = {
+  nom: 'mes-inscriptions',
+  colonnes: [['Nom', (l) => l.candidat?.nom], ['Prénom', (l) => l.candidat?.prenom], ['CNE', (l) => l.candidat?.cne], ['Sujet', (l) => l.sujet?.titre], ['Date de dépôt', (l) => dateCourte(l.dateDiposeDossier)], ['Statut', (l) => (l.valider ? 'Validée' : 'En attente')]],
+};
 
 export default function Inscriptions() {
   const { lignes, chargement, erreur, setErreur } = useListe(
@@ -54,6 +58,7 @@ export default function Inscriptions() {
         texte={texteCandidat}
         placeholder="Nom, CNE ou sujet"
         filtres={FILTRES}
+        exporter={EXPORT}
         messageVide="Aucune inscription à vos sujets."
       />
     </PageProfesseur>

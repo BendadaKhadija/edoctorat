@@ -1,24 +1,29 @@
 import { useMemo, useState } from 'react';
 
+import FileDownloadOutlinedIcon from '@mui/icons-material/FileDownloadOutlined';
 import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
+import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import InputAdornment from '@mui/material/InputAdornment';
 import MenuItem from '@mui/material/MenuItem';
 import Paper from '@mui/material/Paper';
+import Skeleton from '@mui/material/Skeleton';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 
 import DataTable from '../../components/DataTable';
 import Pagination from '../../components/Pagination';
+import { telechargerCsv } from './exportCsv';
 import { filtrer, optionsDe } from './filtrage';
 
 /**
  * Tableau avec recherche, filtres et pagination, sur des lignes déjà chargées.
  * texte(ligne) : ce que la recherche parcourt
+ * exporter : { nom, colonnes: [[titre, ligne => valeur]] } ajoute l'export Excel des lignes affichées par les filtres
  * filtres : [{ cle, libelle, valeur(ligne) }], les choix proposés viennent des données
  */
 export default function TableauFiltrable({
-  colonnes, lignes, chargement, messageVide, texte, placeholder = 'Rechercher…', filtres = [], actions,
+  colonnes, lignes, chargement, messageVide, texte, placeholder = 'Rechercher…', filtres = [], exporter,
 }) {
   const [recherche, setRecherche] = useState('');
   const [choix, setChoix] = useState({});
@@ -72,14 +77,28 @@ export default function TableauFiltrable({
         {actif && (
           <Button onClick={() => { setRecherche(''); setChoix({}); setOffset(0); }}>Effacer les filtres</Button>
         )}
-        {actions && <Stack direction="row" spacing={1} sx={{ ml: { md: 'auto' } }}>{actions}</Stack>}
+        {exporter && (
+          <Button
+            startIcon={<FileDownloadOutlinedIcon />}
+            disabled={chargement || !resultat.length}
+            onClick={() => telechargerCsv(exporter.nom, resultat, exporter.colonnes)}
+            sx={{ ml: { md: 'auto' } }}
+          >
+            Exporter (Excel)
+          </Button>
+        )}
       </Stack>
-      <DataTable
-        colonnes={colonnes}
-        lignes={resultat.slice(debut, debut + limit)}
-        chargement={chargement}
-        messageVide={actif ? 'Aucune ligne ne correspond à votre recherche.' : messageVide}
-      />
+      {chargement ? (
+        <Box role="status" aria-label="Chargement du tableau">
+          {[1, 2, 3, 4, 5].map((n) => <Skeleton key={n} height={58} />)}
+        </Box>
+      ) : (
+        <DataTable
+          colonnes={colonnes}
+          lignes={resultat.slice(debut, debut + limit)}
+          messageVide={actif ? 'Aucune ligne ne correspond à votre recherche.' : messageVide}
+        />
+      )}
       <Pagination
         count={resultat.length}
         limit={limit}

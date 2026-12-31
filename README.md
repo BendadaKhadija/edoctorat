@@ -67,6 +67,7 @@ Puis exécuter, dans cet ordre, sur la base `edoctorat` :
 1. `database/schema.sql` : crée les 22 tables (il supprime d'abord les anciennes).
 2. `database/data.sql` : remplit la base avec les données de démonstration.
 3. `database/data_demo.sql` : ajoute un laboratoire SIA déjà en activité (commissions à chaque étape), pour essayer tous les espaces. Copier aussi le contenu de `database/demo-uploads/` dans `backend/uploads/` (CV fictifs).
+4. `database/data_historique.sql` : ajoute les promotions 2024 et 2025, et l'activité des autres laboratoires (personnes fictives).
 
 En ligne de commande :
 
@@ -74,6 +75,7 @@ En ligne de commande :
 mysql -u root -p edoctorat < database/schema.sql
 mysql -u root -p --default-character-set=utf8mb4 edoctorat < database/data.sql
 mysql -u root -p --default-character-set=utf8mb4 edoctorat < database/data_demo.sql
+mysql -u root -p --default-character-set=utf8mb4 edoctorat < database/data_historique.sql
 ```
 
 À refaire après chaque `git pull` qui modifie un fichier de `database/` : le backend vérifie au démarrage que les tables correspondent aux entités (`ddl-auto=validate`) et refuse de démarrer sinon (`Schema validation: missing column ...`).
@@ -129,7 +131,7 @@ Relancer le backend et le frontend, puis ouvrir `https://localhost:5173`. Détai
 
 | Compte | Connexion | Espaces |
 | --- | --- | --- |
-| `candidat1@example.com` … `candidat30@example.com` | « Je suis candidat », mot de passe = l'email | Candidat |
+| `candidat1@example.com` … `candidat60@example.com` | « Je suis candidat », mot de passe = l'email | Candidat |
 | `doumachaymae1@gmail.com` | Google | Directeur de pôle, Directeur de CED, Coordonnateur, Professeur |
 | `bennissmeryeme@gmail.com` | Google | Professeur, Coordonnateur |
 | `hasnae.elalaoui@usmba.ac.ma` | Google (compte académique) | Professeur |

@@ -1,6 +1,11 @@
 import { Navigate, Route } from 'react-router-dom';
 
+import {
+  getCandidatsProfesseur, getCommissionsProfesseur, getInscriptionsProfesseur, getSujetsProfesseur,
+} from '../api/professeurApi';
 import ProtectedRoute from '../auth/ProtectedRoute';
+import Agenda from '../pages/personnel/Agenda';
+import DetailSujet from '../pages/personnel/DetailSujet';
 import Candidats from '../pages/professeur/Candidats';
 import CandidatsCommission from '../pages/professeur/CandidatsCommission';
 import Commissions from '../pages/professeur/Commissions';
@@ -12,7 +17,15 @@ import Notifications from '../pages/professeur/Notifications';
 import ProcesVerbaux from '../pages/professeur/ProcesVerbaux';
 import MonProfil from '../pages/personnel/MonProfil';
 import { PageProfesseur } from '../pages/professeur/PageProfesseur';
+import PvSujet from '../pages/professeur/PvSujet';
 import Sujets from '../pages/professeur/Sujets';
+
+const API = {
+  sujets: getSujetsProfesseur,
+  candidats: getCandidatsProfesseur,
+  commissions: getCommissionsProfesseur,
+  inscriptions: getInscriptionsProfesseur,
+};
 
 const professeurRoutes = (
   <Route element={<ProtectedRoute roles={['professeur']} />}>
@@ -24,6 +37,8 @@ const professeurRoutes = (
       <Route path="tableau-de-bord" element={<Dashboard />} />
       <Route path="profil" element={<MonProfil Page={PageProfesseur} />} />
       <Route path="proces-verbaux" element={<ProcesVerbaux />} />
+      <Route path="agenda" element={<Agenda Page={PageProfesseur} charger={getCommissionsProfesseur} lien={(c) => `/professeur/commissions/${c.id}`} />} />
+      <Route path="sujets/:sujetId" element={<DetailSujet Page={PageProfesseur} api={API} base="/professeur" pv={(id) => <PvSujet sujetId={id} />} />} />
       <Route path="sujets" element={<Sujets />} />
       <Route path="candidats" element={<Candidats />} />
       <Route path="candidats/:candidatId" element={<DossierCandidat />} />

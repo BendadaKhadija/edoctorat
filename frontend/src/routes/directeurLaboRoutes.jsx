@@ -1,6 +1,10 @@
 import { Navigate, Route } from 'react-router-dom';
 
+import { getCandidatsLabo, getCommissions, getInscritsLabo, getSujetsLabo } from '../api/laboApi';
 import ProtectedRoute from '../auth/ProtectedRoute';
+import ProfesseursLabo from '../pages/labo/ProfesseursLabo';
+import Agenda from '../pages/personnel/Agenda';
+import DetailSujet from '../pages/personnel/DetailSujet';
 import CommissionsDirecteur from '../pages/labo/CommissionsDirecteur';
 import LayoutDirecteurLabo from '../pages/labo/LayoutDirecteurLabo';
 import SujetsLabo from '../pages/labo/SujetsLabo';
@@ -13,6 +17,8 @@ import TableauDeBordLabo from '../pages/labo/TableauDeBordLabo';
 import MonProfil from '../pages/personnel/MonProfil';
 import DossierCandidat from '../pages/professeur/DossierCandidat';
 
+const API = { sujets: getSujetsLabo, candidats: getCandidatsLabo, commissions: getCommissions, inscriptions: getInscritsLabo };
+
 const directeurLaboRoutes = (
   <Route element={<ProtectedRoute roles={['directeur_labo']} />}>
     <Route
@@ -23,6 +29,9 @@ const directeurLaboRoutes = (
       <Route path="tableau-de-bord" element={<TableauDeBordLabo />} />
       <Route path="profil" element={<MonProfil Page={PageLabo} />} />
       <Route path="commissions" element={<CommissionsDirecteur />} />
+      <Route path="agenda" element={<Agenda Page={PageLabo} charger={getCommissions} lien={() => '/directeur-labo/commissions'} />} />
+      <Route path="professeurs" element={<ProfesseursLabo />} />
+      <Route path="sujets/:sujetId" element={<DetailSujet Page={PageLabo} api={API} base="/directeur-labo" />} />
       <Route path="sujets" element={<SujetsLabo />} />
       <Route path="candidats" element={<CandidatsLabo />} />
       <Route

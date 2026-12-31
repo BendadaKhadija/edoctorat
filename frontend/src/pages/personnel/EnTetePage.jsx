@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+
 import Box from '@mui/material/Box';
 import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
@@ -7,6 +9,11 @@ import Zellige from '../../components/zellige/Zellige';
 
 /** Bandeau de titre commun aux deux espaces, avec une frise de zellige. */
 export default function EnTetePage({ titre, description, icone, actions }) {
+  useEffect(() => {
+    document.title = `${titre} · eDoctorat USMBA`;
+    return () => { document.title = 'eDoctorat — USMBA'; };
+  }, [titre]);
+
   return (
     <Paper component="header" variant="outlined" sx={{ display: 'flex', overflow: 'hidden' }}>
       <Stack

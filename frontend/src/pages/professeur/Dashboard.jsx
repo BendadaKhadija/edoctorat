@@ -7,11 +7,16 @@ import Alert from '@mui/material/Alert';
 import Grid from '@mui/material/Grid';
 
 import {
-  getCandidatsProfesseur, getCommissionsProfesseur, getInscriptionsProfesseur, getSujetsProfesseur,
+  getCandidatsProfesseur, getCommissionsProfesseur, getEvaluationsProfesseur, getInscriptionsProfesseur, getSujetsProfesseur,
 } from '../../api/professeurApi';
 import useAuth from '../../auth/useAuth';
-import { ProchainesCommissions, RepartitionDecisions } from '../personnel/BlocsTableauDeBord';
+import { alertesProfesseur } from '../personnel/alertes';
+import {
+  AFaire, Bloc, Campagne, ProchainesCommissions, RepartitionDecisions,
+} from '../personnel/BlocsTableauDeBord';
 import CarteStatistique from '../personnel/CarteStatistique';
+import { BarresHorizontales } from '../personnel/graphiques';
+import { classer, compterPar } from '../personnel/statistiques';
 import useListe from '../personnel/useListe';
 import { PageProfesseur } from './PageProfesseur';
 
@@ -23,13 +28,17 @@ export default function Dashboard() {
   const candidats = useListe(getCandidatsProfesseur, ECHEC);
   const commissions = useListe(getCommissionsProfesseur, ECHEC);
   const inscriptions = useListe(getInscriptionsProfesseur, ECHEC);
-  const erreur = [sujets, candidats, commissions, inscriptions].find((liste) => liste.erreur)?.erreur;
+  const evaluations = useListe(getEvaluationsProfesseur, ECHEC);
+  const erreur = [evaluations, sujets, candidats, commissions, inscriptions].find((liste) => liste.erreur)?.erreur;
   const nombre = (liste, valeur) => {
     if (liste.chargement) return undefined;
     return liste.erreur ? '—' : valeur;
   };
   // Un candidat peut postuler à plusieurs sujets : on le compte une fois
   const candidatsDistincts = new Set(candidats.lignes.map((c) => c.candidat?.id)).size;
+
+  const mesSujets = new Set(sujets.lignes.map((s) => s.id));
+  const parSujet = classer(compterPar(candidats.lignes.filter((c) => mesSujets.has(c.sujet?.id)), (c) => c.sujet.titre));
 
   const cartes = [
     { titre: 'Mes sujets', valeur: nombre(sujets, sujets.lignes.length), icone: <MenuBookOutlinedIcon />, chemin: '/professeur/sujets' },
@@ -46,18 +55,31 @@ export default function Dashboard() {
     >
       {erreur && <Alert severity="error">{erreur}</Alert>}
       <Grid container spacing={2}>
-        {cartes.map((carte) => (
-          <Grid key={carte.chemin} size={{ xs: 12, sm: 6, lg: 3 }}><CarteStatistique {...carte} /></Grid>
+        {cartes.map((carte, rang) => (
+          <Grid key={carte.chemin} size={{ xs: 12, sm: 6, lg: 3 }}><CarteStatistique {...carte} rang={rang} /></Grid>
         ))}
       </Grid>
+      <Campagne />
       <Grid container spacing={2}>
+        <Grid size={{ xs: 12, lg: 5 }}>
+          <AFaire
+            alertes={alertesProfesseur(evaluations.lignes, commissions.lignes)}
+            chargement={evaluations.chargement || commissions.chargement}
+          />
+        </Grid>
         <Grid size={{ xs: 12, lg: 7 }}>
-          <ProchainesCommissions commissions={commissions.lignes} chemin="/professeur/commissions" />
+          <ProchainesCommissions commissions={commissions.lignes} chargement={commissions.chargement} chemin="/professeur/agenda" />
+        </Grid>
+        <Grid size={{ xs: 12, lg: 7 }}>
+          <Bloc titre="Mes sujets les plus demandés" sousTitre="Nombre de candidatures" chemin="/professeur/sujets" chargement={candidats.chargement} vide={!parSujet.length && 'Aucune candidature pour le moment.'}>
+            <BarresHorizontales donnees={parSujet} />
+          </Bloc>
         </Grid>
         <Grid size={{ xs: 12, lg: 5 }}>
           <RepartitionDecisions
-            titre="Mes candidatures par décision"
+            titre="Candidatures par décision"
             decisions={candidats.lignes.map((c) => c.resultat?.decision)}
+            chargement={candidats.chargement}
             chemin="/professeur/candidats"
           />
         </Grid>

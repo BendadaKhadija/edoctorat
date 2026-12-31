@@ -428,6 +428,43 @@ class LaboServiceTest {
     }
 
     @Test
+    void lEquipeCompteLActiviteDeChaqueProfesseur() {
+        CurrentUserService currentUser = mock(CurrentUserService.class);
+        LaboratoireRepository laboratoires = mock(LaboratoireRepository.class);
+        ProfesseurRepository professeurs = mock(ProfesseurRepository.class);
+        SujetRepository sujets = mock(SujetRepository.class);
+        CommissionRepository commissions = mock(CommissionRepository.class);
+        InscriptionRepository inscriptions = mock(InscriptionRepository.class);
+        Laboratoire labo = new Laboratoire();
+        labo.setId(1L);
+        Professeur directeur = unProfesseur(3L, labo);
+        Professeur membre = unProfesseur(4L, labo);
+        labo.setDirecteur(directeur);
+        Sujet sujet = new Sujet();
+        sujet.setProfesseur(membre);
+        Commission commission = new Commission();
+        commission.setProfesseurs(Set.of(membre, directeur));
+        var validee = new ma.usmba.edoctorat.entity.Inscription();
+        validee.setValider(true);
+        when(currentUser.getCurrentProfesseur()).thenReturn(directeur);
+        when(laboratoires.findByDirecteurId(3L)).thenReturn(Optional.of(labo));
+        when(professeurs.findByLaboId(1L)).thenReturn(List.of(membre, directeur));
+        when(sujets.findByProfesseurLaboId(eq(1L), any())).thenReturn(new org.springframework.data.domain.PageImpl<>(List.of(sujet)));
+        when(commissions.findByLaboId(1L)).thenReturn(List.of(commission));
+        when(inscriptions.findBySujetProfesseurId(4L))
+                .thenReturn(List.of(validee, new ma.usmba.edoctorat.entity.Inscription()));
+
+        var equipe = new LaboService(currentUser, laboratoires, professeurs, sujets,
+                mock(FormationDoctoraleRepository.class), mock(PostulerRepository.class),
+                mock(ExaminerRepository.class), mock(NotificationRepository.class), commissions, inscriptions,
+                mock(PeriodeService.class)).equipe(null, null).results();
+
+        assertTrue(equipe.get(0).directeur());
+        assertEquals(List.of(4L, 1L, 1L, 1L), List.of(equipe.get(1).id(), equipe.get(1).sujets(),
+                equipe.get(1).commissions(), equipe.get(1).doctorants()));
+    }
+
+    @Test
     void refuseUnCsvQuiPublieDesSujets() throws Exception {
         SujetRepository sujets = mock(SujetRepository.class);
         LaboService service = serviceAvecSujetPublie(new Sujet(), sujets);

@@ -179,9 +179,11 @@ public class CommissionWorkflowService {
 
         List<CommissionSelection> selections = selectionRepository
                 .findByCommissionIdAndSujetId(commissionId, sujetId);
-        Set<Long> eligibles = postulerRepository.findBySujetProfesseurId(
+        List<Postuler> candidatures = postulerRepository.findBySujetProfesseurId(
                         sujet.getProfesseur().getId()).stream()
                 .filter(p -> p.getSujet().getId().equals(sujetId))
+                .toList();
+        Set<Long> eligibles = candidatures.stream()
                 .map(p -> p.getCandidat().getId())
                 .collect(Collectors.toSet());
 
@@ -219,6 +221,18 @@ public class CommissionWorkflowService {
             }
             selection.setNotificationCreee(true);
             selection.setNotificationEtat("CREEE");
+        }
+        // Les candidats non retenus gardent une évaluation, même s'ils ont postulé après la création
+        // de la commission : sans elle, impossible d'enregistrer un dossier rejeté.
+        for (Postuler candidature : candidatures) {
+            if (evaluations.containsKey(candidature.getCandidat().getId())) continue;
+            Examiner enAttente = new Examiner();
+            enAttente.setCommission(commission);
+            enAttente.setSujet(sujet);
+            enAttente.setCandidat(candidature.getCandidat());
+            enAttente.setPublier(false);
+            enAttente.setValider(false);
+            examinerRepository.save(enAttente);
         }
         for (CommissionSelection selection : selections) {
             selection.setVerrouillee(true);

@@ -41,12 +41,12 @@ export default function TableauDeBordLabo() {
     .sort((a, b) => a.libelle.localeCompare(b.libelle)).slice(-6);
 
   const cartes = [
-    { titre: 'Professeurs du laboratoire', valeur: nombre(professeurs), icone: <SchoolOutlinedIcon />, chemin: '/directeur-labo/professeurs' },
+    { titre: 'Professeurs du laboratoire', valeur: nombre(professeurs), icone: <SchoolOutlinedIcon />, chemin: '/directeur-labo/professeurs', couleur: 'emeraude' },
     { titre: 'Sujets', valeur: nombre(sujets), icone: <MenuBookOutlinedIcon />, chemin: '/directeur-labo/sujets' },
-    { titre: 'Candidats', valeur: nombre(candidats, new Set(candidats.lignes.map((c) => c.candidat?.id)).size), icone: <GroupsOutlinedIcon />, chemin: '/directeur-labo/candidats', couleur: 'success' },
-    { titre: 'Commissions', valeur: nombre(commissions), icone: <EventNoteOutlinedIcon />, chemin: '/directeur-labo/commissions', couleur: 'secondary' },
-    { titre: 'Résultats à valider', valeur: nombre(resultats, resultats.lignes.filter((r) => r.decision && !r.valider).length), icone: <AssessmentOutlinedIcon />, chemin: '/directeur-labo/resultats', couleur: 'warning' },
-    { titre: 'Candidats inscrits', valeur: nombre(inscrits), icone: <HowToRegOutlinedIcon />, chemin: '/directeur-labo/inscrits', couleur: 'info' },
+    { titre: 'Candidats', valeur: nombre(candidats, new Set(candidats.lignes.map((c) => c.candidat?.id)).size), icone: <GroupsOutlinedIcon />, chemin: '/directeur-labo/candidats', couleur: 'terre' },
+    { titre: 'Commissions', valeur: nombre(commissions), icone: <EventNoteOutlinedIcon />, chemin: '/directeur-labo/commissions', couleur: 'aubergine' },
+    { titre: 'Résultats à valider', valeur: nombre(resultats, resultats.lignes.filter((r) => r.decision && !r.valider).length), icone: <AssessmentOutlinedIcon />, chemin: '/directeur-labo/resultats', couleur: 'grenat' },
+    { titre: 'Candidats inscrits', valeur: nombre(inscrits), icone: <HowToRegOutlinedIcon />, chemin: '/directeur-labo/inscrits', couleur: 'petrole' },
   ];
 
   return (

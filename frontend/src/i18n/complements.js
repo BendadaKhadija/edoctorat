@@ -62,7 +62,11 @@ export const complements = {
         profil_vide: 'Le recapitulatif imprimable de votre candidature viendra ici.',
         convocation: 'Convocation a l entretien',
         resultat: 'Resultat',
-        s_inscrire: 'S inscrire',
+        s_inscrire: "S'inscrire",
+        admis_lp: 'Admis en liste principale',
+        admis_la: "Liste d'attente",
+        explication_la: "Votre candidature est en liste d'attente. Vous serez informé si une place se libère.",
+        deja_inscrit: 'Vous êtes inscrit à ce sujet. Déposez votre dossier à la scolarité.',
         inscription_attention:
           'Attention : vous inscrire sur ce sujet annulera vos autres admissions. Les sujets liberes passeront a la liste d attente.',
         imprimer: 'Imprimer',
@@ -159,6 +163,10 @@ export const complements = {
         convocation: 'استدعاء للمقابلة',
         resultat: 'النتيجة',
         s_inscrire: 'التسجيل',
+        admis_lp: 'مقبول في اللائحة الرئيسية',
+        admis_la: 'لائحة الانتظار',
+        explication_la: 'ترشيحك في لائحة الانتظار. سيتم إخبارك إذا توفر مقعد.',
+        deja_inscrit: 'أنت مسجل في هذا الموضوع. ضع ملفك لدى مصلحة الشؤون الطلابية.',
         inscription_attention:
           'تنبيه: تسجيلك في هذا الموضوع سيلغي قبولك في المواضيع الأخرى، وستنتقل المواضيع المحررة إلى لائحة الانتظار.',
         imprimer: 'طباعة',

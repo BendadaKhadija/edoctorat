@@ -28,6 +28,7 @@ import {
   modifierSujetProfesseur,
   supprimerSujetProfesseur,
 } from '../../api/professeurApi';
+import useActualisation from '../../hooks/useActualisation';
 import ConfirmDialog from '../../components/ConfirmDialog';
 import { BadgeEtat } from '../personnel/Badge';
 import TableauFiltrable from '../personnel/TableauFiltrable';
@@ -59,7 +60,6 @@ export default function Sujets() {
   useEffect(() => {
     const controleur = new AbortController();
     let actif = true;
-    setChargement(true);
     Promise.all([
       chargerToutesLesPages(getSujetsProfesseur, controleur.signal),
       getFormationsDoctorales(50, 0, controleur.signal),
@@ -82,6 +82,8 @@ export default function Sujets() {
       controleur.abort();
     };
   }, [rechargement]);
+
+  useActualisation(() => setRechargement((valeur) => valeur + 1));
 
   const colonnes = useMemo(() => [
     {

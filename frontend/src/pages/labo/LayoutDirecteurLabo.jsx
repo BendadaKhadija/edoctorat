@@ -10,7 +10,8 @@ import PictureAsPdfOutlinedIcon from '@mui/icons-material/PictureAsPdfOutlined';
 import SchoolOutlinedIcon from '@mui/icons-material/SchoolOutlined';
 
 import { getCandidatsLabo, getCommissions, getResultatsLabo, getSujetsLabo } from '../../api/laboApi';
-import { alertesLabo } from '../personnel/alertes';
+import { alertesCandidatures, alertesLabo } from '../personnel/alertes';
+import { lireVues, marquerVues } from '../personnel/candidaturesVues';
 import { contenusRecherche } from '../personnel/contenusRecherche';
 import EspaceLayout from '../personnel/EspaceLayout';
 import { chargerToutesLesPages } from '../professeur/pagination';
@@ -40,7 +41,12 @@ const sections = [
 const chargerAlertes = (signal) => Promise.all([
   chargerToutesLesPages(getResultatsLabo, signal),
   chargerToutesLesPages(getCommissions, signal),
-]).then(([resultats, commissions]) => alertesLabo(resultats, commissions));
+  chargerToutesLesPages(getCandidatsLabo, signal),
+]).then(([resultats, commissions, candidatures]) => {
+  const vues = lireVues('labo');
+  if (!vues) marquerVues('labo', candidatures); // première connexion : point de départ
+  return [...alertesCandidatures(candidatures, vues, '/directeur-labo/candidats'), ...alertesLabo(resultats, commissions)];
+});
 
 const chargerRecherche = (signal) => Promise.all([
   chargerToutesLesPages(getSujetsLabo, signal),

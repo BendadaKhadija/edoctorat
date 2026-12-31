@@ -20,6 +20,7 @@ import ma.usmba.edoctorat.common.BusinessException;
 import ma.usmba.edoctorat.common.FileStorageService;
 import ma.usmba.edoctorat.common.OffsetPageRequest;
 import ma.usmba.edoctorat.common.PageResponse;
+import ma.usmba.edoctorat.common.NotificationType;
 import ma.usmba.edoctorat.common.ResourceNotFoundException;
 import ma.usmba.edoctorat.entity.Annexe;
 import ma.usmba.edoctorat.entity.Candidat;
@@ -42,6 +43,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Set;
 
 /** Espace candidat : informations, parcours, sujets, candidatures, notifications. */
 @Service
@@ -131,7 +133,17 @@ public class CandidatService {
 
     /** GET /api/get-candidat-notifications/ */
     public List<NotificationDto> mesNotifications() {
-        return notificationRepository.findByCandidatId(monId()).stream().map(NotificationDto::from).toList();
+        Long moi = monId();
+        Set<Long> sujetsInscrits = inscriptionRepository.findByCandidatId(moi).stream()
+                .map(i -> i.getSujet().getId()).collect(java.util.stream.Collectors.toSet());
+        return notificationRepository.findByCandidatId(moi).stream().map(n -> {
+            Long sujetId = n.getSujet() == null ? null : n.getSujet().getId();
+            String decision = sujetId == null || !NotificationType.RESULTAT.equals(n.getType()) ? null
+                    : examinerRepository.findFirstByCandidatIdAndSujetId(moi, sujetId)
+                            .filter(e -> Boolean.TRUE.equals(e.getPublier()))
+                            .map(Examiner::getDecision).orElse(null);
+            return NotificationDto.from(n, decision, sujetId != null && sujetsInscrits.contains(sujetId));
+        }).toList();
     }
 
     // ------------------------------------------------------------------ parcours
@@ -262,6 +274,14 @@ public class CandidatService {
 
         if (!Boolean.TRUE.equals(sujet.getPublier())) {
             throw new BusinessException("Ce sujet n est pas publie.");
+        }
+
+        // Memes regles que l inscription : un candidat = un sujet, un sujet = un inscrit.
+        if (!inscriptionRepository.findByCandidatId(moi.getId()).isEmpty()) {
+            throw new BusinessException(HttpStatus.CONFLICT, "Vous etes deja inscrit sur un sujet.");
+        }
+        if (inscriptionRepository.existsBySujetId(sujet.getId())) {
+            throw new BusinessException(HttpStatus.CONFLICT, "Ce sujet est deja pourvu.");
         }
 
         if (postulerRepository.existsByCandidatIdAndSujetId(moi.getId(), sujet.getId())) {

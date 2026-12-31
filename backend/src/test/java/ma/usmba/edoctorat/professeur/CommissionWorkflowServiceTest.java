@@ -263,7 +263,14 @@ class CommissionWorkflowServiceTest {
         when(selections.findByCommissionIdAndSujetId(9L, 8L))
                 .thenReturn(List.of(selection));
         when(selections.save(selection)).thenReturn(selection);
-        when(postulers.findBySujetProfesseurId(7L)).thenReturn(List.of(candidature));
+        // Un candidat arrivé après la création de la commission, et non retenu
+        Candidat tardif = new Candidat();
+        tardif.setId(22L);
+        tardif.setUser(candidatUser);
+        Postuler candidatureTardive = new Postuler();
+        candidatureTardive.setCandidat(tardif);
+        candidatureTardive.setSujet(sujet);
+        when(postulers.findBySujetProfesseurId(7L)).thenReturn(List.of(candidature, candidatureTardive));
         when(notifications.existsByCandidatIdAndCommissionIdAndSujetIdAndType(
                 21L, 9L, 8L, "CONVOCATION_ENTRETIEN")).thenReturn(notificationExistante);
         when(notifications.existsByCandidatIdAndCommissionIdAndSujetIdAndType(
@@ -278,7 +285,7 @@ class CommissionWorkflowServiceTest {
         service.validerEtNotifier(9L, 8L);
 
         assertTrue(result.verrouillee());
-        assertEquals(1, result.candidats().size());
+        assertEquals(2, result.candidats().size());
         assertTrue(result.candidats().get(0).notificationCreee());
         assertEquals("CREEE", result.candidats().get(0).notificationEtat());
         assertEquals(!notificationExistante,
@@ -286,6 +293,8 @@ class CommissionWorkflowServiceTest {
         verify(notifications, times(notificationExistante ? 0 : 1))
                 .creerConvocationSiAbsente(21L, 9L, 8L);
         verify(notifications, never()).save(any());
+        verify(examiners).save(org.mockito.ArgumentMatchers.argThat(
+                (Examiner e) -> e.getCandidat().getId().equals(22L) && e.getDecision() == null));
         assertTrue(selection.getVerrouillee());
         assertTrue(workflow.getVerrouillee());
     }

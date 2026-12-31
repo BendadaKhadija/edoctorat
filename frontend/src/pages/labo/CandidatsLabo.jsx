@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 
 import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined';
@@ -7,6 +8,7 @@ import Button from '@mui/material/Button';
 import { getCandidatsLabo } from '../../api/laboApi';
 import { BadgeDecision } from '../personnel/Badge';
 import { libelleStatut } from '../personnel/statuts';
+import { marquerVues } from '../personnel/candidaturesVues';
 import { colonneCandidat, colonneSujet, filtreSujet, texteCandidat } from '../personnel/colonnes';
 import TableauFiltrable from '../personnel/TableauFiltrable';
 import useListe from '../personnel/useListe';
@@ -39,6 +41,11 @@ const COLONNES = [
 
 export default function CandidatsLabo() {
   const { lignes, chargement, erreur } = useListe(getCandidatsLabo, 'Impossible de charger les candidats du laboratoire.');
+
+  // Ouvrir la liste, c'est avoir vu les nouvelles candidatures
+  useEffect(() => {
+    if (!chargement && !erreur) marquerVues('labo', lignes);
+  }, [lignes, chargement, erreur]);
 
   return (
     <PageLabo

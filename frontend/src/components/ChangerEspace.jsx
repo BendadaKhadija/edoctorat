@@ -9,6 +9,7 @@ import SwapHorizIcon from '@mui/icons-material/SwapHorizOutlined';
 
 import { espacesDe } from '../auth/espaces';
 import useAuth from '../auth/useAuth';
+import { COULEUR_ESPACE } from '../theme';
 
 /**
  * Passer d'un role a l'autre sans se reconnecter (demande du prof).
@@ -38,7 +39,9 @@ export default function ChangerEspace() {
       </Button>
       <Menu anchorEl={ancre} open={Boolean(ancre)} onClose={() => setAncre(null)}>
         {espaces.map((e) => (
-          <MenuItem key={e.role} selected={pathname.split('/')[1] === e.chemin.split('/')[1]} onClick={() => ouvrir(e)}>{t(`espaces.${e.role}`, e.nom)}</MenuItem>
+          <MenuItem key={e.role} selected={pathname.split('/')[1] === e.chemin.split('/')[1]} onClick={() => ouvrir(e)}>
+            <Box component="span" aria-hidden="true" sx={{ width: 12, height: 12, borderRadius: '50%', bgcolor: COULEUR_ESPACE[e.chemin.split('/')[1]], marginInlineEnd: 1.5 }} />
+            {t(`espaces.${e.role}`, e.nom)}</MenuItem>
         ))}
       </Menu>
     </>

@@ -49,3 +49,24 @@ export function alertesLabo(resultats, commissions, maintenant) {
     ...commissionsAVenir(commissions, maintenant).map(alerteCommission(() => '/directeur-labo/commissions')),
   ];
 }
+
+/**
+ * Candidatures arrivées depuis la dernière visite de la liste des candidats, une alerte par sujet.
+ * vues : identifiants déjà vus (null à la toute première connexion : rien n'est signalé comme nouveau).
+ */
+export function alertesCandidatures(candidatures, vues, chemin) {
+  if (!vues) return [];
+  const dejaVues = new Set(vues);
+  const parSujet = new Map();
+  candidatures.filter((c) => !dejaVues.has(c.id)).forEach((c) => {
+    parSujet.set(c.sujet?.titre, [...(parSujet.get(c.sujet?.titre) ?? []), c]);
+  });
+  return [...parSujet].map(([sujet, nouvelles]) => ({
+    id: `candidatures-${nouvelles.map((c) => c.id).join('-')}`,
+    titre: nouvelles.length === 1
+      ? `Nouvelle candidature : ${[nouvelles[0].candidat?.prenom, nouvelles[0].candidat?.nom].filter(Boolean).join(' ')}`
+      : `${nouvelles.length} nouvelles candidatures`,
+    detail: sujet,
+    chemin,
+  }));
+}

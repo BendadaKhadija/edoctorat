@@ -29,6 +29,7 @@ import ChangerEspace from '../../components/ChangerEspace';
 import ConfirmDialog from '../../components/ConfirmDialog';
 import BandeauEspace from '../../components/hublots/BandeauEspace';
 import MenuHublots from '../../components/hublots/MenuHublots';
+import ThemeEspace from '../../layouts/ThemeEspace';
 import MenuNotifications from './MenuNotifications';
 import { urlMedia } from './photo';
 import RechercheRapide from './RechercheRapide';
@@ -41,7 +42,11 @@ const HAUTEUR = 68;
  * sections : [{ titre?, liens: [{ chemin, libelle, icone, aussi? }] }]
  *            aussi : autres débuts d'adresse qui activent ce lien
  */
-export default function EspaceLayout({ titre, role, cheminProfil, sections, chargerAlertes, lienNotifications, chargerRecherche }) {
+export default function EspaceLayout(props) {
+  return <ThemeEspace><Gabarit {...props} /></ThemeEspace>;
+}
+
+function Gabarit({ titre, role, cheminProfil, sections, chargerAlertes, lienNotifications, chargerRecherche }) {
   const { utilisateur, logout } = useAuth();
   const theme = useTheme();
   const mobile = useMediaQuery(theme.breakpoints.down('md'));

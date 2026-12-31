@@ -3,6 +3,7 @@ import { alpha, createTheme } from '@mui/material/styles';
 /**
  * Couleurs du projet : le bleu de la facade de l'USMBA, le rouge du logo,
  * plus le vert et le safran des zelliges de Fes.
+ * Dans les espaces, ThemeEspace remplace le bleu par la couleur de l'espace.
  * Le bleu est aussi dans components/hublots/hublots.css (--hb-bleu).
  */
 export const COULEURS = {
@@ -17,12 +18,34 @@ export const COULEURS = {
   encre: '#101B33',
 };
 
+/** Les émaux de Fès : une couleur par espace. Le texte blanc y reste lisible (contraste d'au moins 4,5). */
+export const EMAUX = {
+  cobalt: '#2B3D9E',
+  emeraude: '#0C7A5E',
+  terre: '#B4481E',
+  aubergine: '#6B2D7B',
+  petrole: '#0B6E8A',
+  grenat: '#A31F45',
+  ocre: '#7A5B00',
+};
+export const COULEUR_ESPACE = {
+  professeur: EMAUX.cobalt,
+  'directeur-labo': EMAUX.emeraude,
+  candidat: EMAUX.terre,
+  pole: EMAUX.aubergine,
+  ced: EMAUX.petrole,
+  coordonnateur: EMAUX.grenat,
+  scolarite: EMAUX.ocre,
+};
+
 /** direction : 'ltr' (francais) ou 'rtl' (arabe) */
-export default function creerTheme(direction = 'ltr') {
+export default function creerTheme(direction = 'ltr', accent = COULEURS.cobalt) {
   return createTheme({
     direction,
     palette: {
-      primary: { main: COULEURS.cobalt, dark: COULEURS.cobaltFonce, light: COULEURS.cobaltClair },
+      primary: accent === COULEURS.cobalt
+        ? { main: COULEURS.cobalt, dark: COULEURS.cobaltFonce, light: COULEURS.cobaltClair }
+        : { main: accent },
       secondary: { main: COULEURS.rouge },
       success: { main: COULEURS.vert },
       background: { default: '#F5F7F6' },
@@ -46,10 +69,10 @@ export default function creerTheme(direction = 'ltr') {
       },
       MuiPaper: { styleOverrides: { outlined: { borderColor: '#DCE2EA' } } },
       MuiTableHead: {
-        styleOverrides: { root: { backgroundColor: alpha(COULEURS.cobalt, 0.05) } },
+        styleOverrides: { root: { backgroundColor: alpha(accent, 0.06) } },
       },
       MuiTableCell: {
-        styleOverrides: { head: { color: COULEURS.cobalt, fontWeight: 650, borderBottom: `2px solid ${COULEURS.cobalt}` } },
+        styleOverrides: { head: { color: accent, fontWeight: 650, borderBottom: `2px solid ${accent}` } },
       },
     },
   });

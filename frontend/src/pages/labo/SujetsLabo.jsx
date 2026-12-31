@@ -30,6 +30,7 @@ import {
   supprimerSujetLabo,
 } from '../../api/laboApi';
 import { getFormationsDoctorales } from '../../api/professeurApi';
+import useActualisation from '../../hooks/useActualisation';
 import ConfirmDialog from '../../components/ConfirmDialog';
 import FileUpload from '../../components/FileUpload';
 import { BadgeEtat } from '../personnel/Badge';
@@ -67,7 +68,6 @@ export default function SujetsLabo() {
   useEffect(() => {
     const controleur = new AbortController();
     let actif = true;
-    setChargement(true);
     Promise.all([
       chargerToutesLesPages(getSujetsLabo, controleur.signal),
       getProfesseursLabo(50, 0, controleur.signal),
@@ -90,6 +90,8 @@ export default function SujetsLabo() {
       controleur.abort();
     };
   }, [rechargement]);
+
+  useActualisation(() => setRechargement((valeur) => valeur + 1));
 
   const colonnes = useMemo(() => [
     {

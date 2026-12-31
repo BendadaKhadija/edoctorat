@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { messageErreur } from '../../api/axios';
+import useActualisation from '../../hooks/useActualisation';
 import { chargerToutesLesPages } from '../professeur/pagination';
 
 /**
@@ -12,7 +13,9 @@ export default function useListe(charger, messageEchec) {
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState('');
   const [version, setVersion] = useState(0);
+  const dejaCharge = useRef(false);
   const recharger = useCallback(() => setVersion((valeur) => valeur + 1), []);
+  useActualisation(recharger);
 
   useEffect(() => {
     const controleur = new AbortController();
@@ -20,12 +23,14 @@ export default function useListe(charger, messageEchec) {
     chargerToutesLesPages(charger, controleur.signal)
       .then((resultat) => {
         if (!actif) return;
+        dejaCharge.current = true;
         setLignes(resultat);
         setErreur('');
       })
       .catch((cause) => {
         if (!actif || cause?.code === 'ERR_CANCELED') return;
-        setLignes([]);
+        // Une actualisation qui échoue ne doit pas vider une liste déjà affichée
+        if (dejaCharge.current) return;
         setErreur(messageErreur(cause, messageEchec));
       })
       .finally(() => {

@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 
 import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined';
@@ -7,6 +8,7 @@ import Button from '@mui/material/Button';
 import { getCandidatsProfesseur } from '../../api/professeurApi';
 import { BadgeDecision } from '../personnel/Badge';
 import { libelleStatut } from '../personnel/statuts';
+import { marquerVues } from '../personnel/candidaturesVues';
 import { colonneCandidat, colonneSujet, filtreSujet, texteCandidat } from '../personnel/colonnes';
 import TableauFiltrable from '../personnel/TableauFiltrable';
 import useListe from '../personnel/useListe';
@@ -38,6 +40,11 @@ const COLONNES = [
 
 export default function Candidats() {
   const { lignes, chargement, erreur } = useListe(getCandidatsProfesseur, 'Impossible de charger les candidats.');
+
+  // Ouvrir la liste, c'est avoir vu les nouvelles candidatures
+  useEffect(() => {
+    if (!chargement && !erreur) marquerVues('professeur', lignes);
+  }, [lignes, chargement, erreur]);
 
   return (
     <PageProfesseur

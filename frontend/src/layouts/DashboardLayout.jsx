@@ -25,10 +25,15 @@ import LanguageSwitcher from '../components/LanguageSwitcher';
 import BandeauEspace from '../components/hublots/BandeauEspace';
 import MenuHublots from '../components/hublots/MenuHublots';
 import logo from '../assets/images/usmba-logo-mini.png';
+import ThemeEspace from './ThemeEspace';
 
 const LARGEUR_MENU = 272;
 
-export default function DashboardLayout({ titreCle, titre, menu }) {
+export default function DashboardLayout(props) {
+  return <ThemeEspace><Gabarit {...props} /></ThemeEspace>;
+}
+
+function Gabarit({ titreCle, titre, menu }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const navigate = useNavigate();

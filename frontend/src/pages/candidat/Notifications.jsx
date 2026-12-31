@@ -15,6 +15,7 @@ import Alert from '../../components/Alert';
 import ConfirmDialog from '../../components/ConfirmDialog';
 import { getMesNotifications, sInscrire } from '../../api/candidatApi';
 import { messageErreur } from '../../api/axios';
+import useActualisation from '../../hooks/useActualisation';
 
 export default function Notifications() {
   const { t } = useTranslation();
@@ -25,7 +26,6 @@ export default function Notifications() {
   const [erreur, setErreur] = useState('');
 
   const recharger = useCallback(() => {
-    setChargement(true);
     getMesNotifications()
       .then(setNotifications)
       .catch((e) => setErreur(messageErreur(e)))
@@ -33,6 +33,7 @@ export default function Notifications() {
   }, []);
 
   useEffect(() => { recharger(); }, [recharger]);
+  useActualisation(recharger);
 
   // Regle du prof : un sujet = un candidat. C est le backend qui l applique :
   // s inscrire ici retire automatiquement mes candidatures sur les autres sujets.
@@ -47,6 +48,8 @@ export default function Notifications() {
       })
       .catch((e) => setErreur(messageErreur(e)));
   }
+
+  const dejaInscrit = notifications.some((notif) => notif.inscrit);
 
   return (
     <Paper sx={{ p: 3 }}>
@@ -68,6 +71,7 @@ export default function Notifications() {
       <Stack spacing={2}>
         {notifications.map((notif) => {
           const estResultat = notif.type === 'RESULTAT';
+          const enAttente = notif.decision === 'LA';
           const commission = notif.commission;
           return (
             <Card key={notif.id} variant="outlined">
@@ -76,9 +80,9 @@ export default function Notifications() {
                   {estResultat ? <CheckCircleIcon color="success" /> : <EventIcon color="primary" />}
                   <Chip
                     size="small"
-                    color={estResultat ? 'success' : 'primary'}
+                    color={!estResultat ? 'primary' : enAttente ? 'warning' : 'success'}
                     label={estResultat
-                      ? t('candidat.pages.resultat', 'Resultat')
+                      ? t(`candidat.pages.${{ LP: 'admis_lp', LA: 'admis_la' }[notif.decision] ?? 'resultat'}`)
                       : t('candidat.pages.convocation', 'Convocation')}
                   />
                   {commission?.dateCommission && (
@@ -97,12 +101,16 @@ export default function Notifications() {
                     : ''}
                 </Typography>
 
-                {estResultat && (
-                  <div>
-                    <Button variant="contained" onClick={() => setAInscrire(notif)}>
-                      {t('candidat.pages.s_inscrire', 'S inscrire')}
-                    </Button>
-                  </div>
+                {estResultat && enAttente && (
+                  <Typography>{t('candidat.pages.explication_la')}</Typography>
+                )}
+                {estResultat && notif.inscrit && (
+                  <Typography sx={{ fontWeight: 600 }}>{t('candidat.pages.deja_inscrit')}</Typography>
+                )}
+                {estResultat && notif.decision === 'LP' && !dejaInscrit && (
+                  <Button variant="contained" onClick={() => setAInscrire(notif)}>
+                    {t('candidat.pages.s_inscrire', 'S inscrire')}
+                  </Button>
                 )}
               </CardContent>
             </Card>

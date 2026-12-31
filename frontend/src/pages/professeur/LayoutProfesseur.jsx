@@ -9,7 +9,8 @@ import PersonOutlineOutlinedIcon from '@mui/icons-material/PersonOutlineOutlined
 import PictureAsPdfOutlinedIcon from '@mui/icons-material/PictureAsPdfOutlined';
 
 import { getCandidatsProfesseur, getCommissionsProfesseur, getEvaluationsProfesseur, getSujetsProfesseur } from '../../api/professeurApi';
-import { alertesProfesseur } from '../personnel/alertes';
+import { alertesCandidatures, alertesProfesseur } from '../personnel/alertes';
+import { lireVues, marquerVues } from '../personnel/candidaturesVues';
 import { contenusRecherche } from '../personnel/contenusRecherche';
 import EspaceLayout from '../personnel/EspaceLayout';
 import { chargerToutesLesPages } from './pagination';
@@ -39,7 +40,12 @@ const sections = [
 const chargerAlertes = (signal) => Promise.all([
   chargerToutesLesPages(getEvaluationsProfesseur, signal),
   chargerToutesLesPages(getCommissionsProfesseur, signal),
-]).then(([evaluations, commissions]) => alertesProfesseur(evaluations, commissions));
+  chargerToutesLesPages(getCandidatsProfesseur, signal),
+]).then(([evaluations, commissions, candidatures]) => {
+  const vues = lireVues('professeur');
+  if (!vues) marquerVues('professeur', candidatures); // première connexion : point de départ
+  return [...alertesCandidatures(candidatures, vues, '/professeur/candidats'), ...alertesProfesseur(evaluations, commissions)];
+});
 
 const chargerRecherche = (signal) => Promise.all([
   chargerToutesLesPages(getSujetsProfesseur, signal),

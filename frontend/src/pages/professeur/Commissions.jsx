@@ -13,6 +13,7 @@ import Typography from '@mui/material/Typography';
 import { messageErreur } from '../../api/axios';
 import { BadgeDecision } from '../personnel/Badge';
 import TableauFiltrable from '../personnel/TableauFiltrable';
+import useListe from '../personnel/useListe';
 import { getCommissionsProfesseur, getEvaluationsProfesseur } from '../../api/professeurApi';
 import { chargerToutesLesPages } from './pagination';
 import DataTable from '../../components/DataTable';
@@ -39,9 +40,9 @@ const FILTRES = [{
 
 export default function Commissions() {
   const { commissionId } = useParams();
-  const [commissions, setCommissions] = useState([]);
-  const [chargement, setChargement] = useState(true);
-  const [erreur, setErreur] = useState('');
+  const {
+    lignes: commissions, chargement, erreur, setErreur,
+  } = useListe(getCommissionsProfesseur, 'Impossible de charger vos commissions.');
   // Candidats examinés par la commission ouverte (un par couple candidat / sujet)
   const [candidats, setCandidats] = useState([]);
   const [chargementCandidats, setChargementCandidats] = useState(false);
@@ -72,31 +73,7 @@ export default function Commissions() {
       actif = false;
       controleur.abort();
     };
-  }, [commissionId]);
-
-  useEffect(() => {
-    const controleur = new AbortController();
-    let actif = true;
-    setChargement(true);
-    chargerToutesLesPages(getCommissionsProfesseur, controleur.signal)
-      .then((toutes) => {
-        if (!actif) return;
-        setCommissions(toutes);
-        setErreur('');
-      })
-      .catch((cause) => {
-        if (!actif || cause?.code === 'ERR_CANCELED') return;
-        setCommissions([]);
-        setErreur(messageErreur(cause, 'Impossible de charger vos commissions.'));
-      })
-      .finally(() => {
-        if (actif) setChargement(false);
-      });
-    return () => {
-      actif = false;
-      controleur.abort();
-    };
-  }, []);
+  }, [commissionId, setErreur]);
 
   const colonnes = useMemo(() => [
     { cle: 'dateCommission', libelle: 'Date', rendu: (c) => dateFr(c.dateCommission) },

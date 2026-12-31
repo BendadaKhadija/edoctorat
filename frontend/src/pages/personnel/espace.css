@@ -4,6 +4,8 @@
 .es-colonne { transform-origin: bottom; animation: es-hauteur 0.9s calc(var(--n, 0) * 0.09s) cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
 .es-carte { transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s; animation: es-monte 0.55s calc(var(--n, 0) * 0.06s) cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
 .es-carte:hover, .es-carte:focus-within { transform: translateY(-3px); box-shadow: 0 10px 24px rgb(18 22 44 / 0.1); }
+.es-etoile { transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.es-carte:hover .es-etoile { transform: rotate(45deg); }
 .es-point { animation: es-point 0.5s calc(var(--n, 0) * 0.1s) cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
 .es-ouverte { animation: es-pouls 2.4s infinite; }
 

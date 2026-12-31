@@ -42,9 +42,9 @@ export default function Dashboard() {
 
   const cartes = [
     { titre: 'Mes sujets', valeur: nombre(sujets, sujets.lignes.length), icone: <MenuBookOutlinedIcon />, chemin: '/professeur/sujets' },
-    { titre: 'Mes candidats', valeur: nombre(candidats, candidatsDistincts), icone: <GroupsOutlinedIcon />, chemin: '/professeur/candidats', couleur: 'success' },
-    { titre: 'Mes commissions', valeur: nombre(commissions, commissions.lignes.length), icone: <EventNoteOutlinedIcon />, chemin: '/professeur/commissions', couleur: 'secondary' },
-    { titre: 'Mes inscriptions', valeur: nombre(inscriptions, inscriptions.lignes.length), icone: <HowToRegOutlinedIcon />, chemin: '/professeur/inscriptions', couleur: 'info' },
+    { titre: 'Mes candidats', valeur: nombre(candidats, candidatsDistincts), icone: <GroupsOutlinedIcon />, chemin: '/professeur/candidats', couleur: 'emeraude' },
+    { titre: 'Mes commissions', valeur: nombre(commissions, commissions.lignes.length), icone: <EventNoteOutlinedIcon />, chemin: '/professeur/commissions', couleur: 'terre' },
+    { titre: 'Mes inscriptions', valeur: nombre(inscriptions, inscriptions.lignes.length), icone: <HowToRegOutlinedIcon />, chemin: '/professeur/inscriptions', couleur: 'petrole' },
   ];
 
   return (

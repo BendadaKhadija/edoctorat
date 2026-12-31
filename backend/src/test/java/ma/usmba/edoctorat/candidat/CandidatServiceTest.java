@@ -58,6 +58,8 @@ class CandidatServiceTest {
     private final InscriptionRepository inscriptions = mock(InscriptionRepository.class);
     private final ExaminerRepository examens = mock(ExaminerRepository.class);
 
+    private final NotificationRepository notifications = mock(NotificationRepository.class);
+
     private CandidatService service;
     private Candidat moi;
     private Sujet sujet;
@@ -65,7 +67,7 @@ class CandidatServiceTest {
     @BeforeEach
     void preparer() {
         service = new CandidatService(utilisateurCourant, sujets, diplomes, candidatures,
-                mock(NotificationRepository.class), calendriers, mock(FileStorageService.class),
+                notifications, calendriers, mock(FileStorageService.class),
                 inscriptions, examens, mock(PaysRepository.class), mock(CandidatRepository.class));
         // Le maximum vient de application.properties (@Value) : en test on le pose a la main.
         ReflectionTestUtils.setField(service, "maxSujetPostuler", 3);
@@ -282,7 +284,46 @@ class CandidatServiceTest {
         assertThrows(ResourceNotFoundException.class, () -> service.sInscrire(SUJET_ID));
     }
 
+    @Test
+    void postuler_est_refuse_a_un_candidat_deja_inscrit_ou_sur_un_sujet_pourvu() {
+        when(inscriptions.findByCandidatId(MON_ID)).thenReturn(List.of(new ma.usmba.edoctorat.entity.Inscription()));
+        assertThrows(BusinessException.class, () -> service.postuler(new PostulerRequest(SUJET_ID)));
+
+        when(inscriptions.findByCandidatId(MON_ID)).thenReturn(List.of());
+        when(inscriptions.existsBySujetId(SUJET_ID)).thenReturn(true);
+        assertThrows(BusinessException.class, () -> service.postuler(new PostulerRequest(SUJET_ID)));
+
+        verify(candidatures, never()).save(any(Postuler.class));
+    }
+
+    // --------------------------------------------------------------- notifications
+
+    @Test
+    void un_resultat_publie_montre_la_decision_au_candidat() {
+        unResultat(uneAdmission(Decision.LISTE_ATTENTE, true, true));
+
+        var resultat = service.mesNotifications().get(0);
+
+        assertEquals(Decision.LISTE_ATTENTE, resultat.decision());
+        assertEquals(false, resultat.inscrit());
+    }
+
+    @Test
+    void une_decision_non_publiee_reste_cachee_au_candidat() {
+        unResultat(uneAdmission(Decision.LISTE_PRINCIPALE, true, false));
+
+        assertEquals(null, service.mesNotifications().get(0).decision());
+    }
+
     // ------------------------------------------------------------------- fabriques
+
+    private void unResultat(Examiner examen) {
+        var notification = new ma.usmba.edoctorat.entity.Notification();
+        notification.setType("RESULTAT");
+        notification.setSujet(sujet);
+        when(notifications.findByCandidatId(MON_ID)).thenReturn(List.of(notification));
+        when(examens.findFirstByCandidatIdAndSujetId(MON_ID, SUJET_ID)).thenReturn(Optional.of(examen));
+    }
 
     private DiplomeRequest unDiplome(String type) {
         return new DiplomeRequest("Intitule", type, LocalDate.of(2018, 7, 15), "Bien",

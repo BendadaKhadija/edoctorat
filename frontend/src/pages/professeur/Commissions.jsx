@@ -11,11 +11,11 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 
 import { messageErreur } from '../../api/axios';
-import { libelleDecision } from '../pole/decisions';
+import { BadgeDecision } from '../personnel/Badge';
+import TableauFiltrable from '../personnel/TableauFiltrable';
 import { getCommissionsProfesseur, getEvaluationsProfesseur } from '../../api/professeurApi';
 import { chargerToutesLesPages } from './pagination';
 import DataTable from '../../components/DataTable';
-import Pagination from '../../components/Pagination';
 import CommissionProgress from './CommissionProgress';
 import { PageProfesseur } from './PageProfesseur';
 
@@ -27,12 +27,19 @@ function dateFr(date) {
     : valeur.toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' });
 }
 
+const nomMembre = (professeur) => [professeur.prenom, professeur.nom].filter(Boolean).join(' ');
+const texteCommission = (c) => [
+  dateFr(c.dateCommission), c.lieu, ...(c.professeurs || []).map(nomMembre), ...(c.sujets || []).map((s) => s.titre),
+].join(' ');
+const FILTRES = [{
+  cle: 'periode',
+  libelle: 'Période',
+  valeur: (c) => (c.dateCommission >= new Date().toLocaleDateString('sv-SE') ? 'À venir' : 'Passée'),
+}];
+
 export default function Commissions() {
   const { commissionId } = useParams();
   const [commissions, setCommissions] = useState([]);
-  const [count, setCount] = useState(0);
-  const [limit, setLimit] = useState(10);
-  const [offset, setOffset] = useState(0);
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState('');
   // Candidats examinés par la commission ouverte (un par couple candidat / sujet)
@@ -71,26 +78,15 @@ export default function Commissions() {
     const controleur = new AbortController();
     let actif = true;
     setChargement(true);
-    const chargementCommissions = commissionId
-      ? chargerToutesLesPages(
-        (pageLimit, pageOffset, signal) => getCommissionsProfesseur(pageLimit, pageOffset, signal),
-        controleur.signal
-      ).then((results) => ({
-        results,
-        count: results.length,
-      }))
-      : getCommissionsProfesseur(limit, offset, controleur.signal);
-    chargementCommissions
-      .then((page) => {
+    chargerToutesLesPages(getCommissionsProfesseur, controleur.signal)
+      .then((toutes) => {
         if (!actif) return;
-        setCommissions(Array.isArray(page?.results) ? page.results : []);
-        setCount(Number.isInteger(page?.count) ? page.count : 0);
+        setCommissions(toutes);
         setErreur('');
       })
       .catch((cause) => {
         if (!actif || cause?.code === 'ERR_CANCELED') return;
         setCommissions([]);
-        setCount(0);
         setErreur(messageErreur(cause, 'Impossible de charger vos commissions.'));
       })
       .finally(() => {
@@ -100,17 +96,24 @@ export default function Commissions() {
       actif = false;
       controleur.abort();
     };
-  }, [commissionId, limit, offset]);
+  }, []);
 
   const colonnes = useMemo(() => [
     { cle: 'dateCommission', libelle: 'Date', rendu: (c) => dateFr(c.dateCommission) },
     { cle: 'heure', libelle: 'Heure', rendu: (c) => c.heure ? String(c.heure).slice(0, 5) : '—' },
     { cle: 'lieu', libelle: 'Lieu', rendu: (c) => c.lieu || '—' },
     {
+      cle: 'professeurs',
+      libelle: 'Membres',
+      rendu: (c) => (c.professeurs || []).map((p) => (
+        <Typography key={p.id} variant="body2" sx={{ whiteSpace: 'nowrap' }}>{nomMembre(p)}</Typography>
+      )),
+    },
+    {
       cle: 'sujets',
       libelle: 'Sujets',
       rendu: (c) => (
-        <Stack direction="row" spacing={0.5} useFlexGap flexWrap="wrap">
+        <Stack direction="row" spacing={0.5} useFlexGap sx={{ flexWrap: 'wrap' }}>
           {(c.sujets || []).map((sujet) => (
             <Chip
               key={sujet.id}
@@ -120,6 +123,7 @@ export default function Commissions() {
               to={`/professeur/commissions/${c.id}/sujets/${sujet.id}`}
               label={sujet.titre}
               variant="outlined"
+              sx={{ height: 'auto', minHeight: 26, '& .MuiChip-label': { whiteSpace: 'normal', py: 0.5 } }}
             />
           ))}
           {!c.sujets?.length && <Typography variant="body2" color="text.secondary">Aucun sujet</Typography>}
@@ -160,7 +164,7 @@ export default function Commissions() {
                 libelle: 'Candidat',
                 rendu: (ligne) => (
                   <Stack>
-                    <Typography variant="body2" fontWeight={600}>
+                    <Typography variant="body2" sx={{ fontWeight: 600 }}>
                       {[ligne.candidat?.prenom, ligne.candidat?.nom].filter(Boolean).join(' ') || '—'}
                     </Typography>
                     <Typography variant="caption" color="text.secondary">{ligne.candidat?.cne || ''}</Typography>
@@ -172,9 +176,7 @@ export default function Commissions() {
               {
                 cle: 'decision',
                 libelle: 'Décision',
-                rendu: (ligne) => ligne.decision
-                  ? <Chip size="small" label={libelleDecision(ligne.decision)} color={ligne.valider ? 'success' : 'default'} variant="outlined" />
-                  : 'En attente',
+                rendu: (ligne) => <BadgeDecision decision={ligne.decision} />,
               },
               {
                 cle: 'action',
@@ -218,24 +220,15 @@ export default function Commissions() {
     >
       <CommissionProgress etapeActive={0} />
       {erreur && <Alert severity="error">{erreur}</Alert>}
-      <Paper variant="outlined" sx={{ p: { xs: 1, sm: 2 } }}>
-        <DataTable
-          colonnes={colonnes}
-          lignes={commissions}
-          chargement={chargement}
-          messageVide="Aucune commission associée à votre compte."
-        />
-        <Pagination
-          count={count}
-          limit={limit}
-          offset={offset}
-          disabled={chargement}
-          onChange={(nouvelleLimite, nouvelOffset) => {
-            setLimit(nouvelleLimite);
-            setOffset(nouvelOffset);
-          }}
-        />
-      </Paper>
+      <TableauFiltrable
+        colonnes={colonnes}
+        lignes={commissions}
+        chargement={chargement}
+        texte={texteCommission}
+        placeholder="Lieu, membre ou sujet"
+        filtres={FILTRES}
+        messageVide="Aucune commission associée à votre compte."
+      />
     </PageProfesseur>
   );
 }

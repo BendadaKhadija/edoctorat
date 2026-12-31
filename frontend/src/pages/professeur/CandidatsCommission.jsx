@@ -3,24 +3,16 @@ import { useParams } from 'react-router-dom';
 
 import Alert from '../../components/Alert';
 import AssessmentOutlinedIcon from '@mui/icons-material/AssessmentOutlined';
-import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
-import PictureAsPdfOutlinedIcon from '@mui/icons-material/PictureAsPdfOutlined';
+import BoutonsPv from '../personnel/BoutonsPv';
 import Button from '@mui/material/Button';
-import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import Chip from '@mui/material/Chip';
-import Divider from '@mui/material/Divider';
 import FormControl from '@mui/material/FormControl';
 import FormHelperText from '@mui/material/FormHelperText';
 import Grid from '@mui/material/Grid';
 import InputLabel from '@mui/material/InputLabel';
-import List from '@mui/material/List';
-import ListItem from '@mui/material/ListItem';
-import ListItemIcon from '@mui/material/ListItemIcon';
-import ListItemText from '@mui/material/ListItemText';
 import MenuItem from '@mui/material/MenuItem';
-import Paper from '@mui/material/Paper';
 import Select from '@mui/material/Select';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
@@ -169,29 +161,12 @@ export default function CandidatsCommission() {
     }
   }
 
-  async function telechargerPvSujet() {
-    if (!sujetId) return;
-    try {
-      const blob = await getPvSujet(sujetId, commissionId);
-      const url = URL.createObjectURL(blob);
-      const lien = document.createElement('a');
-      lien.href = url;
-      lien.download = commissionId
-        ? `pv-commission-${commissionId}-sujet-${sujetId}.pdf`
-        : `pv-sujet-${sujetId}.pdf`;
-      lien.click();
-      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    } catch (cause) {
-      setErreur(messageErreur(cause, 'Impossible de générer le PV du sujet.'));
-    }
-  }
-
   return (
     <PageProfesseur
       icone={<AssessmentOutlinedIcon />}
       titre="Évaluations des candidats"
       description={contexte
-        ? `${contexte} — données chargées depuis les endpoints backend autorisés.`
+        ? `${contexte} : sélectionnez les candidats, puis saisissez les notes et les décisions.`
         : "Examinez les candidatures, préparez la sélection pour l'entretien et saisissez les évaluations."}
     >
       <CommissionProgress etapeActive={etapeActive} />
@@ -212,13 +187,11 @@ export default function CandidatsCommission() {
           <Stack
             direction={{ xs: 'column', sm: 'row' }}
             spacing={1.5}
-            justifyContent="space-between"
-            alignItems={{ sm: 'center' }}
-            sx={{ mb: 2 }}
+            sx={{ justifyContent: 'space-between', alignItems: { sm: 'center' }, mb: 2 }}
           >
-            <Stack direction="row" spacing={1} alignItems="center">
+            <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
               <AssessmentOutlinedIcon color="primary" />
-              <Typography variant="h6" fontWeight={700}>Évaluation et décision</Typography>
+              <Typography variant="h6" sx={{ fontWeight: 700 }}>Évaluation et décision</Typography>
             </Stack>
             <Chip
               size="small"
@@ -360,65 +333,21 @@ export default function CandidatsCommission() {
           </Stack>
         </CardContent>
       </Card>
-      <Card variant="outlined">
-        <CardContent>
-          <Stack
-            direction={{ xs: 'column', sm: 'row' }}
-            spacing={1.5}
-            justifyContent="space-between"
-            alignItems={{ sm: 'center' }}
-            sx={{ mb: 1 }}
-          >
-            <Stack direction="row" spacing={1} alignItems="center">
-              <PictureAsPdfOutlinedIcon color="primary" />
-              <Typography variant="h6" fontWeight={700}>Procès-verbal par sujet</Typography>
-            </Stack>
-            <Chip
-              size="small"
-              label={sujetId ? 'Génération disponible' : 'Sujet requis'}
-              color={sujetId ? 'primary' : 'warning'}
-              variant="outlined"
+      {sujetId && (
+        <Card variant="outlined">
+          <CardContent>
+            <Typography variant="h6" sx={{ fontWeight: 700 }}>Procès-verbal du sujet</Typography>
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+              À faire signer par les membres de la commission, puis à transmettre au directeur de laboratoire.
+            </Typography>
+            <BoutonsPv
+              charger={(langue) => getPvSujet(sujetId, commissionId, langue)}
+              nomFichier={commissionId ? `pv-commission-${commissionId}-sujet-${sujetId}` : `pv-sujet-${sujetId}`}
+              onErreur={setErreur}
             />
-          </Stack>
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-            Le PDF est généré par le backend avec les données disponibles en base.
-          </Typography>
-          <Paper variant="outlined" sx={{ mb: 2 }}>
-            <Box sx={{ px: 2, py: 1.5 }}>
-              <Typography variant="subtitle2" fontWeight={700}>Contenu prévu du document</Typography>
-            </Box>
-            <Divider />
-            <List dense disablePadding>
-              {[
-                'Informations du sujet et du professeur',
-                'Date, heure, lieu et membres de la commission',
-                'Candidats ayant postulé et notes de dossier',
-                'Notes écrites et orales, langues et décisions',
-                'Candidats retenus en liste principale (LP) et liste d’attente (LA)',
-                'Emplacements de signature des membres de la commission',
-              ].map((element) => (
-                <ListItem key={element} divider>
-                  <ListItemIcon sx={{ minWidth: 36 }}>
-                    <InfoOutlinedIcon fontSize="small" color="action" />
-                  </ListItemIcon>
-                  <ListItemText primary={element} />
-                </ListItem>
-              ))}
-            </List>
-          </Paper>
-          <Button
-            disabled={!sujetId}
-            variant="outlined"
-            startIcon={<PictureAsPdfOutlinedIcon />}
-            onClick={telechargerPvSujet}
-          >
-            Générer et télécharger le PV
-          </Button>
-          <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 1 }}>
-            Le PV signé par les membres est destiné au directeur de laboratoire.
-          </Typography>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      )}
     </PageProfesseur>
   );
 }

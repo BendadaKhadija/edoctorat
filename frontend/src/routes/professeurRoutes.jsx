@@ -9,6 +9,9 @@ import DossierCandidat from '../pages/professeur/DossierCandidat';
 import Inscriptions from '../pages/professeur/Inscriptions';
 import LayoutProfesseur from '../pages/professeur/LayoutProfesseur';
 import Notifications from '../pages/professeur/Notifications';
+import ProcesVerbaux from '../pages/professeur/ProcesVerbaux';
+import MonProfil from '../pages/personnel/MonProfil';
+import { PageProfesseur } from '../pages/professeur/PageProfesseur';
 import Sujets from '../pages/professeur/Sujets';
 
 const professeurRoutes = (
@@ -19,6 +22,8 @@ const professeurRoutes = (
     >
       <Route index element={<Navigate to="tableau-de-bord" replace />} />
       <Route path="tableau-de-bord" element={<Dashboard />} />
+      <Route path="profil" element={<MonProfil Page={PageProfesseur} />} />
+      <Route path="proces-verbaux" element={<ProcesVerbaux />} />
       <Route path="sujets" element={<Sujets />} />
       <Route path="candidats" element={<Candidats />} />
       <Route path="candidats/:candidatId" element={<DossierCandidat />} />

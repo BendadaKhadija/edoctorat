@@ -15,6 +15,7 @@ import ma.usmba.edoctorat.professeur.dto.ExaminerRequest;
 import ma.usmba.edoctorat.professeur.dto.SujetDto;
 import ma.usmba.edoctorat.professeur.dto.SujetRequest;
 import ma.usmba.edoctorat.professeur.CommissionPvPdf;
+import ma.usmba.edoctorat.professeur.LanguePv;
 import ma.usmba.edoctorat.professeur.ProfesseurService;
 import ma.usmba.edoctorat.publics.dto.ProfesseurRefDto;
 import ma.usmba.edoctorat.publics.dto.RefDto;
@@ -430,7 +431,7 @@ public class LaboService {
         }
     }
 
-    public ResponseEntity<byte[]> pvGlobal() {
+    public ResponseEntity<byte[]> pvGlobal(LanguePv langue) {
         Laboratoire laboratoire = laboratoireCourant();
         List<Commission> commissions = commissionRepository.findByLaboId(laboratoire.getId());
         List<Examiner> evaluations = commissions.stream()
@@ -450,73 +451,31 @@ public class LaboService {
                     candidature.getSujet().getId());
             List<Examiner> evaluationsCandidat = evaluationsParCandidatSujet.get(cle);
             if (evaluationsCandidat == null || evaluationsCandidat.isEmpty()) {
-                lignes.add(lignePv(null, candidature.getSujet(), candidature.getSujet().getProfesseur(),
-                        candidature.getCandidat()));
+                lignes.add(CommissionPvPdf.Ligne.de(langue, candidature.getSujet(), candidature.getCandidat(), null, null));
                 continue;
             }
             candidaturesAvecEvaluation.add(cle);
             evaluationsCandidat.forEach(evaluation ->
-                    lignes.add(lignePv(evaluation, candidature.getSujet(),
-                            candidature.getSujet().getProfesseur(), candidature.getCandidat())));
+                    lignes.add(CommissionPvPdf.Ligne.de(langue, candidature.getSujet(),
+                            candidature.getCandidat(), evaluation, null)));
         }
         for (Examiner evaluation : evaluations) {
             String cle = cleCandidatSujet(evaluation.getCandidat().getId(), evaluation.getSujet().getId());
             if (!candidaturesAvecEvaluation.contains(cle)) {
-                lignes.add(lignePv(evaluation, evaluation.getSujet(),
-                        evaluation.getSujet().getProfesseur(), evaluation.getCandidat()));
+                lignes.add(CommissionPvPdf.Ligne.de(langue, evaluation.getSujet(),
+                        evaluation.getCandidat(), evaluation, null));
             }
         }
 
-        byte[] pdf = CommissionPvPdf.generer(
-                "Proces-verbal global - " + laboratoire.getNomLaboratoire(),
-                "Laboratoire: " + laboratoire.getNomLaboratoire(),
-                lignes);
-        return PdfReport.telecharger(pdf, "pv-global-labo-" + laboratoire.getId() + ".pdf");
-    }
-
-    private CommissionPvPdf.Ligne lignePv(Examiner evaluation, Sujet sujet,
-                                           Professeur professeur, Candidat candidat) {
-        Commission commission = evaluation == null ? null : evaluation.getCommission();
-        String membres = commission == null ? "-" : commission.getProfesseurs().stream()
-                .map(membre -> nom(membre) + ": __________")
-                .sorted()
-                .reduce((a, b) -> a + "\n" + b)
-                .orElse("-");
-        String notes = evaluation == null ? "-" : "Dossier=" + valeur(evaluation.getNoteDossier())
-                + " / Ecrit=" + valeur(evaluation.getNoteEcrite())
-                + " / Oral=" + valeur(evaluation.getNoteEntretien());
-        String langues = evaluation == null ? "-" : valeur(evaluation.getLangueDossier())
-                + " / " + valeur(evaluation.getLangueEntretien());
-        return new CommissionPvPdf.Ligne(
-                nom(candidat),
-                valeur(candidat.getCne()),
-                valeur(sujet.getTitre()),
-                nom(professeur),
-                commission == null ? "-" : valeur(commission.getDateCommission()) + " "
-                        + valeur(commission.getHeure()) + " / " + valeur(commission.getLieu()),
-                membres,
-                notes,
-                langues,
-                evaluation == null ? "-" : valeur(evaluation.getDecision())
-        );
+        Professeur directeur = laboratoire.getDirecteur();
+        byte[] pdf = CommissionPvPdf.global(langue, laboratoire.getNomLaboratoire(),
+                directeur == null || directeur.getUser() == null ? null
+                        : directeur.getUser().getLastName() + " " + directeur.getUser().getFirstName(), lignes);
+        return PdfReport.telecharger(pdf, langue.nomFichier("pv-global-labo-" + laboratoire.getId()));
     }
 
     private String cleCandidatSujet(Long candidatId, Long sujetId) {
         return candidatId + ":" + sujetId;
-    }
-
-    private String nom(Professeur professeur) {
-        return professeur == null || professeur.getUser() == null ? "—"
-                : professeur.getUser().getLastName() + " " + professeur.getUser().getFirstName();
-    }
-
-    private String nom(Candidat candidat) {
-        return candidat == null || candidat.getUser() == null ? "—"
-                : candidat.getUser().getLastName() + " " + candidat.getUser().getFirstName();
-    }
-
-    private String valeur(Object value) {
-        return value == null ? "-" : value.toString();
     }
 
     private <T> Page<T> pageList(List<T> source, Integer limit, Integer offset) {

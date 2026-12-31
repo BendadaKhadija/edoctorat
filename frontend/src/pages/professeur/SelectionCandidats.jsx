@@ -36,7 +36,7 @@ const colonnes = [
     libelle: 'Candidat',
     rendu: (candidature) => (
       <Stack spacing={0.25}>
-        <Typography variant="body2" fontWeight={600}>
+        <Typography variant="body2" sx={{ fontWeight: 600 }}>
           {candidature.nomComplet || '—'}
         </Typography>
         <Typography variant="caption" color="text.secondary">
@@ -106,12 +106,10 @@ function ListeCandidats({
         <Stack
           direction={{ xs: 'column', sm: 'row' }}
           spacing={1}
-          justifyContent="space-between"
-          alignItems={{ sm: 'flex-start' }}
-          sx={{ mb: 2 }}
+          sx={{ justifyContent: 'space-between', alignItems: { sm: 'flex-start' }, mb: 2 }}
         >
           <Box sx={{ minWidth: 0 }}>
-            <Typography variant="subtitle1" fontWeight={700}>{titre}</Typography>
+            <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>{titre}</Typography>
             <Typography variant="body2" color="text.secondary">{description}</Typography>
           </Box>
           {candidatures.length > 0 && (
@@ -283,12 +281,10 @@ export default function SelectionCandidats({
         <Stack
           direction={{ xs: 'column', sm: 'row' }}
           spacing={1.5}
-          justifyContent="space-between"
-          alignItems={{ sm: 'center' }}
-          sx={{ mb: 2 }}
+          sx={{ justifyContent: 'space-between', alignItems: { sm: 'center' }, mb: 2 }}
         >
           <Box>
-            <Typography variant="h6" fontWeight={700}>Sélection pour l’entretien</Typography>
+            <Typography variant="h6" sx={{ fontWeight: 700 }}>Sélection pour l’entretien</Typography>
             <Typography variant="body2" color="text.secondary">
               Choisissez manuellement les candidats à convoquer. La note ne déclenche aucune sélection automatique.
             </Typography>
@@ -327,9 +323,7 @@ export default function SelectionCandidats({
           <Grid size={{ xs: 12, md: 2 }}>
             <Stack
               spacing={1}
-              justifyContent="center"
-              alignItems="stretch"
-              sx={{ height: '100%', minHeight: { xs: 'auto', md: 180 } }}
+              sx={{ justifyContent: 'center', alignItems: 'stretch', height: '100%', minHeight: { xs: 'auto', md: 180 } }}
             >
               <Button
                 disabled={postulantSelectionne === null || verrouillee || selectionEnCours}
@@ -371,9 +365,7 @@ export default function SelectionCandidats({
         <Stack
           direction={{ xs: 'column', sm: 'row' }}
           spacing={1.5}
-          justifyContent="space-between"
-          alignItems={{ sm: 'center' }}
-          sx={{ mt: 2 }}
+          sx={{ justifyContent: 'space-between', alignItems: { sm: 'center' }, mt: 2 }}
         >
           <Typography variant="caption" color="text.secondary">
             {candidatsEntretienIds.length} candidat(s) sélectionné(s). Une confirmation est requise avant la validation.

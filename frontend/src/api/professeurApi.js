@@ -92,9 +92,10 @@ export async function getDossierCandidat(candidatId, signal) {
   return data;
 }
 
-export async function getPvSujet(sujetId, commissionId) {
+/** langue : 'fr' ou 'ar'. Sans commission, le PV réunit toutes les commissions du sujet. */
+export async function getPvSujet(sujetId, commissionId, langue = 'fr') {
   const { data } = await api.get(`/pv/sujet/${encodeURIComponent(sujetId)}/`, {
-    params: commissionId ? { commissionId } : undefined,
+    params: commissionId ? { commissionId, langue } : { langue },
     responseType: 'blob',
   });
   return data;

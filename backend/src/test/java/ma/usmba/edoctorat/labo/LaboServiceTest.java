@@ -239,7 +239,7 @@ class LaboServiceTest {
                 postulers, examiners, mock(NotificationRepository.class),
                 commissions, mock(InscriptionRepository.class), mock(PeriodeService.class));
 
-        var response = service.pvGlobal();
+        var response = service.pvGlobal(ma.usmba.edoctorat.professeur.LanguePv.FR);
 
         assertEquals(200, response.getStatusCode().value());
         try (PdfReader reader = new PdfReader(response.getBody())) {

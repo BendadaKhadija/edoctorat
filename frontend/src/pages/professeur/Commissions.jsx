@@ -110,7 +110,7 @@ export default function Commissions() {
       cle: 'sujets',
       libelle: 'Sujets',
       rendu: (c) => (
-        <Stack direction="row" spacing={0.5} useFlexGap flexWrap="wrap">
+        <Stack direction="row" spacing={0.5} useFlexGap sx={{ flexWrap: 'wrap' }}>
           {(c.sujets || []).map((sujet) => (
             <Chip
               key={sujet.id}

@@ -1,59 +1,73 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import Chip from '@mui/material/Chip';
-import Container from '@mui/material/Container';
-import Typography from '@mui/material/Typography';
 
-import Alert from '../../components/Alert';
-import DataTable from '../../components/DataTable';
+import { Rond } from '../../components/hublots/Icone';
 import { getCalendrier } from '../../api/publicApi';
 import EnTete from './EnTete';
+import PageListe from './PageListe';
 import usePublicData from './usePublicData';
+import { iconeEtape } from './icones';
 
-/** 'en cours' / 'a venir' / 'termine' selon la date du jour (format AAAA-MM-JJ). */
-function statut(ligne, aujourdhui) {
-  if (aujourdhui < ligne.dateDebut) return <Chip label="A venir" size="small" />;
-  if (aujourdhui > ligne.dateFin) return <Chip label="Termine" size="small" variant="outlined" />;
-  return <Chip label="En cours" size="small" color="success" />;
+const JOUR = 24 * 60 * 60 * 1000;
+const aujourdhuiLocal = () => new Date().toLocaleDateString('en-CA'); // AAAA-MM-JJ, heure locale
+
+/** 'en_cours', 'a_venir' ou 'termine' selon la date du jour (format AAAA-MM-JJ). */
+function etatDe(etape, jour) {
+  if (jour < etape.dateDebut) return 'a_venir';
+  return jour > etape.dateFin ? 'termine' : 'en_cours';
 }
 
-const formater = (date) => new Date(date).toLocaleDateString('fr-FR');
-
-/** /home/calendrier : GET /api/get-calendrier/, une table pour les candidats et une pour les profs. */
+/** /home/calendrier : GET /api/get-calendrier/, une frise pour les candidats et une pour les professeurs. */
 export default function Calendrier() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { donnees: etapes, chargement, erreur } = usePublicData(getCalendrier);
-  const [aujourdhui] = useState(() => new Date().toISOString().slice(0, 10)); // calcule une seule fois
+  const [jour] = useState(aujourdhuiLocal);
 
-  const colonnes = [
-    { cle: 'action', libelle: 'Etape' },
-    { cle: 'dateDebut', libelle: 'Debut', rendu: (l) => formater(l.dateDebut) },
-    { cle: 'dateFin', libelle: 'Fin', rendu: (l) => formater(l.dateFin) },
-    { cle: 'statut', libelle: 'Statut', rendu: (l) => statut(l, aujourdhui) },
-  ];
+  const arabe = i18n.language.startsWith('ar');
+  const formater = (iso) => new Date(`${iso}T00:00`).toLocaleDateString(arabe ? 'ar-MA' : 'fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 
-  const tables = [
-    { pour: 'candidat', titre: t('home.calendrier.calendrier-doctorant', 'Calendrier doctorant et candidat') },
-    { pour: 'professeur', titre: t('home.calendrier.calendrier-prof', 'Calendrier professeur') },
+  // Les deux frises ont la meme echelle : du premier debut a la derniere fin.
+  const debut = Math.min(...etapes.map((e) => Date.parse(e.dateDebut)));
+  const duree = Math.max(...etapes.map((e) => Date.parse(e.dateFin))) + JOUR - debut;
+  const place = (iso, plus = 0) => ((Date.parse(iso) + plus - debut) / duree) * 100;
+  const aujourdhui = place(jour);
+
+  const frises = [
+    { pour: 'candidat', titre: t('home.calendrier.calendrier-doctorant') },
+    { pour: 'professeur', titre: t('home.calendrier.calendrier-prof') },
   ];
 
   return (
     <>
-      <EnTete titre={t('home.calendrier.calendrier', 'Calendrier')} />
-      <Container maxWidth="lg">
-        {erreur && <Alert type="error" message={erreur} />}
-        {tables.map((table) => (
-          <div key={table.pour}>
-            <Typography variant="h6" sx={{ mt: 3, mb: 1 }}>{table.titre}</Typography>
-            <DataTable
-              colonnes={colonnes}
-              lignes={etapes.filter((e) => e.pour === table.pour)}
-              chargement={chargement}
-              messageVide="Aucune date pour le moment."
-            />
+      <EnTete titre={t('home.calendrier.calendrier')} icone="calendrier" photo="campus" />
+      <PageListe chargement={chargement} erreur={erreur} vide={etapes.length === 0}>
+        {frises.map((frise) => (
+          <div key={frise.pour} className="hb-frise">
+            <h2>{frise.titre}</h2>
+            <ol>
+              {etapes.filter((e) => e.pour === frise.pour).map((e, n) => {
+                const etat = etatDe(e, jour);
+                const gauche = place(e.dateDebut);
+                return (
+                  <li key={e.id} className={`hb-${etat}`} style={{ '--n': n }}>
+                    <Rond nom={iconeEtape(e.action)} taille={52} />
+                    <div>
+                      <h3>{(arabe && e.actionAr) || e.action}</h3>
+                      <p>{formater(e.dateDebut)} – {formater(e.dateFin)}</p>
+                      <p className="hb-frise-etat">{t(`candidat.tableau.etat_${etat}`)}</p>
+                    </div>
+                    <div className="hb-rail" aria-hidden="true">
+                      <span style={{ insetInlineStart: `${gauche}%`, width: `${place(e.dateFin, JOUR) - gauche}%` }} />
+                      {aujourdhui >= 0 && aujourdhui <= 100 && <i style={{ insetInlineStart: `${aujourdhui}%` }} />}
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
           </div>
         ))}
-      </Container>
+        {aujourdhui >= 0 && aujourdhui <= 100 && <p>{t('home.pages.trait_rouge')}</p>}
+      </PageListe>
     </>
   );
 }

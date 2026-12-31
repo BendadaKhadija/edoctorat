@@ -58,7 +58,7 @@ function Statistique({ titre, valeur, icone }) {
               flexShrink: 0,
               color: 'primary.main',
               bgcolor: 'action.hover',
-              borderRadius: 2,
+              borderRadius: '50%',
             }}
           >
             {icone}

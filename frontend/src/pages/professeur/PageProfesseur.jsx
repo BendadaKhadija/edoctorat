@@ -35,9 +35,9 @@ export function PageProfesseur({ titre, description, icone, children }) {
               flexShrink: 0,
               width: { xs: 44, sm: 52 },
               height: { xs: 44, sm: 52 },
-              borderRadius: 2,
-              color: 'primary.main',
-              bgcolor: alpha(theme.palette.primary.main, 0.09),
+              borderRadius: '50%',
+              color: 'white',
+              bgcolor: theme.palette.primary.main,
             })}
           >
             {icone || <SchoolOutlinedIcon />}
@@ -93,7 +93,7 @@ export function EtatIndisponible({ icone, titre, description, children }) {
             placeItems: 'center',
             width: 64,
             height: 64,
-            borderRadius: 3,
+            borderRadius: '50%',
             color: 'primary.main',
             bgcolor: alpha(theme.palette.primary.main, 0.08),
             '& .MuiSvgIcon-root': { fontSize: 32 },

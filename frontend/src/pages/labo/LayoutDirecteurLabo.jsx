@@ -3,7 +3,8 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 
 import useAuth from '../../auth/useAuth';
 import ConfirmDialog from '../../components/ConfirmDialog';
-import MenuZellige from '../../components/zellige/MenuZellige';
+import BandeauEspace from '../../components/hublots/BandeauEspace';
+import MenuHublots from '../../components/hublots/MenuHublots';
 import logo from '../../assets/images/usmba-logo-mini.png';
 import EventNoteOutlinedIcon from '@mui/icons-material/EventNoteOutlined';
 import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
@@ -93,7 +94,7 @@ export default function LayoutDirecteurLabo() {
 
   const contenuMenu = (
     <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100%' }}>
-      <Stack direction="row" alignItems="center" spacing={1.5} sx={{ minHeight: 72, px: 2.5 }}>
+      <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', minHeight: 72, px: 2.5 }}>
         <Box
           component="img"
           src={logo}
@@ -198,7 +199,7 @@ export default function LayoutDirecteurLabo() {
               Gestion académique · USMBA
             </Typography>
           </Box>
-          <Stack direction="row" spacing={{ xs: 0.5, sm: 1 }} alignItems="center">
+          <Stack direction="row" spacing={{ xs: 0.5, sm: 1 }} sx={{ alignItems: 'center' }}>
             {peutRejoindreEspaceProfesseur && (
               <Button
                 color="primary"
@@ -269,7 +270,7 @@ export default function LayoutDirecteurLabo() {
           },
         }}
       >
-        <MenuZellige>{contenuMenu}</MenuZellige>
+        <MenuHublots>{contenuMenu}</MenuHublots>
       </Drawer>
 
       <Box
@@ -281,7 +282,8 @@ export default function LayoutDirecteurLabo() {
           bgcolor: 'background.default',
         }}
       >
-        <Box sx={{ maxWidth: 1600, mx: 'auto', p: { xs: 2, sm: 3, lg: 4 } }}>
+        <BandeauEspace espace="Espace directeur de laboratoire" personne={nomUtilisateur} menu={menuDirecteurLabo} />
+        <Box className="hb-corps" sx={{ maxWidth: 1600, mx: 'auto', p: { xs: 2, sm: 3, lg: 4 } }}>
           <Outlet />
         </Box>
       </Box>

@@ -71,7 +71,7 @@ export default function PublicLayout() {
         </Toolbar>
       </AppBar>
 
-      <Box component="main" sx={{ flexGrow: 1, pb: pathname === '/home' ? 0 : 6 }}>
+      <Box component="main" sx={{ flexGrow: 1 }}>
         <Outlet />
       </Box>
 

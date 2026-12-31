@@ -9,8 +9,7 @@ import { PHOTOS } from '../../components/hublots/photos';
 import { getFormations, getLaboratoires } from '../../api/publicApi';
 import EtapesConcours from './EtapesConcours';
 import usePublicData from './usePublicData';
-
-const ICONES_FORMATIONS = ['fiole', 'livre', 'article', 'toque'];
+import { iconeFormation } from './icones';
 
 async function chargerAccueil() {
   const [formations, labos] = await Promise.all([getFormations(), getLaboratoires()]);
@@ -73,7 +72,7 @@ export default function Accueil() {
           <div className="hb-mur hb-arrive">
             {formations.map((f) => (
               <RouterLink key={f.id} to="/home/formations" className="hb-panneau">
-                <Rond nom={ICONES_FORMATIONS[(f.ced?.id ?? 0) % ICONES_FORMATIONS.length]} />
+                <Rond nom={iconeFormation(f)} />
                 <h3>{f.titre}</h3>
                 {f.axeDeRecherche && <p>{f.axeDeRecherche}</p>}
                 {f.etablissement && <p className="hb-bas">{f.etablissement.nomEtablissement}</p>}

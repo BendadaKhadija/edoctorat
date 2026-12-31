@@ -4,7 +4,8 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import useAuth from '../../auth/useAuth';
 import ChangerEspace from '../../components/ChangerEspace';
 import ConfirmDialog from '../../components/ConfirmDialog';
-import MenuZellige from '../../components/zellige/MenuZellige';
+import BandeauEspace from '../../components/hublots/BandeauEspace';
+import MenuHublots from '../../components/hublots/MenuHublots';
 import logo from '../../assets/images/usmba-logo-mini.png';
 import AssessmentOutlinedIcon from '@mui/icons-material/AssessmentOutlined';
 import DashboardOutlinedIcon from '@mui/icons-material/DashboardOutlined';
@@ -116,9 +117,8 @@ export default function LayoutProfesseur() {
     <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100%' }}>
       <Stack
         direction="row"
-        alignItems="center"
         spacing={1.5}
-        sx={{ minHeight: 72, px: 2.5 }}
+        sx={{ alignItems: 'center', minHeight: 72, px: 2.5 }}
       >
         <Box
           component="img"
@@ -239,7 +239,7 @@ export default function LayoutProfesseur() {
               Gestion académique · USMBA
             </Typography>
           </Box>
-          <Stack direction="row" spacing={{ xs: 0.5, sm: 1.5 }} alignItems="center">
+          <Stack direction="row" spacing={{ xs: 0.5, sm: 1.5 }} sx={{ alignItems: 'center' }}>
             <ChangerEspace />
             <Box sx={{ textAlign: 'right', display: { xs: 'none', md: 'block' } }}>
               <Typography variant="body2" fontWeight={700} noWrap>{nomUtilisateur}</Typography>
@@ -297,7 +297,7 @@ export default function LayoutProfesseur() {
           },
         }}
       >
-        <MenuZellige>{contenuMenu}</MenuZellige>
+        <MenuHublots>{contenuMenu}</MenuHublots>
       </Drawer>
 
       <Box
@@ -309,7 +309,8 @@ export default function LayoutProfesseur() {
           bgcolor: 'background.default',
         }}
       >
-        <Box sx={{ maxWidth: 1600, mx: 'auto', p: { xs: 2, sm: 3, lg: 4 } }}>
+        <BandeauEspace espace="Espace professeur" personne={nomUtilisateur} menu={menuProfesseur} />
+        <Box className="hb-corps" sx={{ maxWidth: 1600, mx: 'auto', p: { xs: 2, sm: 3, lg: 4 } }}>
           <Outlet />
         </Box>
       </Box>

@@ -26,6 +26,9 @@ public class Professeur {
     @Column(length = 10)
     private String grade;
 
+    @Column(length = 150)
+    private String specialite;
+
     @Column(length = 50)
     private String numSOM;
 

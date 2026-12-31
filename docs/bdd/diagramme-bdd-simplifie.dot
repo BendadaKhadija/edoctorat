@@ -1,0 +1,77 @@
+digraph eDoctorat {
+  graph [rankdir=LR, splines=true, overlap=false, nodesep=0.5, ranksep=1.1, fontname="Helvetica", label="eDoctorat — schéma de la base de données (MySQL 8)", labelloc=t, fontsize=22, pad=0.4];
+  node [shape=plaintext, fontname="Helvetica", fontsize=11];
+  edge [color="#777777", arrowhead=crow, arrowtail=tee, dir=both, fontname="Helvetica", fontsize=9];
+  subgraph cluster_0 { label="Comptes et rôles"; style="rounded,filled"; fillcolor="#e8eef7"; color="#3b5b8c"; fontcolor="#3b5b8c"; fontsize=14;
+  auth_user [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#3b5b8c" BGCOLOR="white"><TR><TD BGCOLOR="#3b5b8c" COLSPAN="2"><FONT COLOR="white"><B>auth_user</B></FONT></TD></TR><TR><TD COLSPAN="2"><FONT COLOR="#666666" POINT-SIZE="10">11 colonnes</FONT></TD></TR></TABLE>>];
+  auth_group [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#3b5b8c" BGCOLOR="white"><TR><TD BGCOLOR="#3b5b8c" COLSPAN="2"><FONT COLOR="white"><B>auth_group</B></FONT></TD></TR><TR><TD COLSPAN="2"><FONT COLOR="#666666" POINT-SIZE="10">2 colonnes</FONT></TD></TR></TABLE>>];
+  auth_user_groups [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#3b5b8c" BGCOLOR="white"><TR><TD BGCOLOR="#3b5b8c" COLSPAN="2"><FONT COLOR="white"><B>auth_user_groups</B></FONT></TD></TR><TR><TD COLSPAN="2"><FONT COLOR="#666666" POINT-SIZE="10">3 colonnes</FONT></TD></TR></TABLE>>];
+  }
+  subgraph cluster_1 { label="Structures de recherche"; style="rounded,filled"; fillcolor="#eef5ea"; color="#3f6b35"; fontcolor="#3f6b35"; fontsize=14;
+  professeur_etablissement [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#3f6b35" BGCOLOR="white"><TR><TD BGCOLOR="#3f6b35" COLSPAN="2"><FONT COLOR="white"><B>professeur_etablissement</B></FONT></TD></TR><TR><TD COLSPAN="2"><FONT COLOR="#666666" POINT-SIZE="10">2 colonnes</FONT></TD></TR></TABLE>>];
+  professeur_ced [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#3f6b35" BGCOLOR="white"><TR><TD BGCOLOR="#3f6b35" COLSPAN="2"><FONT COLOR="white"><B>professeur_ced</B></FONT></TD></TR><TR><TD COLSPAN="2"><FONT COLOR="#666666" POINT-SIZE="10">6 colonnes</FONT></TD></TR></TABLE>>];
+  professeur_laboratoire [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#3f6b35" BGCOLOR="white"><TR><TD BGCOLOR="#3f6b35" COLSPAN="2"><FONT COLOR="white"><B>professeur_laboratoire</B></FONT></TD></TR><TR><TD COLSPAN="2"><FONT COLOR="#666666" POINT-SIZE="10">8 colonnes</FONT></TD></TR></TABLE>>];
+  professeur_formationdoctorale [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#3f6b35" BGCOLOR="white"><TR><TD BGCOLOR="#3f6b35" COLSPAN="2"><FONT COLOR="white"><B>professeur_formationdoctorale</B></FONT></TD></TR><TR><TD COLSPAN="2"><FONT COLOR="#666666" POINT-SIZE="10">9 colonnes</FONT></TD></TR></TABLE>>];
+  professeur_professeur [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#3f6b35" BGCOLOR="white"><TR><TD BGCOLOR="#3f6b35" COLSPAN="2"><FONT COLOR="white"><B>professeur_professeur</B></FONT></TD></TR><TR><TD COLSPAN="2"><FONT COLOR="#666666" POINT-SIZE="10">11 colonnes</FONT></TD></TR></TABLE>>];
+  }
+  subgraph cluster_2 { label="Sujets et commissions"; style="rounded,filled"; fillcolor="#fbf1e2"; color="#8a5a12"; fontcolor="#8a5a12"; fontsize=14;
+  professeur_sujet [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#8a5a12" BGCOLOR="white"><TR><TD BGCOLOR="#8a5a12" COLSPAN="2"><FONT COLOR="white"><B>professeur_sujet</B></FONT></TD></TR><TR><TD COLSPAN="2"><FONT COLOR="#666666" POINT-SIZE="10">7 colonnes</FONT></TD></TR></TABLE>>];
+  professeur_commission [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#8a5a12" BGCOLOR="white"><TR><TD BGCOLOR="#8a5a12" COLSPAN="2"><FONT COLOR="white"><B>professeur_commission</B></FONT></TD></TR><TR><TD COLSPAN="2"><FONT COLOR="#666666" POINT-SIZE="10">5 colonnes</FONT></TD></TR></TABLE>>];
+  professeur_commission_professeurs [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#8a5a12" BGCOLOR="white"><TR><TD BGCOLOR="#8a5a12" COLSPAN="2"><FONT COLOR="white"><B>professeur_commission_professeurs</B></FONT></TD></TR><TR><TD COLSPAN="2"><FONT COLOR="#666666" POINT-SIZE="10">3 colonnes</FONT></TD></TR></TABLE>>];
+  }
+  subgraph cluster_3 { label="Candidats"; style="rounded,filled"; fillcolor="#f6e9ec"; color="#7a2e3d"; fontcolor="#7a2e3d"; fontsize=14;
+  candidat_candidat [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#7a2e3d" BGCOLOR="white"><TR><TD BGCOLOR="#7a2e3d" COLSPAN="2"><FONT COLOR="white"><B>candidat_candidat</B></FONT></TD></TR><TR><TD COLSPAN="2"><FONT COLOR="#666666" POINT-SIZE="10">22 colonnes</FONT></TD></TR></TABLE>>];
+  candidat_pays [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#7a2e3d" BGCOLOR="white"><TR><TD BGCOLOR="#7a2e3d" COLSPAN="2"><FONT COLOR="white"><B>candidat_pays</B></FONT></TD></TR><TR><TD COLSPAN="2"><FONT COLOR="#666666" POINT-SIZE="10">2 colonnes</FONT></TD></TR></TABLE>>];
+  candidat_diplome [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#7a2e3d" BGCOLOR="white"><TR><TD BGCOLOR="#7a2e3d" COLSPAN="2"><FONT COLOR="white"><B>candidat_diplome</B></FONT></TD></TR><TR><TD COLSPAN="2"><FONT COLOR="#666666" POINT-SIZE="10">12 colonnes</FONT></TD></TR></TABLE>>];
+  candidat_annexe [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#7a2e3d" BGCOLOR="white"><TR><TD BGCOLOR="#7a2e3d" COLSPAN="2"><FONT COLOR="white"><B>candidat_annexe</B></FONT></TD></TR><TR><TD COLSPAN="2"><FONT COLOR="#666666" POINT-SIZE="10">5 colonnes</FONT></TD></TR></TABLE>>];
+  }
+  subgraph cluster_4 { label="Concours (candidature → inscription)"; style="rounded,filled"; fillcolor="#f1ecf7"; color="#5a3f86"; fontcolor="#5a3f86"; fontsize=14;
+  candidat_postuler [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#5a3f86" BGCOLOR="white"><TR><TD BGCOLOR="#5a3f86" COLSPAN="2"><FONT COLOR="white"><B>candidat_postuler</B></FONT></TD></TR><TR><TD COLSPAN="2"><FONT COLOR="#666666" POINT-SIZE="10">4 colonnes</FONT></TD></TR></TABLE>>];
+  professeur_examiner [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#5a3f86" BGCOLOR="white"><TR><TD BGCOLOR="#5a3f86" COLSPAN="2"><FONT COLOR="white"><B>professeur_examiner</B></FONT></TD></TR><TR><TD COLSPAN="2"><FONT COLOR="#666666" POINT-SIZE="10">12 colonnes</FONT></TD></TR></TABLE>>];
+  professeur_selection [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#5a3f86" BGCOLOR="white"><TR><TD BGCOLOR="#5a3f86" COLSPAN="2"><FONT COLOR="white"><B>professeur_selection</B></FONT></TD></TR><TR><TD COLSPAN="2"><FONT COLOR="#666666" POINT-SIZE="10">9 colonnes</FONT></TD></TR></TABLE>>];
+  professeur_selection_workflow [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#5a3f86" BGCOLOR="white"><TR><TD BGCOLOR="#5a3f86" COLSPAN="2"><FONT COLOR="white"><B>professeur_selection_workflow</B></FONT></TD></TR><TR><TD COLSPAN="2"><FONT COLOR="#666666" POINT-SIZE="10">4 colonnes</FONT></TD></TR></TABLE>>];
+  candidat_notification [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#5a3f86" BGCOLOR="white"><TR><TD BGCOLOR="#5a3f86" COLSPAN="2"><FONT COLOR="white"><B>candidat_notification</B></FONT></TD></TR><TR><TD COLSPAN="2"><FONT COLOR="#666666" POINT-SIZE="10">7 colonnes</FONT></TD></TR></TABLE>>];
+  professeur_inscription [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#5a3f86" BGCOLOR="white"><TR><TD BGCOLOR="#5a3f86" COLSPAN="2"><FONT COLOR="white"><B>professeur_inscription</B></FONT></TD></TR><TR><TD COLSPAN="2"><FONT COLOR="#666666" POINT-SIZE="10">6 colonnes</FONT></TD></TR></TABLE>>];
+  }
+  subgraph cluster_5 { label="Directeur de pôle"; style="rounded,filled"; fillcolor="#eef0f2"; color="#4a5560"; fontcolor="#4a5560"; fontsize=14;
+  directeur_pole_calendrier [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#4a5560" BGCOLOR="white"><TR><TD BGCOLOR="#4a5560" COLSPAN="2"><FONT COLOR="white"><B>directeur_pole_calendrier</B></FONT></TD></TR><TR><TD COLSPAN="2"><FONT COLOR="#666666" POINT-SIZE="10">6 colonnes</FONT></TD></TR></TABLE>>];
+  directeur_pole_decision_conseil [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#4a5560" BGCOLOR="white"><TR><TD BGCOLOR="#4a5560" COLSPAN="2"><FONT COLOR="white"><B>directeur_pole_decision_conseil</B></FONT></TD></TR><TR><TD COLSPAN="2"><FONT COLOR="#666666" POINT-SIZE="10">6 colonnes</FONT></TD></TR></TABLE>>];
+  }
+  auth_user -> auth_user_groups [xlabel="user_id"];
+  auth_group -> auth_user_groups [xlabel="group_id"];
+  professeur_etablissement -> professeur_professeur [xlabel="etablissement_id"];
+  auth_user -> professeur_professeur [xlabel="user_id"];
+  professeur_professeur -> professeur_ced [xlabel="directeur_id"];
+  professeur_ced -> professeur_laboratoire [xlabel="ced_id"];
+  professeur_professeur -> professeur_laboratoire [xlabel="directeur_id"];
+  professeur_etablissement -> professeur_laboratoire [xlabel="etablissement_id"];
+  professeur_ced -> professeur_formationdoctorale [xlabel="ced_id"];
+  professeur_professeur -> professeur_formationdoctorale [xlabel="coordonnateur_id"];
+  professeur_etablissement -> professeur_formationdoctorale [xlabel="etablissement_id"];
+  professeur_professeur -> professeur_sujet [xlabel="coDirecteur_id"];
+  professeur_formationdoctorale -> professeur_sujet [xlabel="formationDoctorale_id"];
+  professeur_professeur -> professeur_sujet [xlabel="professeur_id"];
+  professeur_laboratoire -> professeur_commission [xlabel="labo_id"];
+  professeur_commission -> professeur_commission_professeurs [xlabel="commission_id"];
+  professeur_professeur -> professeur_commission_professeurs [xlabel="professeur_id"];
+  candidat_pays -> candidat_candidat [xlabel="pays_id"];
+  auth_user -> candidat_candidat [xlabel="user_id"];
+  candidat_candidat -> candidat_diplome [xlabel="candidat_id"];
+  candidat_diplome -> candidat_annexe [xlabel="diplome_id"];
+  candidat_candidat -> candidat_notification [xlabel="candidat_id"];
+  professeur_commission -> candidat_notification [xlabel="commission_id"];
+  professeur_sujet -> candidat_notification [xlabel="sujet_id"];
+  candidat_candidat -> candidat_postuler [xlabel="candidat_id"];
+  professeur_sujet -> candidat_postuler [xlabel="sujet_id"];
+  professeur_commission -> professeur_examiner [xlabel="commission_id"];
+  professeur_sujet -> professeur_examiner [xlabel="sujet_id"];
+  candidat_candidat -> professeur_examiner [xlabel="candidat_id"];
+  professeur_commission -> professeur_selection [xlabel="commission_id"];
+  professeur_sujet -> professeur_selection [xlabel="sujet_id"];
+  candidat_candidat -> professeur_selection [xlabel="candidat_id"];
+  professeur_commission -> professeur_selection_workflow [xlabel="commission_id"];
+  professeur_sujet -> professeur_selection_workflow [xlabel="sujet_id"];
+  candidat_candidat -> professeur_inscription [xlabel="candidat_id"];
+  professeur_sujet -> professeur_inscription [xlabel="sujet_id"];
+  professeur_laboratoire -> professeur_professeur [xlabel="labo_id"];
+}

@@ -5,7 +5,7 @@ const POINTS = [[18, 70, 54], [46, 34, 26, true], [66, 76, 34, true], [84, 36, 4
 
 /**
  * Habille le contenu d'un menu lateral : chaque icone est dans un hublot, celui de la page active est bleu.
- * Commun aux trois gabarits (DashboardLayout, LayoutProfesseur, LayoutDirecteurLabo).
+ * Commun aux deux gabarits (DashboardLayout et EspaceLayout).
  */
 export default function MenuHublots({ children }) {
   return (

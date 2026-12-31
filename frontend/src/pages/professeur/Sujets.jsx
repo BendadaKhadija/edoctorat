@@ -14,10 +14,8 @@ import DialogContent from '@mui/material/DialogContent';
 import DialogTitle from '@mui/material/DialogTitle';
 import IconButton from '@mui/material/IconButton';
 import MenuItem from '@mui/material/MenuItem';
-import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
-import Typography from '@mui/material/Typography';
 
 import { messageErreur } from '../../api/axios';
 import {
@@ -29,20 +27,21 @@ import {
   supprimerSujetProfesseur,
 } from '../../api/professeurApi';
 import ConfirmDialog from '../../components/ConfirmDialog';
-import DataTable from '../../components/DataTable';
-import Pagination from '../../components/Pagination';
+import { BadgeEtat } from '../personnel/Badge';
+import TableauFiltrable from '../personnel/TableauFiltrable';
+import { chargerToutesLesPages } from './pagination';
+import { filtreFormation, filtrePublication, texteSujet } from './sujetsModel';
 import SelectCoDirecteur from './SelectCoDirecteur';
 import { PageProfesseur } from './PageProfesseur';
 
+const nomComplet = (professeur) => [professeur?.prenom, professeur?.nom].filter(Boolean).join(' ') || '—';
+const FILTRES = [filtreFormation, filtrePublication];
 const vide = { titre: '', description: '', formationDoctoraleId: '', coDirecteurId: '' };
 
 export default function Sujets() {
   const [sujets, setSujets] = useState([]);
   const [formations, setFormations] = useState([]);
   const [professeurs, setProfesseurs] = useState([]);
-  const [count, setCount] = useState(0);
-  const [limit, setLimit] = useState(10);
-  const [offset, setOffset] = useState(0);
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState('');
   const [rechargement, setRechargement] = useState(0);
@@ -60,20 +59,18 @@ export default function Sujets() {
     let actif = true;
     setChargement(true);
     Promise.all([
-      getSujetsProfesseur(limit, offset, controleur.signal),
+      chargerToutesLesPages(getSujetsProfesseur, controleur.signal),
       getFormationsDoctorales(50, 0, controleur.signal),
       getProfesseurs(controleur.signal),
     ]).then(([page, formationsPage, listeProfesseurs]) => {
       if (!actif) return;
-      setSujets(Array.isArray(page?.results) ? page.results : []);
-      setCount(Number.isInteger(page?.count) ? page.count : 0);
+      setSujets(page);
       setFormations(Array.isArray(formationsPage?.results) ? formationsPage.results : []);
       setProfesseurs(listeProfesseurs);
       setErreur('');
     }).catch((cause) => {
       if (!actif || cause?.code === 'ERR_CANCELED') return;
       setSujets([]);
-      setCount(0);
       setErreur(messageErreur(cause, 'Impossible de charger vos sujets.'));
     }).finally(() => {
       if (actif) setChargement(false);
@@ -82,7 +79,7 @@ export default function Sujets() {
       actif = false;
       controleur.abort();
     };
-  }, [limit, offset, rechargement]);
+  }, [rechargement]);
 
   const colonnes = useMemo(() => [
     { cle: 'titre', libelle: 'Sujet' },
@@ -92,9 +89,19 @@ export default function Sujets() {
       rendu: (sujet) => sujet.formationDoctorale?.titre || '—',
     },
     {
+      cle: 'encadrement',
+      libelle: 'Encadrement',
+      rendu: (sujet) => (
+        <>
+          <Box>Directeur : {nomComplet(sujet.professeur)}</Box>
+          {sujet.coDirecteur && <Box>Co-directeur : {nomComplet(sujet.coDirecteur)}</Box>}
+        </>
+      ),
+    },
+    {
       cle: 'publier',
       libelle: 'Statut',
-      rendu: (sujet) => sujet.publier ? 'Publié' : 'Brouillon',
+      rendu: (sujet) => <BadgeEtat actif={sujet.publier} oui="Publié" non="Non publié" />,
     },
     {
       cle: 'actions',
@@ -183,39 +190,20 @@ export default function Sujets() {
     <PageProfesseur
       icone={<MenuBookOutlinedIcon />}
       titre="Mes sujets"
-      description="Proposez et consultez vos sujets à partir des contrats backend autorisés."
+      description="Proposez vos sujets de thèse. Le directeur de pôle les publie ensuite."
+      actions={<Button variant="contained" startIcon={<AddIcon />} onClick={ouvrirCreation}>Nouveau sujet</Button>}
     >
       {notification && <Alert severity="success" onClose={() => setNotification('')}>{notification}</Alert>}
       {erreur && <Alert severity="error">{erreur}</Alert>}
-      <Paper variant="outlined" sx={{ p: 2 }}>
-        <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" sx={{ mb: 2 }}>
-          <Box>
-            <Typography variant="h6" fontWeight={700}>Sujets</Typography>
-            <Typography variant="body2" color="text.secondary">
-              Les données proviennent du backend et sont liées à votre compte professeur.
-            </Typography>
-          </Box>
-          <Button variant="contained" startIcon={<AddIcon />} onClick={ouvrirCreation}>
-            Nouveau sujet
-          </Button>
-        </Stack>
-        <DataTable
-          colonnes={colonnes}
-          lignes={sujets}
-          chargement={chargement}
-          messageVide="Aucun sujet associé à votre compte."
-        />
-        <Pagination
-          count={count}
-          limit={limit}
-          offset={offset}
-          disabled={chargement}
-          onChange={(nouvelleLimite, nouvelOffset) => {
-            setLimit(nouvelleLimite);
-            setOffset(nouvelOffset);
-          }}
-        />
-      </Paper>
+      <TableauFiltrable
+        colonnes={colonnes}
+        lignes={sujets}
+        chargement={chargement}
+        texte={texteSujet}
+        placeholder="Titre, professeur ou formation"
+        filtres={FILTRES}
+        messageVide="Aucun sujet associé à votre compte."
+      />
 
       <Dialog open={dialogOuvert} onClose={() => !soumission && setDialogOuvert(false)} fullWidth maxWidth="sm">
         <Box component="form" onSubmit={soumettre}>

@@ -9,11 +9,11 @@ const PHOTOS_ESPACES = ['usmba', 'etude', 'labo', 'campus'];
 
 /**
  * Bandeau en haut d'un espace : la facade, l'icone de la page ouverte et sa photo dans un hublot.
- * menu : le menu de l'espace [{ chemin, icone }]. Le titre de la page reste dans la page.
+ * menu : le menu de l'espace [{ chemin, icone, aussi? }], aussi : autres adresses de la meme page. Le titre de la page reste dans la page.
  */
 export default function BandeauEspace({ espace, personne, menu }) {
   const { pathname } = useLocation();
-  const active = Math.max(0, menu.findIndex((item) => pathname.startsWith(item.chemin)));
+  const active = Math.max(0, menu.findIndex(({ chemin, aussi = [] }) => [chemin, ...aussi].some((debut) => pathname.startsWith(debut))));
   const photo = PHOTOS[PHOTOS_ESPACES[active % PHOTOS_ESPACES.length]];
 
   return (

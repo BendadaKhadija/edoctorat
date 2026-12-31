@@ -32,13 +32,23 @@ class P4HttpStatusTest {
     @Test
     void ressourceAbsenteRetourne404() throws Exception {
         ProfesseurService service = mock(ProfesseurService.class);
-        when(service.pvSujet(99L, null)).thenThrow(ResourceNotFoundException.of("Sujet", 99L));
+        when(service.pvSujet(99L, null, LanguePv.FR)).thenThrow(ResourceNotFoundException.of("Sujet", 99L));
         MockMvc mockMvc = standaloneSetup(new ProfesseurController(service))
                 .setControllerAdvice(new GlobalExceptionHandler())
                 .build();
 
         mockMvc.perform(get("/api/pv/sujet/99/"))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void langueDePvInconnueRetourne400() throws Exception {
+        MockMvc mockMvc = standaloneSetup(new ProfesseurController(mock(ProfesseurService.class)))
+                .setControllerAdvice(new GlobalExceptionHandler())
+                .build();
+
+        mockMvc.perform(get("/api/pv/sujet/33/").param("langue", "xx"))
+                .andExpect(status().isBadRequest());
     }
 
     @Test

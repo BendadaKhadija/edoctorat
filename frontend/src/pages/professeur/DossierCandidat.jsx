@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link as RouterLink, useParams } from 'react-router-dom';
 
 import Alert from '@mui/material/Alert';
+import Avatar from '@mui/material/Avatar';
+import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import Chip from '@mui/material/Chip';
@@ -10,12 +12,14 @@ import Stack from '@mui/material/Stack';
 import FolderOpenOutlinedIcon from '@mui/icons-material/FolderOpenOutlined';
 import Typography from '@mui/material/Typography';
 
-import { API_URL, messageErreur } from '../../api/axios';
+import { messageErreur } from '../../api/axios';
 import { getDossierCandidat } from '../../api/professeurApi';
 import Loader from '../../components/Loader';
+import { urlMedia } from '../personnel/photo';
 import { PageProfesseur } from './PageProfesseur';
 
-export default function DossierCandidat() {
+/** Page : gabarit de l'espace ; retour : la liste des candidats de cet espace. */
+export default function DossierCandidat({ Page = PageProfesseur, retour = '/professeur/candidats' }) {
   const { candidatId } = useParams();
   const [dossier, setDossier] = useState(null);
   const [chargement, setChargement] = useState(true);
@@ -52,30 +56,36 @@ export default function DossierCandidat() {
   }, [candidatId]);
 
   return (
-    <PageProfesseur
+    <Page
       icone={<FolderOpenOutlinedIcon />}
-      titre="Dossiers candidats"
-      description="Consultez les informations autorisées et les documents associés au candidat."
+      titre="Dossier du candidat"
+      description="Informations, diplômes et documents déposés par le candidat."
+      actions={<Button component={RouterLink} to={retour}>Retour aux candidats</Button>}
     >
       {chargement && <Loader />}
       {erreur && <Alert severity="error">{erreur}</Alert>}
       {!candidatId && (
         <Alert severity="info">
           Choisissez un candidat dans « Mes candidats » puis cliquez sur « Consulter » pour ouvrir son dossier.{' '}
-          <RouterLink to="/professeur/candidats">Ouvrir Mes candidats</RouterLink>
+          <RouterLink to={retour}>Ouvrir Mes candidats</RouterLink>
         </Alert>
       )}
       {dossier && (
         <Stack spacing={2}>
           <Card variant="outlined">
             <CardContent>
-              <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" spacing={2}>
-                <Stack spacing={0.5}>
-                  <Typography variant="h6" fontWeight={700}>
+              <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ justifyContent: 'space-between' }}>
+                <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
+                  <Avatar src={urlMedia(dossier.pathPhoto)} alt="" sx={{ width: 64, height: 64, bgcolor: 'primary.main' }}>
+                    {dossier.prenom?.charAt(0)}
+                  </Avatar>
+                  <Stack spacing={0.5}>
+                  <Typography variant="h6" sx={{ fontWeight: 700 }}>
                     {[dossier.prenom, dossier.nom].filter(Boolean).join(' ') || 'Candidat'}
                   </Typography>
                   <Typography color="text.secondary">CNE : {dossier.cne || '—'} · CIN : {dossier.cin || '—'}</Typography>
                   <Typography color="text.secondary">{dossier.email || '—'} · {dossier.telephone || '—'}</Typography>
+                </Stack>
                 </Stack>
                 <Chip
                   label={dossier.etatDossier === 1 ? 'Dossier validé' : 'Dossier en attente'}
@@ -87,12 +97,12 @@ export default function DossierCandidat() {
           </Card>
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
             {dossier.pathCv && (
-              <Link href={`${API_URL}/media/${dossier.pathCv}`} target="_blank" rel="noopener">
+              <Link href={urlMedia(dossier.pathCv)} target="_blank" rel="noopener">
                 Télécharger le CV
               </Link>
             )}
             {dossier.pathPhoto && (
-              <Link href={`${API_URL}/media/${dossier.pathPhoto}`} target="_blank" rel="noopener">
+              <Link href={urlMedia(dossier.pathPhoto)} target="_blank" rel="noopener">
                 Voir la photo
               </Link>
             )}
@@ -103,7 +113,7 @@ export default function DossierCandidat() {
           {(dossier.diplomes || []).map((diplome) => (
             <Card key={diplome.id} variant="outlined">
               <CardContent>
-                <Typography variant="subtitle1" fontWeight={700}>{diplome.intitule}</Typography>
+                <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>{diplome.intitule}</Typography>
                 <Typography variant="body2" color="text.secondary">
                   {[diplome.type, diplome.specialite, diplome.etablissement, diplome.ville]
                     .filter(Boolean).join(' · ') || 'Informations non renseignées'}
@@ -115,7 +125,7 @@ export default function DossierCandidat() {
                   {(diplome.annexes || []).map((annexe) => (
                     <Link
                       key={annexe.id}
-                      href={`${API_URL}/media/${annexe.pathFile}`}
+                      href={urlMedia(annexe.pathFile)}
                       target="_blank"
                       rel="noopener"
                     >
@@ -134,6 +144,6 @@ export default function DossierCandidat() {
           )}
         </Stack>
       )}
-    </PageProfesseur>
+    </Page>
   );
 }

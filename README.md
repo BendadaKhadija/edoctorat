@@ -130,7 +130,8 @@ Relancer le backend et le frontend, puis ouvrir `https://localhost:5173`. Détai
 | `candidat1@example.com` … `candidat12@example.com` | « Je suis candidat », mot de passe = l'email | Candidat |
 | `doumachaymae1@gmail.com` | Google | Directeur de pôle, Directeur de CED, Coordonnateur, Professeur |
 | `bennissmeryeme@gmail.com` | Google | Professeur, Coordonnateur |
-| `hasnaeelalaoui4@gmail.com` | Google | Professeur, Directeur de laboratoire |
+| `hasnae.elalaoui@usmba.ac.ma` | Google (compte académique) | Professeur |
+| `hasnaeelalaoui4@gmail.com` | Google | Directeur de laboratoire, Professeur (pour changer de rôle) |
 | `khadijabendada447@gmail.com` | Google | Scolarité (espace en cours) |
 
 Après une connexion Google, l'application ouvre le premier espace du compte ; pour un autre espace, taper son adresse (`/professeur`, `/ced/sujets`, `/coordonnateur/inscrits`, `/directeur-labo`).

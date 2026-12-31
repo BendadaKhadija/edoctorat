@@ -74,8 +74,8 @@ public class LaboController {
     }
 
     @GetMapping("/pv/labo/")
-    public org.springframework.http.ResponseEntity<byte[]> pvGlobal() {
-        return service.pvGlobal();
+    public org.springframework.http.ResponseEntity<byte[]> pvGlobal(@RequestParam(required = false) String langue) {
+        return service.pvGlobal(ma.usmba.edoctorat.professeur.LanguePv.de(langue));
     }
 
     @GetMapping("/labo/resultats/")

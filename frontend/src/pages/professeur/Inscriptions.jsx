@@ -1,92 +1,61 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 
 import HowToRegOutlinedIcon from '@mui/icons-material/HowToRegOutlined';
 import Alert from '@mui/material/Alert';
-import Paper from '@mui/material/Paper';
 
-import { messageErreur } from '../../api/axios';
-import { getInscriptionsProfesseur } from '../../api/professeurApi';
-import DataTable from '../../components/DataTable';
-import Pagination from '../../components/Pagination';
+import { getInscriptionsProfesseur, getPvSujet } from '../../api/professeurApi';
+import { dateCourte } from '../personnel/alertes';
+import { BadgeEtat } from '../personnel/Badge';
+import BoutonsPv from '../personnel/BoutonsPv';
+import { colonneCandidat, colonneSujet, filtreSujet, texteCandidat } from '../personnel/colonnes';
+import TableauFiltrable from '../personnel/TableauFiltrable';
+import useListe from '../personnel/useListe';
 import { PageProfesseur } from './PageProfesseur';
 
+const FILTRES = [
+  filtreSujet,
+  { cle: 'statut', libelle: 'Statut', valeur: (ligne) => (ligne.valider ? 'Validée' : 'En attente') },
+];
+
 export default function Inscriptions() {
-  const [inscriptions, setInscriptions] = useState([]);
-  const [count, setCount] = useState(0);
-  const [limit, setLimit] = useState(10);
-  const [offset, setOffset] = useState(0);
-  const [chargement, setChargement] = useState(true);
-  const [erreur, setErreur] = useState('');
-
-  useEffect(() => {
-    const controleur = new AbortController();
-    let actif = true;
-    setChargement(true);
-    getInscriptionsProfesseur(limit, offset, controleur.signal)
-      .then((page) => {
-        if (!actif) return;
-        setInscriptions(Array.isArray(page?.results) ? page.results : []);
-        setCount(Number.isInteger(page?.count) ? page.count : 0);
-        setErreur('');
-      })
-      .catch((cause) => {
-        if (!actif || cause?.code === 'ERR_CANCELED') return;
-        setInscriptions([]);
-        setCount(0);
-        setErreur(messageErreur(cause, 'Impossible de charger les inscriptions.'));
-      })
-      .finally(() => {
-        if (actif) setChargement(false);
-      });
-    return () => {
-      actif = false;
-      controleur.abort();
-    };
-  }, [limit, offset]);
-
+  const { lignes, chargement, erreur, setErreur } = useListe(
+    getInscriptionsProfesseur, 'Impossible de charger les inscriptions.'
+  );
   const colonnes = useMemo(() => [
+    colonneCandidat,
+    colonneSujet,
+    { cle: 'dateDiposeDossier', libelle: 'Date de dépôt', rendu: (ligne) => dateCourte(ligne.dateDiposeDossier) },
+    { cle: 'valider', libelle: 'Statut', rendu: (ligne) => <BadgeEtat actif={ligne.valider} oui="Validée" non="En attente" /> },
     {
-      cle: 'candidat',
-      libelle: 'Candidat',
-      rendu: (inscription) => (
-        [inscription.candidat?.prenom, inscription.candidat?.nom].filter(Boolean).join(' ') || '—'
+      cle: 'pv',
+      libelle: 'Procès-verbal du sujet',
+      rendu: ({ sujet }) => sujet && (
+        <BoutonsPv
+          charger={(langue) => getPvSujet(sujet.id, undefined, langue)}
+          nomFichier={`pv-sujet-${sujet.id}`}
+          precision={sujet.titre}
+          onErreur={setErreur}
+        />
       ),
     },
-    { cle: 'cne', libelle: 'CNE', rendu: (inscription) => inscription.candidat?.cne || '—' },
-    { cle: 'sujet', libelle: 'Sujet', rendu: (inscription) => inscription.sujet?.titre || '—' },
-    { cle: 'dateDiposeDossier', libelle: 'Date de dépôt' },
-    {
-      cle: 'valider',
-      libelle: 'Statut',
-      rendu: (inscription) => inscription.valider ? 'Validée' : 'En attente',
-    },
-  ], []);
+  ], [setErreur]);
 
   return (
     <PageProfesseur
       icone={<HowToRegOutlinedIcon />}
       titre="Mes inscriptions"
-      description="Consultez les inscriptions liées à vos sujets."
+      description="Les doctorants inscrits à vos sujets."
     >
       {erreur && <Alert severity="error">{erreur}</Alert>}
-      <Paper variant="outlined" sx={{ p: { xs: 1, sm: 2 } }}>
-        <DataTable
-          colonnes={colonnes}
-          lignes={inscriptions}
-          chargement={chargement}
-          messageVide="Aucune inscription associée à vos sujets."
-        />
-        <Pagination
-          count={count}
-          limit={limit}
-          offset={offset}
-          disabled={chargement}
-          onChange={(nouvelleLimite, nouvelOffset) => {
-            setLimit(nouvelleLimite);
-            setOffset(nouvelOffset);
-          }}
-        />
-      </Paper>
+      <TableauFiltrable
+        colonnes={colonnes}
+        lignes={lignes}
+        chargement={chargement}
+        texte={texteCandidat}
+        placeholder="Nom, CNE ou sujet"
+        filtres={FILTRES}
+        messageVide="Aucune inscription à vos sujets."
+      />
     </PageProfesseur>
   );
 }

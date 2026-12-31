@@ -1,91 +1,57 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 
 import GroupsOutlinedIcon from '@mui/icons-material/GroupsOutlined';
 import Alert from '@mui/material/Alert';
-import Paper from '@mui/material/Paper';
-import Stack from '@mui/material/Stack';
-import Typography from '@mui/material/Typography';
+import Button from '@mui/material/Button';
 
-import { messageErreur } from '../../api/axios';
 import { getCandidatsLabo } from '../../api/laboApi';
-import DataTable from '../../components/DataTable';
-import Pagination from '../../components/Pagination';
+import { BadgeDecision } from '../personnel/Badge';
+import { libelleStatut } from '../personnel/statuts';
+import { colonneCandidat, colonneSujet, filtreSujet, texteCandidat } from '../personnel/colonnes';
+import TableauFiltrable from '../personnel/TableauFiltrable';
+import useListe from '../personnel/useListe';
+import PageLabo from './PageLabo';
+
+const FILTRES = [
+  filtreSujet,
+  { cle: 'professeur', libelle: 'Professeur', valeur: (ligne) => ligne.professeur },
+  { cle: 'statut', libelle: 'Statut', valeur: (ligne) => libelleStatut(ligne.resultat?.decision) },
+];
+const COLONNES = [
+  colonneCandidat,
+  colonneSujet,
+  { cle: 'professeur', libelle: 'Professeur', rendu: (ligne) => ligne.professeur || '—' },
+  { cle: 'statut', libelle: 'Statut', rendu: (ligne) => <BadgeDecision decision={ligne.resultat?.decision} /> },
+  {
+    cle: 'dossier',
+    libelle: 'Dossier',
+    rendu: (ligne) => (
+      <Button component={Link} to={`/directeur-labo/candidats/${ligne.candidat?.id}`} disabled={!ligne.candidat?.id} size="small">
+        Consulter
+      </Button>
+    ),
+  },
+];
 
 export default function CandidatsLabo() {
-  const [candidatures, setCandidatures] = useState([]);
-  const [count, setCount] = useState(0);
-  const [limit, setLimit] = useState(10);
-  const [offset, setOffset] = useState(0);
-  const [chargement, setChargement] = useState(true);
-  const [erreur, setErreur] = useState('');
-
-  useEffect(() => {
-    const controleur = new AbortController();
-    let actif = true;
-    setChargement(true);
-    getCandidatsLabo(limit, offset, controleur.signal)
-      .then((page) => {
-        if (!actif) return;
-        setCandidatures(Array.isArray(page?.results) ? page.results : []);
-        setCount(Number.isInteger(page?.count) ? page.count : 0);
-        setErreur('');
-      })
-      .catch((cause) => {
-        if (!actif || cause?.code === 'ERR_CANCELED') return;
-        setCandidatures([]);
-        setCount(0);
-        setErreur(messageErreur(cause, 'Impossible de charger les candidats du laboratoire.'));
-      })
-      .finally(() => {
-        if (actif) setChargement(false);
-      });
-    return () => {
-      actif = false;
-      controleur.abort();
-    };
-  }, [limit, offset]);
-
-  const colonnes = useMemo(() => [
-    {
-      cle: 'candidat',
-      libelle: 'Candidat',
-      rendu: (item) => [item.candidat?.prenom, item.candidat?.nom].filter(Boolean).join(' ') || '—',
-    },
-    { cle: 'cne', libelle: 'CNE', rendu: (item) => item.candidat?.cne || '—' },
-    { cle: 'sujet', libelle: 'Sujet', rendu: (item) => item.sujet?.titre || '—' },
-    { cle: 'professeur', libelle: 'Professeur', rendu: (item) => item.professeur || '—' },
-  ], []);
+  const { lignes, chargement, erreur } = useListe(getCandidatsLabo, 'Impossible de charger les candidats du laboratoire.');
 
   return (
-    <Stack spacing={3}>
-      <Paper component="header" variant="outlined" sx={{ p: 3 }}>
-        <Stack direction="row" spacing={2} alignItems="center">
-          <GroupsOutlinedIcon color="primary" />
-          <Stack>
-            <Typography variant="h4" fontWeight={750}>Candidats du laboratoire</Typography>
-            <Typography color="text.secondary">Candidatures dont les sujets sont rattachés à ce laboratoire.</Typography>
-          </Stack>
-        </Stack>
-      </Paper>
+    <PageLabo
+      icone={<GroupsOutlinedIcon />}
+      titre="Candidats du laboratoire"
+      description="Les candidatures aux sujets du laboratoire. Ouvrez un dossier pour voir les diplômes et les documents."
+    >
       {erreur && <Alert severity="error">{erreur}</Alert>}
-      <Paper variant="outlined" sx={{ p: { xs: 1, sm: 2 } }}>
-        <DataTable
-          colonnes={colonnes}
-          lignes={candidatures}
-          chargement={chargement}
-          messageVide="Aucun candidat autorisé pour ce laboratoire."
-        />
-        <Pagination
-          count={count}
-          limit={limit}
-          offset={offset}
-          disabled={chargement}
-          onChange={(nouvelleLimite, nouvelOffset) => {
-            setLimit(nouvelleLimite);
-            setOffset(nouvelOffset);
-          }}
-        />
-      </Paper>
-    </Stack>
+      <TableauFiltrable
+        colonnes={COLONNES}
+        lignes={lignes}
+        chargement={chargement}
+        texte={texteCandidat}
+        placeholder="Nom, CNE, sujet ou professeur"
+        filtres={FILTRES}
+        messageVide="Aucune candidature aux sujets du laboratoire."
+      />
+    </PageLabo>
   );
 }

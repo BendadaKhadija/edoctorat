@@ -81,7 +81,7 @@ INSERT INTO directeur_pole_calendrier (id, action, actionAr, dateDebut, dateFin,
     (4, 'Publication des résultats', 'نشر النتائج', '2027-03-01', '2027-03-10', 'candidat'),
     (5, 'Inscription des doctorants', 'تسجيل طلبة الدكتوراه', '2027-03-11', '2027-04-15', 'candidat');
 
--- Comptes : 1-4 équipe (Google), 5-7 et 18-26 candidats (mot de passe = email), 8-17 professeurs fictifs (Google)
+-- Comptes : 1-4 et 27 équipe (Google ; Hasnae a deux comptes : 27 professeur, 4 directeur de labo et professeur), 5-7 et 18-26 candidats (mot de passe = email), 8-17 professeurs fictifs (Google)
 INSERT INTO auth_user (id, password, last_login, is_superuser, username, first_name, last_name, email, is_staff, is_active, date_joined) VALUES
     (1, '!', NULL, 0, 'doumachaymae1@gmail.com', 'Chaymae', 'Douma', 'doumachaymae1@gmail.com', 1, 1, '2026-11-20 09:00:00'),
     (2, '!', NULL, 0, 'khadijabendada447@gmail.com', 'Khadija', 'Bendada', 'khadijabendada447@gmail.com', 1, 1, '2026-11-20 09:00:00'),
@@ -108,7 +108,8 @@ INSERT INTO auth_user (id, password, last_login, is_superuser, username, first_n
     (23, '$2a$10$2xY/pK9sZ8TTDH6Paow7hO0G.NGnU1CIHzK5cEDljaLJUWQCR.Vhu', NULL, 0, 'candidat9@example.com', 'Khaoula', 'Bouzidi', 'candidat9@example.com', 0, 1, '2026-11-20 09:00:00'),
     (24, '$2a$10$aHNCXy.FfO5ldx4NQ4H9LevqRdT3JCNBEa4fPB2WTXa7ulxOXPUS6', NULL, 0, 'candidat10@example.com', 'Ayoub', 'Naciri', 'candidat10@example.com', 0, 1, '2026-11-20 09:00:00'),
     (25, '$2a$10$LLWzqbfI1tCA9nEVZ/xwge2Zy3taNL9VtHFVSOq.ByAzz8J9gAI1C', NULL, 0, 'candidat11@example.com', 'Aminata', 'Diallo', 'candidat11@example.com', 0, 1, '2026-11-20 09:00:00'),
-    (26, '$2a$10$gLLhkMxzQ.epUvYfFowx3ujLEwKKGZPPIxgREg2FUp37/pC4FZ8be', NULL, 0, 'candidat12@example.com', 'Zakaria', 'Hamdouchi', 'candidat12@example.com', 0, 1, '2026-11-20 09:00:00');
+    (26, '$2a$10$gLLhkMxzQ.epUvYfFowx3ujLEwKKGZPPIxgREg2FUp37/pC4FZ8be', NULL, 0, 'candidat12@example.com', 'Zakaria', 'Hamdouchi', 'candidat12@example.com', 0, 1, '2026-11-20 09:00:00'),
+    (27, '!', NULL, 0, 'hasnae.elalaoui@usmba.ac.ma', 'Hasnae', 'El Alaoui', 'hasnae.elalaoui@usmba.ac.ma', 1, 1, '2026-11-20 09:00:00');
 
 INSERT INTO auth_user_groups (user_id, group_id) VALUES
     (1, 5),
@@ -118,6 +119,7 @@ INSERT INTO auth_user_groups (user_id, group_id) VALUES
     (2, 6),
     (3, 2),
     (3, 7),
+    (27, 2),
     (4, 2),
     (4, 3),
     (8, 2),
@@ -154,7 +156,7 @@ INSERT INTO auth_user_groups (user_id, group_id) VALUES
 INSERT INTO professeur_professeur (id, cin, telProfesseur, pathPhoto, grade, numSOM, nombreEncadrer, nombreProposer, etablissement_id, labo_id, user_id) VALUES
     (1, 'C100001', '0600000001', NULL, 'PES', 'SOM001', 5, 5, 'FSTF', NULL, 1),
     (2, 'C100002', '0600000002', NULL, 'PH', 'SOM002', 5, 5, 'FSTF', NULL, 3),
-    (3, 'C100003', '0600000003', NULL, 'PES', 'SOM003', 5, 5, 'FSTF', NULL, 4),
+    (3, 'C100003', '0600000003', NULL, 'PES', 'SOM003', 5, 5, 'FSTF', NULL, 27),
     (4, 'C100004', '0600000004', NULL, 'PA', 'SOM004', 5, 5, 'FSTF', NULL, 8),
     (5, 'C100005', '0600000005', NULL, 'PES', 'SOM005', 5, 5, 'ENSAF', NULL, 9),
     (6, 'C100006', '0600000006', NULL, 'PH', 'SOM006', 5, 5, 'ENSAF', NULL, 10),
@@ -164,7 +166,8 @@ INSERT INTO professeur_professeur (id, cin, telProfesseur, pathPhoto, grade, num
     (10, 'C100010', '0600000010', NULL, 'PA', 'SOM010', 5, 5, 'FSTF', NULL, 14),
     (11, 'C100011', '0600000011', NULL, 'PES', 'SOM011', 5, 5, 'FMPMD', NULL, 15),
     (12, 'C100012', '0600000012', NULL, 'PES', 'SOM012', 5, 5, 'FLSHDM', NULL, 16),
-    (13, 'C100013', '0600000013', NULL, 'PES', 'SOM013', 5, 5, 'FSJES', NULL, 17);
+    (13, 'C100013', '0600000013', NULL, 'PES', 'SOM013', 5, 5, 'FSJES', NULL, 17),
+    (14, 'C100014', '0600000014', NULL, 'PES', 'SOM014', 5, 5, 'FSTF', NULL, 4);
 
 -- Les 3 CED de l'USMBA (Pôle des Études Doctorales)
 INSERT INTO professeur_ced (id, description, pathImage, initiale, titre, directeur_id) VALUES
@@ -174,17 +177,22 @@ INSERT INTO professeur_ced (id, description, pathImage, initiale, titre, directe
 
 -- Laboratoires accrédités du CED Sciences et Techniques
 INSERT INTO professeur_laboratoire (id, nomLaboratoire, description, pathImage, initial, ced_id, directeur_id, etablissement_id) VALUES
-    (1, 'Systèmes Intelligents et Applications', 'Science des données, intelligence artificielle et systèmes intelligents.', NULL, 'SIA', 1, 3, 'FSTF'),
+    (1, 'Systèmes Intelligents et Applications', 'Science des données, intelligence artificielle et systèmes intelligents.', NULL, 'SIA', 1, 14, 'FSTF'),
     (2, 'Intelligence Artificielle, Sciences de Données et Systèmes Émergents', 'Vision par ordinateur, apprentissage automatique et systèmes embarqués.', NULL, 'IASSE', 1, 5, 'ENSAF'),
     (3, 'Génie Mécanique', 'Conception, fabrication et maintenance des systèmes mécaniques.', NULL, 'GM', 1, 7, 'FSTF'),
     (4, 'Chimie Organique Appliquée', 'Synthèse organique, chimie verte et valorisation des ressources naturelles.', NULL, 'COA', 1, 9, 'FSTF'),
     (5, 'Épidémiologie et Recherche en Sciences de la Santé', 'Épidémiologie clinique et santé publique.', NULL, 'ERSS', 1, 11, 'FMPMD');
 
-UPDATE professeur_professeur SET labo_id = 1 WHERE id IN (1, 2, 3, 4);
+UPDATE professeur_professeur SET labo_id = 1 WHERE id IN (1, 2, 3, 4, 14);
 UPDATE professeur_professeur SET labo_id = 2 WHERE id IN (5, 6);
 UPDATE professeur_professeur SET labo_id = 3 WHERE id IN (7, 8);
 UPDATE professeur_professeur SET labo_id = 4 WHERE id IN (9, 10);
 UPDATE professeur_professeur SET labo_id = 5 WHERE id = 11;
+UPDATE professeur_professeur SET specialite = 'Intelligence artificielle' WHERE id IN (2, 3, 5, 14);
+UPDATE professeur_professeur SET specialite = 'Informatique' WHERE id IN (1, 4, 6);
+UPDATE professeur_professeur SET specialite = 'Génie mécanique' WHERE id IN (7, 8);
+UPDATE professeur_professeur SET specialite = 'Chimie organique' WHERE id IN (9, 10);
+UPDATE professeur_professeur SET specialite = 'Épidémiologie' WHERE id = 11;
 
 -- Les 20 formations doctorales accréditées de l'USMBA
 INSERT INTO professeur_formationdoctorale (id, pathImage, initiale, titre, axeDeRecherche, dateAccreditation, ced_id, etablissement_id, coordonnateur_id) VALUES

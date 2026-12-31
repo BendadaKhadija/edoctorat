@@ -90,6 +90,7 @@ CREATE TABLE professeur_professeur (
    telProfesseur    VARCHAR(30)  NULL DEFAULT NULL,
    pathPhoto        VARCHAR(200) NULL DEFAULT NULL,
    grade            VARCHAR(10)  NULL DEFAULT NULL,
+   specialite       VARCHAR(150) NULL DEFAULT NULL,
    numSOM           VARCHAR(50)  NULL DEFAULT NULL,
    nombreEncadrer   INT          NOT NULL,
    nombreProposer   INT          NOT NULL,

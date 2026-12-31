@@ -29,18 +29,20 @@ import {
 } from '../../api/laboApi';
 import { getFormationsDoctorales } from '../../api/professeurApi';
 import ConfirmDialog from '../../components/ConfirmDialog';
-import DataTable from '../../components/DataTable';
-import Pagination from '../../components/Pagination';
 import FileUpload from '../../components/FileUpload';
+import { BadgeEtat } from '../personnel/Badge';
+import TableauFiltrable from '../personnel/TableauFiltrable';
+import { chargerToutesLesPages } from '../professeur/pagination';
+import { filtreFormation, filtreProfesseur, filtrePublication, texteSujet } from '../professeur/sujetsModel';
+import PageLabo from './PageLabo';
 import SelectCoDirecteur from '../professeur/SelectCoDirecteur';
+
+const FILTRES = [filtreProfesseur, filtreFormation, filtrePublication];
 
 export default function SujetsLabo() {
   const [sujets, setSujets] = useState([]);
   const [professeurs, setProfesseurs] = useState([]);
   const [formations, setFormations] = useState([]);
-  const [count, setCount] = useState(0);
-  const [limit, setLimit] = useState(10);
-  const [offset, setOffset] = useState(0);
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState('');
   const [rechargement, setRechargement] = useState(0);
@@ -65,20 +67,18 @@ export default function SujetsLabo() {
     let actif = true;
     setChargement(true);
     Promise.all([
-      getSujetsLabo(limit, offset, controleur.signal),
+      chargerToutesLesPages(getSujetsLabo, controleur.signal),
       getProfesseursLabo(50, 0, controleur.signal),
       getFormationsDoctorales(50, 0, controleur.signal),
     ]).then(([page, professeursPage, formationsPage]) => {
       if (!actif) return;
-      setSujets(Array.isArray(page?.results) ? page.results : []);
-      setCount(Number.isInteger(page?.count) ? page.count : 0);
+      setSujets(page);
       setProfesseurs(Array.isArray(professeursPage?.results) ? professeursPage.results : []);
       setFormations(Array.isArray(formationsPage?.results) ? formationsPage.results : []);
       setErreur('');
     }).catch((cause) => {
       if (!actif || cause?.code === 'ERR_CANCELED') return;
       setSujets([]);
-      setCount(0);
       setErreur(messageErreur(cause, 'Impossible de charger les sujets du laboratoire.'));
     }).finally(() => {
       if (actif) setChargement(false);
@@ -87,7 +87,7 @@ export default function SujetsLabo() {
       actif = false;
       controleur.abort();
     };
-  }, [limit, offset, rechargement]);
+  }, [rechargement]);
 
   const colonnes = useMemo(() => [
     { cle: 'titre', libelle: 'Sujet' },
@@ -100,6 +100,16 @@ export default function SujetsLabo() {
       cle: 'formationDoctorale',
       libelle: 'Formation',
       rendu: (sujet) => sujet.formationDoctorale?.titre || '—',
+    },
+    {
+      cle: 'coDirecteur',
+      libelle: 'Co-directeur',
+      rendu: (sujet) => [sujet.coDirecteur?.prenom, sujet.coDirecteur?.nom].filter(Boolean).join(' ') || '—',
+    },
+    {
+      cle: 'publier',
+      libelle: 'Statut',
+      rendu: (sujet) => <BadgeEtat actif={sujet.publier} oui="Publié" non="Non publié" />,
     },
     {
       cle: 'actions',
@@ -182,28 +192,35 @@ export default function SujetsLabo() {
   }
 
   return (
-    <Stack spacing={3}>
-      <Paper component="header" variant="outlined" sx={{ p: 3 }}>
-        <Stack direction="row" spacing={2} alignItems="center">
-          <MenuBookOutlinedIcon color="primary" />
-          <Box>
-            <Typography variant="h4" fontWeight={750}>Sujets du laboratoire</Typography>
-            <Typography color="text.secondary">
-              Création et consultation limitées aux professeurs du laboratoire.
-            </Typography>
-          </Box>
-        </Stack>
-      </Paper>
+    <PageLabo
+      icone={<MenuBookOutlinedIcon />}
+      titre="Sujets du laboratoire"
+      description="Saisissez les sujets des professeurs du laboratoire, un par un ou avec un fichier sujets.csv."
+      actions={(
+        <Button
+          variant="contained"
+          startIcon={<AddIcon />}
+          onClick={() => {
+            setEnEdition(null);
+            setFormulaire({ titre: '', description: '', formationDoctoraleId: '', professeurId: '', coDirecteurId: '' });
+            setErreurFormulaire('');
+            setDialogOuvert(true);
+          }}
+        >
+          Nouveau sujet
+        </Button>
+      )}
+    >
       {notification && <Alert severity="success" onClose={() => setNotification('')}>{notification}</Alert>}
       {erreur && <Alert severity="error">{erreur}</Alert>}
       <Paper variant="outlined" sx={{ p: 2 }}>
-        <Typography variant="h6" fontWeight={700} sx={{ mb: 1 }}>
+        <Typography variant="h6" sx={{ fontWeight: 700, mb: 1 }}>
           Import CSV
         </Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
           Entêtes requis : titre,formationDoctoraleId,professeurId (facultatifs : description,coDirecteurId)
         </Typography>
-        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} alignItems={{ sm: 'center' }}>
+        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ alignItems: { sm: 'center' } }}>
           <FileUpload
             libelle="Choisir un fichier CSV"
             accept=".csv"
@@ -220,35 +237,15 @@ export default function SujetsLabo() {
           </Button>
         </Stack>
       </Paper>
-      <Paper variant="outlined" sx={{ p: 2 }}>
-        <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" sx={{ mb: 2 }}>
-          <Typography variant="h6" fontWeight={700}>Registre des sujets</Typography>
-          <Button variant="contained" startIcon={<AddIcon />} onClick={() => {
-            setEnEdition(null);
-            setFormulaire({ titre: '', description: '', formationDoctoraleId: '', professeurId: '', coDirecteurId: '' });
-            setErreurFormulaire('');
-            setDialogOuvert(true);
-          }}>
-            Nouveau sujet
-          </Button>
-        </Stack>
-        <DataTable
-          colonnes={colonnes}
-          lignes={sujets}
-          chargement={chargement}
-          messageVide="Aucun sujet enregistré pour ce laboratoire."
-        />
-        <Pagination
-          count={count}
-          limit={limit}
-          offset={offset}
-          disabled={chargement}
-          onChange={(nouvelleLimite, nouvelOffset) => {
-            setLimit(nouvelleLimite);
-            setOffset(nouvelOffset);
-          }}
-        />
-      </Paper>
+      <TableauFiltrable
+        colonnes={colonnes}
+        lignes={sujets}
+        chargement={chargement}
+        texte={texteSujet}
+        placeholder="Titre, professeur ou formation"
+        filtres={FILTRES}
+        messageVide="Aucun sujet enregistré pour ce laboratoire."
+      />
       <Dialog open={dialogOuvert} onClose={() => !soumission && setDialogOuvert(false)} fullWidth maxWidth="sm">
         <Box component="form" onSubmit={soumettre}>
           <DialogTitle>{enEdition ? 'Modifier le sujet' : 'Créer un sujet'}</DialogTitle>
@@ -298,6 +295,6 @@ export default function SujetsLabo() {
         onConfirmer={confirmerSuppression}
         onAnnuler={() => setASupprimer(null)}
       />
-    </Stack>
+    </PageLabo>
   );
 }

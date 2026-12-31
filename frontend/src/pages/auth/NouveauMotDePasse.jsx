@@ -45,14 +45,14 @@ export default function NouveauMotDePasse() {
 
   if (!jeton) {
     return (
-      <EcranConnexion titre={t('inscription.lien_titre')} texte={t('inscription.lien_texte')}>
+      <EcranConnexion photo="campus" titre={t('inscription.lien_titre')} texte={t('inscription.lien_texte')}>
         <Button component={RouterLink} to="/candidat/recover_password" variant="contained">{t('inscription.redemander')}</Button>
       </EcranConnexion>
     );
   }
 
   return (
-    <EcranConnexion titre={t('oublie.nouveau_titre')} texte={t('oublie.nouveau_texte')}>
+    <EcranConnexion photo="campus" titre={t('oublie.nouveau_titre')} texte={t('oublie.nouveau_texte')}>
       <Box component="form" onSubmit={changer}>
         <Alert type="error" message={erreur} onFermer={() => setErreur('')} />
         <Stack spacing={2}>

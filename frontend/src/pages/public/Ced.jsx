@@ -1,14 +1,9 @@
 import { useTranslation } from 'react-i18next';
-import Card from '@mui/material/Card';
-import CardContent from '@mui/material/CardContent';
-import Container from '@mui/material/Container';
-import Grid from '@mui/material/Grid';
-import Typography from '@mui/material/Typography';
 
-import Alert from '../../components/Alert';
-import Loader from '../../components/Loader';
+import { Icone, Rond } from '../../components/hublots/Icone';
 import { getFormations, getLaboratoires } from '../../api/publicApi';
 import EnTete from './EnTete';
+import PageListe from './PageListe';
 import usePublicData from './usePublicData';
 
 /**
@@ -34,34 +29,21 @@ export default function Ced() {
 
   return (
     <>
-      <EnTete
-        titre={t('home.Pole_doctorat', "Pole d'etudes doctorales")}
-        sousTitre={t('home.pole_doctrales.ced', "Centres d'etudes doctorales")}
-      />
-      <Container maxWidth="lg">
-        {chargement && <Loader />}
-        {erreur && <Alert type="error" message={erreur} />}
-
-        <Grid container spacing={3}>
+      <EnTete titre={t('home.accueil.ced')} icone="batiment" photo="usmba" />
+      <PageListe chargement={chargement} erreur={erreur} vide={ceds.length === 0}>
+        <div className="hb-mur hb-arrive">
           {ceds.map((c) => (
-            <Grid key={c.id} size={{ xs: 12, md: 6 }}>
-              <Card variant="outlined" sx={{ height: '100%' }}>
-                <CardContent>
-                  <Typography variant="h6" gutterBottom>{c.titre}</Typography>
-                  <Typography variant="subtitle2" color="primary">
-                    Formations doctorales ({c.formations.length})
-                  </Typography>
-                  <ul>{c.formations.map((f) => <li key={f.id}>{f.titre}</li>)}</ul>
-                  <Typography variant="subtitle2" color="primary">
-                    Laboratoires ({c.labos.length})
-                  </Typography>
-                  <ul>{c.labos.map((l) => <li key={l.id}>{l.nomLaboratoire}</li>)}</ul>
-                </CardContent>
-              </Card>
-            </Grid>
+            <article key={c.id} className="hb-panneau">
+              <Rond nom="batiment" />
+              <h2>{c.titre}</h2>
+              <h3><Icone nom="livre" />{t('home.pages.formations', { n: c.formations.length })}</h3>
+              <ul>{c.formations.map((f) => <li key={f.id}>{f.titre}</li>)}</ul>
+              <h3><Icone nom="fiole" />{t('home.pages.laboratoires', { n: c.labos.length })}</h3>
+              <ul>{c.labos.map((l) => <li key={l.id}>{l.nomLaboratoire}</li>)}</ul>
+            </article>
           ))}
-        </Grid>
-      </Container>
+        </div>
+      </PageListe>
     </>
   );
 }

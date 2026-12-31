@@ -26,7 +26,8 @@ import logo from '../../assets/images/usmba-logo-mini.png';
 import useAuth from '../../auth/useAuth';
 import ChangerEspace from '../../components/ChangerEspace';
 import ConfirmDialog from '../../components/ConfirmDialog';
-import MenuZellige from '../../components/zellige/MenuZellige';
+import BandeauEspace from '../../components/hublots/BandeauEspace';
+import MenuHublots from '../../components/hublots/MenuHublots';
 import MenuNotifications from './MenuNotifications';
 import { urlMedia } from './photo';
 
@@ -49,6 +50,7 @@ export default function EspaceLayout({ titre, role, cheminProfil, sections, char
   const [deconnexion, setDeconnexion] = useState(false);
 
   const nom = [utilisateur?.prenom, utilisateur?.nom].filter(Boolean).join(' ') || utilisateur?.email || role;
+  const liens = sections.flatMap((section) => section.liens);
   const estActif = ({ chemin, aussi = [] }) => [chemin, ...aussi]
     .some((debut) => pathname === debut || pathname.startsWith(`${debut}/`));
 
@@ -67,25 +69,24 @@ export default function EspaceLayout({ titre, role, cheminProfil, sections, char
         selected={actif}
         aria-current={actif ? 'page' : undefined}
         onClick={() => setMenuOuvert(false)}
-        sx={{ minHeight: 44, px: 1.5 }}
       >
-        <ListItemIcon sx={{ minWidth: 38 }}>{item.icone}</ListItemIcon>
+        <ListItemIcon>{item.icone}</ListItemIcon>
         <ListItemText
           primary={item.libelle}
-          slotProps={{ primary: { sx: { fontSize: 14, fontWeight: actif ? 650 : 450 } } }}
+          slotProps={{ primary: { sx: { fontSize: 15 } } }}
         />
       </ListItemButton>
     );
   };
 
   const menu = (
-    <MenuZellige>
+    <MenuHublots>
       <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
         <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', minHeight: HAUTEUR, px: 2 }}>
           <Box component="img" src={logo} alt="" sx={{ width: 40, height: 40, objectFit: 'contain' }} />
           <Box>
             <Typography sx={{ fontWeight: 700, lineHeight: 1.2 }}>eDoctorat</Typography>
-            <Typography variant="caption">USMBA · Fès</Typography>
+            <Typography variant="caption" color="text.secondary">USMBA · Fès</Typography>
           </Box>
         </Stack>
         <Box id="menu-espace" sx={{ px: 1.25, flexGrow: 1 }}>
@@ -95,7 +96,7 @@ export default function EspaceLayout({ titre, role, cheminProfil, sections, char
               component="nav"
               aria-label={section.titre ?? `Menu ${titre}`}
               subheader={section.titre && (
-                <Typography variant="body2" sx={{ px: 1.5, pt: 1, pb: 0.75, opacity: 0.8 }}>{section.titre}</Typography>
+                <Typography variant="body2" color="text.secondary" sx={{ px: 1.5, pt: 1, pb: 0.75 }}>{section.titre}</Typography>
               )}
               sx={{ py: 0.5 }}
             >
@@ -103,14 +104,14 @@ export default function EspaceLayout({ titre, role, cheminProfil, sections, char
             </List>
           ))}
         </Box>
-        <List sx={{ px: 1.25, borderTop: 1, borderColor: 'rgba(255,255,255,0.2)' }}>
-          <ListItemButton onClick={demanderDeconnexion} sx={{ minHeight: 44, px: 1.5 }}>
-            <ListItemIcon sx={{ minWidth: 38 }}><LogoutOutlinedIcon /></ListItemIcon>
-            <ListItemText primary="Déconnexion" slotProps={{ primary: { sx: { fontSize: 14 } } }} />
+        <List sx={{ px: 1.25, borderTop: 1, borderColor: 'divider' }}>
+          <ListItemButton onClick={demanderDeconnexion}>
+            <ListItemIcon><LogoutOutlinedIcon /></ListItemIcon>
+            <ListItemText primary="Déconnexion" slotProps={{ primary: { sx: { fontSize: 15 } } }} />
           </ListItemButton>
         </List>
       </Box>
-    </MenuZellige>
+    </MenuHublots>
   );
 
   return (
@@ -142,10 +143,7 @@ export default function EspaceLayout({ titre, role, cheminProfil, sections, char
           <Typography component="p" noWrap sx={{ flexGrow: 1, fontWeight: 650, visibility: { xs: 'hidden', sm: 'visible' } }}>
             {titre}
           </Typography>
-          {/* Sur téléphone, seule l'icône reste visible : le texte est gardé pour les lecteurs d'écran */}
-          <Box sx={{ flexShrink: 0, '& .MuiButton-root': { fontSize: { xs: 0, sm: 'inherit' } }, '& .MuiButton-startIcon': { mx: { xs: 0, sm: undefined } } }}>
-            <ChangerEspace />
-          </Box>
+          <ChangerEspace />
           <MenuNotifications charger={chargerAlertes} lienComplet={lienNotifications} />
           <ButtonBase
             aria-label={`Compte de ${nom}`}
@@ -185,7 +183,8 @@ export default function EspaceLayout({ titre, role, cheminProfil, sections, char
       </Drawer>
 
       <Box component="main" sx={{ ml: { md: `${LARGEUR}px` }, pt: `${HAUTEUR}px`, minHeight: '100vh' }}>
-        <Box sx={{ maxWidth: 1440, mx: 'auto', p: { xs: 2, sm: 3 } }}>
+        <BandeauEspace espace={titre} personne={nom} menu={liens} />
+        <Box className="hb-corps" sx={{ maxWidth: 1440, mx: 'auto', p: { xs: 2, sm: 3 } }}>
           <Outlet />
         </Box>
       </Box>

@@ -2,7 +2,6 @@ import Box from '@mui/material/Box';
 import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import { alpha } from '@mui/material/styles';
 
 import Zellige from '../../components/zellige/Zellige';
 
@@ -18,16 +17,16 @@ export default function EnTetePage({ espace, titre, description, icone, actions 
         <Stack direction="row" spacing={2} sx={{ alignItems: 'center', minWidth: 0 }}>
           <Box
             aria-hidden="true"
-            sx={(theme) => ({
+            sx={{
               display: 'grid',
               placeItems: 'center',
               flexShrink: 0,
               width: { xs: 44, sm: 52 },
               height: { xs: 44, sm: 52 },
-              borderRadius: 2,
-              color: 'primary.main',
-              bgcolor: alpha(theme.palette.primary.main, 0.09),
-            })}
+              borderRadius: '50%',
+              color: 'white',
+              bgcolor: 'primary.main',
+            }}
           >
             {icone}
           </Box>

@@ -18,7 +18,7 @@ import { TYPES_DIPLOME } from './diplomes';
 function Ligne({ etiquette, valeur }) {
   return (
     <Stack direction="row" spacing={2} sx={{ py: 0.75 }}>
-      <Typography sx={{ minWidth: 220, color: 'text.secondary' }}>{etiquette}</Typography>
+      <Typography sx={{ minWidth: { xs: 120, sm: 220 }, color: 'text.secondary' }}>{etiquette}</Typography>
       <Typography sx={{ fontWeight: 500 }}>{valeur || '\u2014'}</Typography>
     </Stack>
   );

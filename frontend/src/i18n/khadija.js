@@ -2,6 +2,37 @@
 // Meme structure dans les deux langues. Un test verifie qu'aucune cle ne manque (khadija.test.js).
 export const textesP2 = {
   fr: {
+    home: {
+      accueil: {
+        domaines: 'Des formations dans tous les domaines',
+        toutes_formations: 'Toutes les formations',
+      },
+      pages: {
+        vide: 'Rien à afficher pour le moment.',
+        axes: 'Axes de recherche : {{axes}}',
+        ced: 'CED : {{ced}}',
+        accreditation: 'Accréditation : {{date}}',
+        directeur: 'Directeur : {{nom}}',
+        formations: 'Formations doctorales ({{n}})',
+        laboratoires: 'Laboratoires ({{n}})',
+        conseils_texte: 'Six idées à garder en tête avant de choisir votre sujet.',
+        trait_rouge: "Le trait rouge marque la date d'aujourd'hui.",
+      },
+      photos: {
+        usmba: "Présidence de l'Université Sidi Mohamed Ben Abdellah",
+        salle: 'Salle de lecture de la bibliothèque Al Quaraouiyine, Fès',
+        campus: 'Entrée du campus universitaire, Fès',
+        nef: 'Grande salle de la bibliothèque Al Quaraouiyine, Fès',
+        credits: 'Photos de la bibliothèque Al Quaraouiyine (Wikimedia Commons) :',
+      },
+      diaporama: {
+        voir: 'Voir la photo : {{photo}}',
+        precedente: 'Photo précédente',
+        suivante: 'Photo suivante',
+        pause: 'Mettre en pause',
+        relancer: 'Relancer le diaporama',
+      },
+    },
     espaces: {
       changer: "Changer d'espace",
       professeur: 'Professeur',
@@ -135,8 +166,8 @@ export const textesP2 = {
         aucune_texte: 'Le directeur de pôle doit la fixer dans le calendrier.',
       },
       tableau: {
-        mosaique: 'La mosaïque des dossiers',
-        mosaique_texte: 'Une étoile par doctorant. Cliquez dessus pour ouvrir son dossier.',
+        mosaique: 'La façade des dossiers',
+        mosaique_texte: 'Un hublot par doctorant. Cliquez dessus pour ouvrir son dossier.',
         avancement: 'Validés : {{valides}} sur {{total}}',
         vide: 'Aucun dossier pour le moment. Ils apparaissent ici quand un candidat admis choisit son sujet.',
         erreur: 'Impossible de charger le tableau de bord.',
@@ -195,6 +226,37 @@ export const textesP2 = {
   },
 
   ar: {
+    home: {
+      accueil: {
+        domaines: 'تكوينات في جميع المجالات',
+        toutes_formations: 'جميع التكوينات',
+      },
+      pages: {
+        vide: 'لا يوجد شيء لعرضه حاليا.',
+        axes: 'محاور البحث: {{axes}}',
+        ced: 'مركز دراسات الدكتوراه: {{ced}}',
+        accreditation: 'تاريخ الاعتماد: {{date}}',
+        directeur: 'المدير: {{nom}}',
+        formations: 'تكوينات الدكتوراه ({{n}})',
+        laboratoires: 'المختبرات ({{n}})',
+        conseils_texte: 'ست أفكار ينبغي تذكرها قبل اختيار موضوعك.',
+        trait_rouge: 'يشير الخط الأحمر إلى تاريخ اليوم.',
+      },
+      photos: {
+        usmba: 'رئاسة جامعة سيدي محمد بن عبد الله',
+        salle: 'قاعة المطالعة بخزانة القرويين، فاس',
+        campus: 'مدخل الحرم الجامعي، فاس',
+        nef: 'القاعة الكبرى بخزانة القرويين، فاس',
+        credits: 'صور خزانة القرويين (ويكيميديا كومنز):',
+      },
+      diaporama: {
+        voir: 'عرض الصورة: {{photo}}',
+        precedente: 'الصورة السابقة',
+        suivante: 'الصورة التالية',
+        pause: 'إيقاف مؤقت',
+        relancer: 'تشغيل عرض الصور',
+      },
+    },
     espaces: {
       changer: 'تغيير الفضاء',
       professeur: 'أستاذ',
@@ -334,8 +396,8 @@ export const textesP2 = {
         aucune_texte: 'على مدير القطب تحديدها في الروزنامة.',
       },
       tableau: {
-        mosaique: 'فسيفساء الملفات',
-        mosaique_texte: 'نجمة لكل طالب دكتوراه. اضغط عليها لفتح ملفه.',
+        mosaique: 'واجهة الملفات',
+        mosaique_texte: 'نافذة مستديرة لكل طالب دكتوراه. اضغط عليها لفتح ملفه.',
         avancement: 'المصادق عليها: {{valides}} من {{total}}',
         vide: 'لا توجد ملفات حاليا. ستظهر هنا عندما يختار المترشح المقبول موضوعه.',
         erreur: 'تعذر تحميل لوحة القيادة.',

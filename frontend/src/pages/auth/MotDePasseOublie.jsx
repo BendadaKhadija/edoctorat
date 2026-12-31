@@ -39,7 +39,7 @@ export default function MotDePasseOublie() {
 
   if (envoye) {
     return (
-      <EcranConnexion titre={t('inscription.envoye_titre')} texte={t('oublie.envoye_texte', { email: email.trim() })}>
+      <EcranConnexion photo="campus" titre={t('inscription.envoye_titre')} texte={t('oublie.envoye_texte', { email: email.trim() })}>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>{t('inscription.envoye_aide')}</Typography>
         <Button variant="outlined" onClick={() => setEnvoye(false)}>{t('inscription.corriger')}</Button>
       </EcranConnexion>
@@ -47,7 +47,7 @@ export default function MotDePasseOublie() {
   }
 
   return (
-    <EcranConnexion titre={t('oublie.titre')} texte={t('oublie.texte')}>
+    <EcranConnexion photo="campus" titre={t('oublie.titre')} texte={t('oublie.texte')}>
       <Box component="form" onSubmit={envoyer}>
         <Alert type="error" message={erreur} onFermer={() => setErreur('')} />
         <Stack spacing={2}>

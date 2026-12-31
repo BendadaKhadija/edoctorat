@@ -1,13 +1,14 @@
 import { alpha, createTheme } from '@mui/material/styles';
 
 /**
- * Couleurs du projet : le bleu et le rouge du logo USMBA,
+ * Couleurs du projet : le bleu de la facade de l'USMBA, le rouge du logo,
  * plus le vert et le safran des zelliges de Fes.
+ * Le bleu est aussi dans components/hublots/hublots.css (--hb-bleu).
  */
 export const COULEURS = {
-  cobalt: '#003D8F',
-  cobaltFonce: '#002C6B',
-  cobaltClair: '#2F6BC9',
+  cobalt: '#2B3D9E',
+  cobaltFonce: '#1E2B73',
+  cobaltClair: '#4B63D1',
   ciel: '#9CC2F2',
   rouge: '#D9001B',
   vert: '#0C7A5E',
@@ -39,13 +40,16 @@ export default function creerTheme(direction = 'ltr') {
     },
     shape: { borderRadius: 10 },
     components: {
-      MuiButton: { defaultProps: { disableElevation: true } },
+      MuiButton: {
+        defaultProps: { disableElevation: true },
+        styleOverrides: { root: { borderRadius: 24 } },
+      },
       MuiPaper: { styleOverrides: { outlined: { borderColor: '#DCE2EA' } } },
       MuiTableHead: {
-        styleOverrides: { root: { backgroundColor: alpha(COULEURS.cobalt, 0.07) } },
+        styleOverrides: { root: { backgroundColor: alpha(COULEURS.cobalt, 0.05) } },
       },
       MuiTableCell: {
-        styleOverrides: { head: { color: COULEURS.cobalt, fontWeight: 650, borderBottomColor: COULEURS.cobalt } },
+        styleOverrides: { head: { color: COULEURS.cobalt, fontWeight: 650, borderBottom: `2px solid ${COULEURS.cobalt}` } },
       },
     },
   });

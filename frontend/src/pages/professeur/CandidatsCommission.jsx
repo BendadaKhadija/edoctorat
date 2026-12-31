@@ -5,7 +5,6 @@ import Alert from '../../components/Alert';
 import AssessmentOutlinedIcon from '@mui/icons-material/AssessmentOutlined';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import PictureAsPdfOutlinedIcon from '@mui/icons-material/PictureAsPdfOutlined';
-import ConfirmDialog from '../../components/ConfirmDialog';
 import Button from '@mui/material/Button';
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
@@ -51,8 +50,6 @@ export default function CandidatsCommission() {
   const [erreur, setErreur] = useState('');
   const [evaluationId, setEvaluationId] = useState('');
   const [decisionVerrouillee, setDecisionVerrouillee] = useState(false);
-  const [confirmationValidation, setConfirmationValidation] = useState(false);
-  const [validationEnCours, setValidationEnCours] = useState(false);
   const [enregistrementEnCours, setEnregistrementEnCours] = useState(false);
   const [evaluationForm, setEvaluationForm] = useState({
     noteDossier: '',
@@ -119,7 +116,19 @@ export default function CandidatsCommission() {
     });
   }
 
-  function donneesEvaluation(valider = null) {
+  const sansEntretien = ['REJETE', 'ABSENT'].includes(evaluationForm.decision);
+
+  function choisirDecision(decision) {
+    setEvaluationForm((value) => ({
+      ...value,
+      decision,
+      ...(['REJETE', 'ABSENT'].includes(decision)
+        ? { noteEntretien: '', noteEcrite: '', langueEntretien: '' }
+        : {}),
+    }));
+  }
+
+  function donneesEvaluation() {
     return {
       noteDossier: evaluationForm.noteDossier === '' ? null : Number(evaluationForm.noteDossier),
       noteEntretien: evaluationForm.noteEntretien === '' ? null : Number(evaluationForm.noteEntretien),
@@ -127,8 +136,6 @@ export default function CandidatsCommission() {
       langueDossier: evaluationForm.langueDossier || null,
       langueEntretien: evaluationForm.langueEntretien || null,
       decision: evaluationForm.decision || null,
-      valider,
-      publier: null,
     };
   }
 
@@ -159,38 +166,6 @@ export default function CandidatsCommission() {
       setErreur(messageErreur(cause, 'Impossible d’enregistrer l’évaluation.'));
     } finally {
       setEnregistrementEnCours(false);
-    }
-  }
-
-  async function validerDecision() {
-    if (!evaluationId || decisionVerrouillee) return;
-    if (!evaluationForm.decision) {
-      setErreur('Choisissez une décision avant la validation définitive.');
-      setConfirmationValidation(false);
-      return;
-    }
-    if (!notesValides()) {
-      setErreur('Chaque note doit être comprise entre 0 et 20.');
-      setConfirmationValidation(false);
-      return;
-    }
-    setValidationEnCours(true);
-    try {
-      const miseAJour = await modifierEvaluationProfesseur(
-        evaluationId,
-        donneesEvaluation(true)
-      );
-      setEvaluations((valeurs) => valeurs.map((item) => (
-        String(item.id) === String(miseAJour.id) ? miseAJour : item
-      )));
-      setDecisionVerrouillee(Boolean(miseAJour.valider));
-      setConfirmationValidation(false);
-      setErreur('');
-      setNotification('Décision validée définitivement.');
-    } catch (cause) {
-      setErreur(messageErreur(cause, 'Impossible de valider la décision.'));
-    } finally {
-      setValidationEnCours(false);
     }
   }
 
@@ -297,7 +272,7 @@ export default function CandidatsCommission() {
                 type="number"
                 label="Note orale"
                 value={evaluationForm.noteEntretien}
-                disabled={!evaluationId || decisionVerrouillee}
+                disabled={!evaluationId || decisionVerrouillee || sansEntretien}
                 onChange={(event) => setEvaluationForm((value) => ({
                   ...value,
                   noteEntretien: event.target.value,
@@ -311,7 +286,7 @@ export default function CandidatsCommission() {
                 type="number"
                 label="Note écrite"
                 value={evaluationForm.noteEcrite}
-                disabled={!evaluationId || decisionVerrouillee}
+                disabled={!evaluationId || decisionVerrouillee || sansEntretien}
                 onChange={(event) => setEvaluationForm((value) => ({
                   ...value,
                   noteEcrite: event.target.value,
@@ -337,7 +312,7 @@ export default function CandidatsCommission() {
                 size="small"
                 label="Langue de l’entretien"
                 value={evaluationForm.langueEntretien}
-                disabled={!evaluationId || decisionVerrouillee}
+                disabled={!evaluationId || decisionVerrouillee || sansEntretien}
                 onChange={(event) => setEvaluationForm((value) => ({
                   ...value,
                   langueEntretien: event.target.value,
@@ -350,29 +325,29 @@ export default function CandidatsCommission() {
             <Select
               labelId="decision-candidat-label"
               value={evaluationForm.decision}
-              onChange={(event) => setEvaluationForm((value) => ({
-                ...value,
-                decision: event.target.value,
-              }))}
+              onChange={(event) => choisirDecision(event.target.value)}
               label="Décision pour le candidat sélectionné"
               size="small"
             >
               <MenuItem value="" disabled>Choisir une décision</MenuItem>
               <MenuItem value="LP">Liste principale (LP)</MenuItem>
               <MenuItem value="LA">Liste d’attente (LA)</MenuItem>
-              <MenuItem value="AUCUN">Aucun candidat retenu</MenuItem>
+              <MenuItem value="AUCUN">Non retenu (AUCUN)</MenuItem>
+              <MenuItem value="REJETE">Dossier rejeté, non convoqué (REJETE)</MenuItem>
+              <MenuItem value="ABSENT">Absent à l’entretien (ABSENT)</MenuItem>
             </Select>
             <FormHelperText>
-              Chaque décision sera prise manuellement pour chaque candidat.
+              La décision reste modifiable jusqu’à sa validation par le directeur du laboratoire.
             </FormHelperText>
           </FormControl>
           <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-            La commission peut retenir zéro, un ou plusieurs candidats. Chaque décision (LP, LA ou AUCUN) est individuelle; les notes ne déterminent aucune liste automatiquement.
+            La commission peut retenir zéro, un ou plusieurs candidats. Chaque décision est individuelle; les notes ne déterminent aucune liste automatiquement. REJETE concerne un candidat non convoqué, ABSENT un candidat convoqué qui ne s’est pas présenté : ils n’ont pas de notes d’entretien.
           </Typography>
           {decisionVerrouillee && (
-            <Alert severity="success" sx={{ mt: 2 }}>
-              Cette décision est définitive et ne peut plus être modifiée.
-            </Alert>
+            <Alert
+              type="success"
+              message="Cette décision a été validée par le directeur du laboratoire et ne peut plus être modifiée."
+            />
           )}
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} sx={{ mt: 2 }}>
             <Button
@@ -382,26 +357,9 @@ export default function CandidatsCommission() {
             >
               {enregistrementEnCours ? 'Enregistrement…' : 'Enregistrer l’évaluation'}
             </Button>
-            <Button
-              variant="outlined"
-              disabled={!evaluationId || !evaluationForm.decision || decisionVerrouillee || validationEnCours}
-              onClick={() => setConfirmationValidation(true)}
-            >
-              Valider définitivement la décision
-            </Button>
           </Stack>
         </CardContent>
       </Card>
-      <ConfirmDialog
-        ouvert={confirmationValidation}
-        titre="Validation définitive"
-        message="La décision et l’évaluation de ce candidat seront verrouillées. Cette action est irréversible."
-        texteConfirmer="Valider définitivement"
-        danger
-        onConfirmer={validerDecision}
-        onAnnuler={() => !validationEnCours && setConfirmationValidation(false)}
-      />
-
       <Card variant="outlined">
         <CardContent>
           <Stack

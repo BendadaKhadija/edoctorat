@@ -1,0 +1,1211 @@
+{
+  "info": {
+    "name": "eDoctorat - Personne 3 (Meryem) : espace candidat",
+    "description": "Les 13 endpoints de l'espace candidat.\n\nAvant de lancer :\n1. Demarrer le backend (port 8443) et MySQL.\n2. En mode developpement (app.security.dev-mode=true) le jeton n'est pas necessaire : app.dev-user-id designe le candidat.\n3. Sinon, POST /api/token/ avec un compte candidat, puis coller le jeton dans la variable token.\n4. Renseigner candidatureId, diplomeId et sujetId avec des identifiants de votre base.\n\nLe dossier \"Regles metier (refus attendus)\" doit echouer : c'est le but. Chaque requete y verifie le code HTTP et le message rendu par le backend.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8443/api"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "candidatureId",
+      "value": "4"
+    },
+    {
+      "key": "diplomeId",
+      "value": "3"
+    },
+    {
+      "key": "sujetId",
+      "value": "2"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Lecture",
+      "item": [
+        {
+          "name": "Mes informations",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Le CNE est renseigne\", () => pm.expect(pm.response.json().cne).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "candidat-info",
+                ""
+              ],
+              "raw": "{{baseUrl}}/candidat-info/"
+            },
+            "description": "Le dossier du candidat connecte (18 champs, francais et arabe)."
+          }
+        },
+        {
+          "name": "Sujets publies (pagine)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Format pagine {count, next, previous, results}\", () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j).to.have.keys(\"count\", \"next\", \"previous\", \"results\");",
+                  "});",
+                  "pm.test(\"Tous sont publies\", () => {",
+                  "  pm.response.json().results.forEach(s => pm.expect(s.publier).to.eql(true));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "get-published-subjects",
+                ""
+              ],
+              "raw": "{{baseUrl}}/get-published-subjects/?limit=5&offset=0",
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "5"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                }
+              ]
+            },
+            "description": "Sujets ouverts a la candidature. Pagination serveur."
+          }
+        },
+        {
+          "name": "Sujets publies (recherche)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"La recherche filtre bien\", () => {",
+                  "  const j = pm.response.json();",
+                  "  pm.expect(j.count).to.be.at.most(pm.collectionVariables.get(\"totalSujets\") || 99);",
+                  "  j.results.forEach(s => pm.expect(s.titre.toLowerCase()).to.include(\"securite\"));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "get-published-subjects",
+                ""
+              ],
+              "raw": "{{baseUrl}}/get-published-subjects/?recherche=securite&limit=10&offset=0",
+              "query": [
+                {
+                  "key": "recherche",
+                  "value": "securite"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                }
+              ]
+            },
+            "description": "La recherche est faite par le serveur, pas par le navigateur."
+          }
+        },
+        {
+          "name": "Sujets publies (par formation doctorale)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "get-published-subjects",
+                ""
+              ],
+              "raw": "{{baseUrl}}/get-published-subjects/?formationDoctorale=1&limit=10&offset=0",
+              "query": [
+                {
+                  "key": "formationDoctorale",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                }
+              ]
+            },
+            "description": "Filtre par formation doctorale."
+          }
+        },
+        {
+          "name": "Mon parcours",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Une liste\", () => pm.expect(pm.response.json()).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "candidat-parcours",
+                ""
+              ],
+              "raw": "{{baseUrl}}/candidat-parcours/"
+            },
+            "description": "Mes diplomes avec leurs PDF (annexes)."
+          }
+        },
+        {
+          "name": "Mes candidatures",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Trois au maximum (regle du professeur)\", () => {",
+                  "  pm.expect(pm.response.json().length).to.be.at.most(3);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "candidat-postules",
+                ""
+              ],
+              "raw": "{{baseUrl}}/candidat-postules/"
+            },
+            "description": "Les sujets auxquels j ai postule."
+          }
+        },
+        {
+          "name": "Mes notifications",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Une liste\", () => pm.expect(pm.response.json()).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "get-candidat-notifications",
+                ""
+              ],
+              "raw": "{{baseUrl}}/get-candidat-notifications/"
+            },
+            "description": "Convocations aux entretiens et resultats publies."
+          }
+        },
+        {
+          "name": "Dossier d un candidat (reserve aux professeurs)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 pour un professeur, 403 pour un candidat\", () => {",
+                  "  pm.expect([200, 403]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "get-candidat-profile",
+                "1"
+              ],
+              "raw": "{{baseUrl}}/get-candidat-profile/1"
+            },
+            "description": "Dossier complet. @PreAuthorize(\"hasRole('PROFESSEUR')\") : un candidat recoit 403 en mode securise."
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Ecriture",
+      "item": [
+        {
+          "name": "Postuler a un sujet",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"La candidature porte le bon sujet\", () => {",
+                  "  pm.expect(pm.response.json().sujet.id).to.eql(2);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "candidat-postules",
+                ""
+              ],
+              "raw": "{{baseUrl}}/candidat-postules/"
+            },
+            "description": "Enregistre une candidature. Verifie la periode, la publication et le doublon.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sujetId\": 2\n}"
+            }
+          }
+        },
+        {
+          "name": "Retirer une candidature",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "candidat-postules",
+                "{{candidatureId}}",
+                ""
+              ],
+              "raw": "{{baseUrl}}/candidat-postules/{{candidatureId}}/"
+            },
+            "description": "Attention : l id de la CANDIDATURE, pas celui du sujet."
+          }
+        },
+        {
+          "name": "Ajouter un diplome (avec PDF)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Le type est enregistre\", () => pm.expect(pm.response.json().type).to.eql(\"MASTER\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "candidat-parcours",
+                ""
+              ],
+              "raw": "{{baseUrl}}/candidat-parcours/"
+            },
+            "description": "Formulaire multipart. moyenGenerale doit etre entre 0 et 20.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "intitule",
+                  "value": "Master Genie Logiciel",
+                  "type": "text"
+                },
+                {
+                  "key": "type",
+                  "value": "MASTER",
+                  "type": "text"
+                },
+                {
+                  "key": "dateCommission",
+                  "value": "2020-07-01",
+                  "type": "text"
+                },
+                {
+                  "key": "mention",
+                  "value": "Bien",
+                  "type": "text"
+                },
+                {
+                  "key": "pays",
+                  "value": "Maroc",
+                  "type": "text"
+                },
+                {
+                  "key": "etablissement",
+                  "value": "FSDM Fes",
+                  "type": "text"
+                },
+                {
+                  "key": "specialite",
+                  "value": "Genie Logiciel",
+                  "type": "text"
+                },
+                {
+                  "key": "ville",
+                  "value": "Fes",
+                  "type": "text"
+                },
+                {
+                  "key": "province",
+                  "value": "Fes",
+                  "type": "text"
+                },
+                {
+                  "key": "moyenGenerale",
+                  "value": "15.5",
+                  "type": "text"
+                },
+                {
+                  "key": "diplomeFile",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Modifier un diplome",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "candidat-parcours",
+                "{{diplomeId}}",
+                ""
+              ],
+              "raw": "{{baseUrl}}/candidat-parcours/{{diplomeId}}/"
+            },
+            "description": "Fichier absent = on garde l ancien PDF.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "intitule",
+                  "value": "Master Genie Logiciel",
+                  "type": "text"
+                },
+                {
+                  "key": "type",
+                  "value": "MASTER",
+                  "type": "text"
+                },
+                {
+                  "key": "dateCommission",
+                  "value": "2020-07-01",
+                  "type": "text"
+                },
+                {
+                  "key": "mention",
+                  "value": "Tres bien",
+                  "type": "text"
+                },
+                {
+                  "key": "pays",
+                  "value": "Maroc",
+                  "type": "text"
+                },
+                {
+                  "key": "etablissement",
+                  "value": "FSDM Fes",
+                  "type": "text"
+                },
+                {
+                  "key": "specialite",
+                  "value": "Genie Logiciel",
+                  "type": "text"
+                },
+                {
+                  "key": "ville",
+                  "value": "Fes",
+                  "type": "text"
+                },
+                {
+                  "key": "province",
+                  "value": "Fes",
+                  "type": "text"
+                },
+                {
+                  "key": "moyenGenerale",
+                  "value": "16.8",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Supprimer un diplome",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "candidat-parcours",
+                "{{diplomeId}}",
+                ""
+              ],
+              "raw": "{{baseUrl}}/candidat-parcours/{{diplomeId}}/"
+            },
+            "description": "Efface aussi les PDF du disque."
+          }
+        },
+        {
+          "name": "Modifier mes informations",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "candidat-info",
+                ""
+              ],
+              "raw": "{{baseUrl}}/candidat-info/"
+            },
+            "description": "Formulaire multipart : 18 champs, plus la photo et le CV.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "nom",
+                  "value": "Bennis",
+                  "type": "text"
+                },
+                {
+                  "key": "prenom",
+                  "value": "Meryem",
+                  "type": "text"
+                },
+                {
+                  "key": "nomCandidatAr",
+                  "value": "بنيس",
+                  "type": "text"
+                },
+                {
+                  "key": "prenomCandidatAr",
+                  "value": "مريم",
+                  "type": "text"
+                },
+                {
+                  "key": "cne",
+                  "value": "R130000001",
+                  "type": "text"
+                },
+                {
+                  "key": "cin",
+                  "value": "CD100001",
+                  "type": "text"
+                },
+                {
+                  "key": "pays",
+                  "value": "Maroc",
+                  "type": "text"
+                },
+                {
+                  "key": "adresse",
+                  "value": "12 rue Al Massira",
+                  "type": "text"
+                },
+                {
+                  "key": "adresseAr",
+                  "value": "12 شارع المسيرة",
+                  "type": "text"
+                },
+                {
+                  "key": "sexe",
+                  "value": "F",
+                  "type": "text"
+                },
+                {
+                  "key": "villeDeNaissance",
+                  "value": "Fes",
+                  "type": "text"
+                },
+                {
+                  "key": "villeDeNaissanceAr",
+                  "value": "فاس",
+                  "type": "text"
+                },
+                {
+                  "key": "ville",
+                  "value": "Fes",
+                  "type": "text"
+                },
+                {
+                  "key": "dateDeNaissance",
+                  "value": "1998-05-12",
+                  "type": "text"
+                },
+                {
+                  "key": "typeDeHandiCape",
+                  "value": "",
+                  "type": "text"
+                },
+                {
+                  "key": "academie",
+                  "value": "Fes-Meknes",
+                  "type": "text"
+                },
+                {
+                  "key": "telCandidat",
+                  "value": "0611111111",
+                  "type": "text"
+                },
+                {
+                  "key": "situation_familiale",
+                  "value": "Celibataire",
+                  "type": "text"
+                },
+                {
+                  "key": "fonctionnaire",
+                  "value": "false",
+                  "type": "text"
+                },
+                {
+                  "key": "pathPhoto",
+                  "type": "file",
+                  "src": []
+                },
+                {
+                  "key": "pathCv",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "S inscrire sur un sujet",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"L inscription est creee\", () => pm.expect(pm.response.json().id).to.be.a(\"number\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "add-inscription",
+                "{{sujetId}}",
+                ""
+              ],
+              "raw": "{{baseUrl}}/add-inscription/{{sujetId}}/"
+            },
+            "description": "La grande regle : en s inscrivant, le candidat se desiste des autres sujets, dont les places redeviennent libres pour la liste d attente."
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Regles metier (refus attendus)",
+      "item": [
+        {
+          "name": "Postuler a un 4e sujet -> refus",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Message du backend\", () => pm.expect(pm.response.json().message).to.include(\"plus de 3 sujets\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "candidat-postules",
+                ""
+              ],
+              "raw": "{{baseUrl}}/candidat-postules/"
+            },
+            "description": "Regle du professeur : trois candidatures au maximum.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sujetId\": 6\n}"
+            }
+          }
+        },
+        {
+          "name": "Postuler deux fois au meme sujet -> refus",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Message du backend\", () => pm.expect(pm.response.json().message).to.include(\"deja postule\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "candidat-postules",
+                ""
+              ],
+              "raw": "{{baseUrl}}/candidat-postules/"
+            },
+            "description": "Doublon.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sujetId\": 2\n}"
+            }
+          }
+        },
+        {
+          "name": "Deuxieme diplome du meme type -> refus",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Message du backend\", () => pm.expect(pm.response.json().message).to.include(\"deja enregistre un diplome de type\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "candidat-parcours",
+                ""
+              ],
+              "raw": "{{baseUrl}}/candidat-parcours/"
+            },
+            "description": "Un seul diplome par type : on ne passe pas deux fois le baccalaureat.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "intitule",
+                  "value": "Licence bis",
+                  "type": "text"
+                },
+                {
+                  "key": "type",
+                  "value": "LICENCE",
+                  "type": "text"
+                },
+                {
+                  "key": "dateCommission",
+                  "value": "2019-07-01",
+                  "type": "text"
+                },
+                {
+                  "key": "mention",
+                  "value": "Bien",
+                  "type": "text"
+                },
+                {
+                  "key": "pays",
+                  "value": "Maroc",
+                  "type": "text"
+                },
+                {
+                  "key": "etablissement",
+                  "value": "FSDM Fes",
+                  "type": "text"
+                },
+                {
+                  "key": "specialite",
+                  "value": "Informatique",
+                  "type": "text"
+                },
+                {
+                  "key": "ville",
+                  "value": "Fes",
+                  "type": "text"
+                },
+                {
+                  "key": "province",
+                  "value": "Fes",
+                  "type": "text"
+                },
+                {
+                  "key": "moyenGenerale",
+                  "value": "13.0",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Moyenne hors bareme -> refus",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "candidat-parcours",
+                ""
+              ],
+              "raw": "{{baseUrl}}/candidat-parcours/"
+            },
+            "description": "moyenGenerale doit rester entre 0 et 20 (@DecimalMin / @DecimalMax).",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "intitule",
+                  "value": "Doctorat",
+                  "type": "text"
+                },
+                {
+                  "key": "type",
+                  "value": "DOCTORATE_EN_MEDICINE",
+                  "type": "text"
+                },
+                {
+                  "key": "dateCommission",
+                  "value": "2021-07-01",
+                  "type": "text"
+                },
+                {
+                  "key": "mention",
+                  "value": "Bien",
+                  "type": "text"
+                },
+                {
+                  "key": "pays",
+                  "value": "Maroc",
+                  "type": "text"
+                },
+                {
+                  "key": "etablissement",
+                  "value": "FMP Fes",
+                  "type": "text"
+                },
+                {
+                  "key": "specialite",
+                  "value": "Medecine",
+                  "type": "text"
+                },
+                {
+                  "key": "ville",
+                  "value": "Fes",
+                  "type": "text"
+                },
+                {
+                  "key": "province",
+                  "value": "Fes",
+                  "type": "text"
+                },
+                {
+                  "key": "moyenGenerale",
+                  "value": "25",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Pays inconnu -> refus",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Message du backend\", () => pm.expect(pm.response.json().message).to.include(\"Pays inconnu\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "candidat-info",
+                ""
+              ],
+              "raw": "{{baseUrl}}/candidat-info/"
+            },
+            "description": "Le pays doit exister dans la table pays. Le formulaire est complet : sinon la validation (@NotBlank) repond 400 avant que le service ne controle le pays.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "nom",
+                  "value": "Bennis",
+                  "type": "text"
+                },
+                {
+                  "key": "prenom",
+                  "value": "Meryem",
+                  "type": "text"
+                },
+                {
+                  "key": "nomCandidatAr",
+                  "value": "بنيس",
+                  "type": "text"
+                },
+                {
+                  "key": "prenomCandidatAr",
+                  "value": "مريم",
+                  "type": "text"
+                },
+                {
+                  "key": "cne",
+                  "value": "R130000001",
+                  "type": "text"
+                },
+                {
+                  "key": "cin",
+                  "value": "CD100001",
+                  "type": "text"
+                },
+                {
+                  "key": "pays",
+                  "value": "Atlantide",
+                  "type": "text"
+                },
+                {
+                  "key": "adresse",
+                  "value": "12 rue Al Massira",
+                  "type": "text"
+                },
+                {
+                  "key": "adresseAr",
+                  "value": "12 شارع المسيرة",
+                  "type": "text"
+                },
+                {
+                  "key": "sexe",
+                  "value": "F",
+                  "type": "text"
+                },
+                {
+                  "key": "villeDeNaissance",
+                  "value": "Fes",
+                  "type": "text"
+                },
+                {
+                  "key": "villeDeNaissanceAr",
+                  "value": "فاس",
+                  "type": "text"
+                },
+                {
+                  "key": "ville",
+                  "value": "Fes",
+                  "type": "text"
+                },
+                {
+                  "key": "dateDeNaissance",
+                  "value": "1998-05-12",
+                  "type": "text"
+                },
+                {
+                  "key": "typeDeHandiCape",
+                  "value": "",
+                  "type": "text"
+                },
+                {
+                  "key": "academie",
+                  "value": "Fes-Meknes",
+                  "type": "text"
+                },
+                {
+                  "key": "telCandidat",
+                  "value": "0611111111",
+                  "type": "text"
+                },
+                {
+                  "key": "situation_familiale",
+                  "value": "Celibataire",
+                  "type": "text"
+                },
+                {
+                  "key": "fonctionnaire",
+                  "value": "false",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "S inscrire une deuxieme fois -> refus",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Message du backend\", () => pm.expect(pm.response.json().message).to.include(\"deja inscrit\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "add-inscription",
+                "3",
+                ""
+              ],
+              "raw": "{{baseUrl}}/add-inscription/3/"
+            },
+            "description": "Un candidat ne s inscrit que sur un seul sujet."
+          }
+        },
+        {
+          "name": "Diplome d un autre candidat -> refus",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"403 ou 404\", () => pm.expect([403, 404]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "candidat-parcours",
+                "1",
+                ""
+              ],
+              "raw": "{{baseUrl}}/candidat-parcours/1/"
+            },
+            "description": "Controle de propriete : on ne touche qu a ses propres lignes."
+          }
+        }
+      ]
+    }
+  ]
+}

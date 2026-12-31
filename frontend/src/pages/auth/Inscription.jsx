@@ -76,14 +76,14 @@ export default function Inscription() {
 
   if (!jeton || lienRefuse) {
     return (
-      <EcranConnexion titre={t('inscription.lien_titre')} texte={lienRefuse || t('inscription.lien_texte')}>
+      <EcranConnexion photo="etude" titre={t('inscription.lien_titre')} texte={lienRefuse || t('inscription.lien_texte')}>
         <Button component={RouterLink} to="/candidat/pre-register" variant="contained">{t('inscription.redemander')}</Button>
       </EcranConnexion>
     );
   }
   if (!candidat) {
     return (
-      <EcranConnexion titre={t('inscription.formulaire_titre')} texte={t('inscription.verification')}>
+      <EcranConnexion photo="etude" titre={t('inscription.formulaire_titre')} texte={t('inscription.verification')}>
         <CircularProgress size={28} />
       </EcranConnexion>
     );
@@ -101,7 +101,7 @@ export default function Inscription() {
   const motDePasse = { type: 'password', autoComplete: 'new-password', slotProps: { htmlInput: { minLength: 8, maxLength: 72 } } };
 
   return (
-    <EcranConnexion large titre={t('inscription.formulaire_titre')}
+    <EcranConnexion photo="etude" large titre={t('inscription.formulaire_titre')}
       texte={t('inscription.formulaire_texte', { nom: `${candidat.prenom} ${candidat.nom}`, email: candidat.email })}>
       <Box component="form" onSubmit={creer}>
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2, mb: 3 }}>

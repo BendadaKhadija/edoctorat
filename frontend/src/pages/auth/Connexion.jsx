@@ -1,11 +1,8 @@
 import { Link as RouterLink, useLocation, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Alert from '@mui/material/Alert';
-import Button from '@mui/material/Button';
-import Stack from '@mui/material/Stack';
-import SchoolIcon from '@mui/icons-material/School';
-import BadgeIcon from '@mui/icons-material/Badge';
 
+import { Icone, Rond } from '../../components/hublots/Icone';
 import EcranConnexion from './EcranConnexion';
 import { API_URL } from '../../api/axios';
 
@@ -25,16 +22,14 @@ export default function Connexion() {
   return (
     <EcranConnexion titre={t('login.titre')} texte={t('login.texte')}>
       {erreur && <Alert severity="error" sx={{ mb: 2 }}>{erreur}</Alert>}
-      <Stack spacing={2}>
-        <Button component={RouterLink} to="/candidat/login" state={state} variant="contained" size="large"
-          startIcon={<SchoolIcon />} sx={{ py: 1.75 }}>
-          {t('login.candidat')}
-        </Button>
-        <Button variant="outlined" size="large" startIcon={<BadgeIcon />} sx={{ py: 1.75 }}
-          href={`${API_URL}/oauth2/authorization/google`}>
-          {t('login.personnel')}
-        </Button>
-      </Stack>
+      <div className="hb-mur" style={{ '--k': 1 }}>
+        <RouterLink to="/candidat/login" state={state} className="hb-panneau hb-ligne">
+          <Rond nom="toque" />{t('login.candidat')}<Icone nom="fleche" />
+        </RouterLink>
+        <a href={`${API_URL}/oauth2/authorization/google`} className="hb-panneau hb-ligne">
+          <Rond nom="badge" />{t('login.personnel')}<Icone nom="fleche" />
+        </a>
+      </div>
     </EcranConnexion>
   );
 }

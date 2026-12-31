@@ -7,6 +7,7 @@ import MenuBookOutlinedIcon from '@mui/icons-material/MenuBookOutlined';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
+import Chip from '@mui/material/Chip';
 import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
@@ -22,6 +23,7 @@ import { messageErreur } from '../../api/axios';
 import {
   creerSujetProfesseur,
   getFormationsDoctorales,
+  getProfesseurs,
   getSujetsProfesseur,
   modifierSujetProfesseur,
   supprimerSujetProfesseur,
@@ -29,13 +31,15 @@ import {
 import ConfirmDialog from '../../components/ConfirmDialog';
 import DataTable from '../../components/DataTable';
 import Pagination from '../../components/Pagination';
+import SelectCoDirecteur from './SelectCoDirecteur';
 import { PageProfesseur } from './PageProfesseur';
 
-const vide = { titre: '', description: '', formationDoctoraleId: '', publier: false };
+const vide = { titre: '', description: '', formationDoctoraleId: '', coDirecteurId: '' };
 
 export default function Sujets() {
   const [sujets, setSujets] = useState([]);
   const [formations, setFormations] = useState([]);
+  const [professeurs, setProfesseurs] = useState([]);
   const [count, setCount] = useState(0);
   const [limit, setLimit] = useState(10);
   const [offset, setOffset] = useState(0);
@@ -58,11 +62,13 @@ export default function Sujets() {
     Promise.all([
       getSujetsProfesseur(limit, offset, controleur.signal),
       getFormationsDoctorales(50, 0, controleur.signal),
-    ]).then(([page, formationsPage]) => {
+      getProfesseurs(controleur.signal),
+    ]).then(([page, formationsPage, listeProfesseurs]) => {
       if (!actif) return;
       setSujets(Array.isArray(page?.results) ? page.results : []);
       setCount(Number.isInteger(page?.count) ? page.count : 0);
       setFormations(Array.isArray(formationsPage?.results) ? formationsPage.results : []);
+      setProfesseurs(listeProfesseurs);
       setErreur('');
     }).catch((cause) => {
       if (!actif || cause?.code === 'ERR_CANCELED') return;
@@ -93,7 +99,7 @@ export default function Sujets() {
     {
       cle: 'actions',
       libelle: 'Actions',
-      rendu: (sujet) => (
+      rendu: (sujet) => (sujet.modifiable ? (
         <Stack direction="row">
           <IconButton
             aria-label={`Modifier ${sujet.titre}`}
@@ -103,7 +109,7 @@ export default function Sujets() {
                 titre: sujet.titre || '',
                 description: sujet.description || '',
                 formationDoctoraleId: sujet.formationDoctorale?.id || '',
-                publier: Boolean(sujet.publier),
+                coDirecteurId: sujet.coDirecteur?.id || '',
               });
               setErreurFormulaire('');
               setDialogOuvert(true);
@@ -119,7 +125,7 @@ export default function Sujets() {
             <DeleteOutlineIcon />
           </IconButton>
         </Stack>
-      ),
+      ) : <Chip size="small" variant="outlined" label="Co-direction" />),
     },
   ], []);
 
@@ -142,9 +148,8 @@ export default function Sujets() {
       titre: formulaire.titre.trim(),
       description: formulaire.description.trim(),
       formationDoctoraleId: Number(formulaire.formationDoctoraleId),
-      coDirecteurId: null,
+      coDirecteurId: formulaire.coDirecteurId ? Number(formulaire.coDirecteurId) : null,
       professeurId: null,
-      publier: Boolean(formulaire.publier),
     };
     try {
       if (enEdition) await modifierSujetProfesseur(enEdition.id, donnees);
@@ -244,6 +249,12 @@ export default function Sujets() {
                   <MenuItem key={formation.id} value={formation.id}>{formation.titre}</MenuItem>
                 ))}
               </TextField>
+              <SelectCoDirecteur
+                professeurs={professeurs}
+                actuel={enEdition?.coDirecteur}
+                value={formulaire.coDirecteurId}
+                onChange={(coDirecteurId) => setFormulaire((valeur) => ({ ...valeur, coDirecteurId }))}
+              />
               {erreurFormulaire && <Alert severity="error">{erreurFormulaire}</Alert>}
             </Stack>
           </DialogContent>

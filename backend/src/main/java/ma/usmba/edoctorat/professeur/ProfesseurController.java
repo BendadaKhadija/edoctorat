@@ -9,6 +9,7 @@ import ma.usmba.edoctorat.pole.dto.ResultatCandidatDto;
 import ma.usmba.edoctorat.professeur.dto.ExaminerRequest;
 import ma.usmba.edoctorat.professeur.dto.SujetDto;
 import ma.usmba.edoctorat.professeur.dto.SujetRequest;
+import ma.usmba.edoctorat.publics.dto.ProfesseurRefDto;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -36,6 +37,11 @@ public class ProfesseurController {
         return service.creerSujet(request);
     }
 
+    @GetMapping("/sujets/{id}/")
+    public SujetDto sujet(@PathVariable Long id) {
+        return service.sujet(id);
+    }
+
     @PutMapping("/sujets/{id}/")
     public SujetDto modifierSujet(@PathVariable Long id, @Valid @RequestBody SujetRequest request) {
         return service.modifierSujet(id, request);
@@ -45,6 +51,12 @@ public class ProfesseurController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void supprimerSujet(@PathVariable Long id) {
         service.supprimerSujet(id);
+    }
+
+    @GetMapping("/get-professeurs/")
+    public PageResponse<ProfesseurRefDto> professeurs(@RequestParam(required = false) Integer limit,
+                                                      @RequestParam(required = false) Integer offset) {
+        return service.professeurs(limit, offset);
     }
 
     @GetMapping("/participant/")

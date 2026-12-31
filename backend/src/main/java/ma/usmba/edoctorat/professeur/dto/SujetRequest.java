@@ -7,6 +7,5 @@ public record SujetRequest(@NotBlank String titre,
                            String description,
                            @NotNull Long formationDoctoraleId,
                            Long coDirecteurId,
-                           Long professeurId,
-                           Boolean publier) {
+                           Long professeurId) {
 }

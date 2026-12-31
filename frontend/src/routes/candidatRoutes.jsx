@@ -1,5 +1,7 @@
 import { Route } from 'react-router-dom';
 
+import ProtectedRoute from '../auth/ProtectedRoute';
+
 import DashboardIcon from '@mui/icons-material/DashboardOutlined';
 import PersonIcon from '@mui/icons-material/PersonOutlined';
 import SchoolIcon from '@mui/icons-material/School';
@@ -29,18 +31,21 @@ const menuCandidat = [
 ];
 
 const candidatRoutes = (
-  <Route
-    path="/candidat"
-    element={<DashboardLayout titreCle="candidat.espace" titre="Espace candidat" menu={menuCandidat} />}
-  >
-    <Route index element={<TableauDeBord />} />
-    <Route path="tableau-de-bord" element={<TableauDeBord />} />
-    <Route path="infos" element={<Infos />} />
-    <Route path="parcours" element={<Parcours />} />
-    <Route path="postuler" element={<Postuler />} />
-    <Route path="sujets-choisis" element={<SujetsChoisis />} />
-    <Route path="notifications" element={<Notifications />} />
-    <Route path="profil" element={<Profil />} />
+  // Comme les autres espaces : il faut etre connecte, et avoir le role candidat.
+  <Route element={<ProtectedRoute roles={['candidat']} />}>
+    <Route
+      path="/candidat"
+      element={<DashboardLayout titreCle="candidat.espace" titre="Espace candidat" menu={menuCandidat} />}
+    >
+      <Route index element={<TableauDeBord />} />
+      <Route path="tableau-de-bord" element={<TableauDeBord />} />
+      <Route path="infos" element={<Infos />} />
+      <Route path="parcours" element={<Parcours />} />
+      <Route path="postuler" element={<Postuler />} />
+      <Route path="sujets-choisis" element={<SujetsChoisis />} />
+      <Route path="notifications" element={<Notifications />} />
+      <Route path="profil" element={<Profil />} />
+    </Route>
   </Route>
 );
 

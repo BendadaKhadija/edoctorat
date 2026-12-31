@@ -2,6 +2,26 @@
 // Meme structure dans les deux langues. Un test verifie qu'aucune cle ne manque (khadija.test.js).
 export const textesP2 = {
   fr: {
+    home: {
+      accueil: {
+        domaines: 'Des formations dans tous les domaines',
+        toutes_formations: 'Toutes les formations',
+      },
+      photos: {
+        usmba: "Présidence de l'Université Sidi Mohamed Ben Abdellah",
+        salle: 'Salle de lecture de la bibliothèque Al Quaraouiyine, Fès',
+        campus: 'Entrée du campus universitaire, Fès',
+        nef: 'Grande salle de la bibliothèque Al Quaraouiyine, Fès',
+        credits: 'Photos de la bibliothèque Al Quaraouiyine (Wikimedia Commons) :',
+      },
+      diaporama: {
+        voir: 'Voir la photo : {{photo}}',
+        precedente: 'Photo précédente',
+        suivante: 'Photo suivante',
+        pause: 'Mettre en pause',
+        relancer: 'Relancer le diaporama',
+      },
+    },
     espaces: {
       changer: "Changer d'espace",
       professeur: 'Professeur',
@@ -195,6 +215,26 @@ export const textesP2 = {
   },
 
   ar: {
+    home: {
+      accueil: {
+        domaines: 'تكوينات في جميع المجالات',
+        toutes_formations: 'جميع التكوينات',
+      },
+      photos: {
+        usmba: 'رئاسة جامعة سيدي محمد بن عبد الله',
+        salle: 'قاعة المطالعة بخزانة القرويين، فاس',
+        campus: 'مدخل الحرم الجامعي، فاس',
+        nef: 'القاعة الكبرى بخزانة القرويين، فاس',
+        credits: 'صور خزانة القرويين (ويكيميديا كومنز):',
+      },
+      diaporama: {
+        voir: 'عرض الصورة: {{photo}}',
+        precedente: 'الصورة السابقة',
+        suivante: 'الصورة التالية',
+        pause: 'إيقاف مؤقت',
+        relancer: 'تشغيل عرض الصور',
+      },
+    },
     espaces: {
       changer: 'تغيير الفضاء',
       professeur: 'أستاذ',

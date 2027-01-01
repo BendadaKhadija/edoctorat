@@ -236,6 +236,7 @@ class ProfesseurServiceTest {
         candidat.setId(21L);
         candidat.setUser(unProfesseur(21L, "Benda").getUser());
         Postuler candidature = new Postuler();
+        candidature.setId(1L);
         candidature.setCandidat(candidat);
         candidature.setSujet(sujet);
         when(postulers.findBySujetProfesseurIdOrSujetCoDirecteurId(7L, 7L)).thenReturn(List.of(candidature));
@@ -468,20 +469,20 @@ class ProfesseurServiceTest {
                 mock(DiplomeRepository.class), mock(AnnexeRepository.class),
                 mock(LaboratoireRepository.class), mock(PeriodeService.class));
 
-        var response = service.pvSujet(33L, 9L);
+        var response = service.pvSujet(33L, 9L, LanguePv.FR);
         assertEquals(200, response.getStatusCode().value());
         assertEquals("pv-commission-9-sujet-33.pdf",
                 response.getHeaders().getContentDisposition().getFilename());
         try (PdfReader reader = new PdfReader(response.getBody())) {
             String contenu = new PdfTextExtractor(reader).getTextFromPage(1);
-            assertTrue(contenu.contains("Professeur: Responsable Sujet"));
+            assertTrue(contenu.contains("Professeur : Responsable Sujet"));
             assertTrue(contenu.contains("Membre"));
-            assertTrue(contenu.contains("Commission:"));
+            assertTrue(contenu.contains("Commission :"));
             assertTrue(contenu.contains("Lieu autorise"));
             assertTrue(contenu.contains("Oui"));
-            assertTrue(contenu.contains("Nombre de candidats non retenus (AUCUN) : 1"));
+            assertTrue(contenu.contains("Non retenu (AUCUN) : "));
             assertFalse(contenu.contains("Lieu confidentiel"));
-            assertFalse(contenu.contains("Professeur: Membre Commission"));
+            assertFalse(contenu.contains("Professeur : Membre Commission"));
         }
     }
 
@@ -839,7 +840,7 @@ class ProfesseurServiceTest {
                 mock(DiplomeRepository.class), mock(AnnexeRepository.class),
                 mock(LaboratoireRepository.class), mock(PeriodeService.class));
 
-        var response = service.pvSujet(33L);
+        var response = service.pvSujet(33L, null, LanguePv.FR);
 
         assertEquals(200, response.getStatusCode().value());
         try (PdfReader reader = new PdfReader(response.getBody())) {

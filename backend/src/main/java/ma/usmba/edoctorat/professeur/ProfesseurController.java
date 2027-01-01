@@ -95,8 +95,9 @@ public class ProfesseurController {
     @GetMapping("/pv/sujet/{sujetId}/")
     public org.springframework.http.ResponseEntity<byte[]> pvSujet(
             @PathVariable Long sujetId,
-            @RequestParam(required = false) Long commissionId) {
-        return service.pvSujet(sujetId, commissionId);
+            @RequestParam(required = false) Long commissionId,
+            @RequestParam(required = false) String langue) {
+        return service.pvSujet(sujetId, commissionId, LanguePv.de(langue));
     }
 
 }

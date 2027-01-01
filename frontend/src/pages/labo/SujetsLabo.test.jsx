@@ -5,6 +5,9 @@ import SujetsLabo from './SujetsLabo';
 import { getProfesseursLabo, getSujetsLabo, modifierSujetLabo } from '../../api/laboApi';
 import { getFormationsDoctorales } from '../../api/professeurApi';
 
+// Les menus déroulants MUI sont lents à ouvrir dans jsdom
+vi.setConfig({ testTimeout: 20000 });
+
 vi.mock('../../api/laboApi', () => ({
   creerSujetLabo: vi.fn(),
   getProfesseursLabo: vi.fn(),

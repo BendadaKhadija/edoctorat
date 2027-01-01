@@ -19,7 +19,7 @@ import PrintIcon from '@mui/icons-material/PrintOutlined';
 import Alert from '../../components/Alert';
 import ConfirmDialog from '../../components/ConfirmDialog';
 import Loader from '../../components/Loader';
-import EtoileProgression from '../../components/zellige/EtoileProgression';
+import { HublotProgression } from '../../components/hublots/Hublot';
 import { API_URL, messageErreur } from '../../api/axios';
 import { controlerDossier, getDossier, telechargerRecu } from '../../api/scolariteApi';
 import { formaterDate } from './dates';
@@ -148,7 +148,7 @@ export default function Dossier() {
         <Grid size={{ xs: 12, lg: 5 }}>
           <Paper variant="outlined" sx={{ p: 3 }}>
             <Stack direction="row" spacing={2.5} sx={{ alignItems: 'center', mb: 2 }}>
-              <EtoileProgression valeur={recues.length} total={pieces.length} taille={120} />
+              <HublotProgression valeur={recues.length} total={pieces.length} taille={120} />
               <Box>
                 <Typography variant="h6" component="h2">{txt('pieces')}</Typography>
                 <Typography variant="body2" color="text.secondary">

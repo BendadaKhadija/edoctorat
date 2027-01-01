@@ -68,8 +68,8 @@ export async function getCandidatsSujet(sujetId, limit = 50, offset = 0, signal)
   return data;
 }
 
-export async function getPvGlobalLabo() {
-  const { data } = await api.get('/pv/labo/', { responseType: 'blob' });
+export async function getPvGlobalLabo(langue = 'fr') {
+  const { data } = await api.get('/pv/labo/', { params: { langue }, responseType: 'blob' });
   return data;
 }
 

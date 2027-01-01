@@ -24,12 +24,10 @@ export default function CommissionProgress({ etapeActive }) {
     <Paper variant="outlined" sx={{ p: { xs: 2, md: 3 } }}>
       <Stack
         direction={{ xs: 'column', sm: 'row' }}
-        spacing={1.5}
-        justifyContent="space-between"
-        alignItems={{ sm: 'center' }}
+        spacing={1.5} sx={{ justifyContent: 'space-between', alignItems: { sm: 'center' } }}
       >
         <Stack spacing={0.5}>
-          <Typography variant="h6" fontWeight={700}>
+          <Typography variant="h6" sx={{ fontWeight: 700 }}>
             Parcours de la commission
           </Typography>
           <Typography variant="body2" color="text.secondary">

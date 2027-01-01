@@ -10,7 +10,7 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 
 import Alert from '../../components/Alert';
-import Etoile from '../../components/zellige/Etoile';
+import Hublot from '../../components/hublots/Hublot';
 import { getMesCandidatures, getMesNotifications, getMonParcours } from '../../api/candidatApi';
 import { getCalendrier } from '../../api/publicApi';
 import { cleDelai, etapesDuCandidat, etatEtape, joursAAfficher } from './echeances';
@@ -24,16 +24,16 @@ function aujourdhui() {
   return new Date().toISOString().slice(0, 10);
 }
 
-/** Un chiffre dans une etoile de zellige, avec son libelle. */
+/** Un chiffre dans un hublot, avec son libelle. */
 function Compteur({ valeur, total, libelle, lien, texteLien }) {
   return (
     <Paper variant="outlined" sx={{ p: 2.5, flex: '1 1 220px' }}>
       <Stack direction="row" sx={{ gap: 2, alignItems: 'center' }}>
-        <Etoile taille={72}>
+        <Hublot taille={72}>
           <Box component="span" sx={{ fontSize: 20, fontWeight: 700 }}>
             {total == null ? valeur : `${valeur}/${total}`}
           </Box>
-        </Etoile>
+        </Hublot>
         <Box sx={{ minWidth: 0 }}>
           <Typography sx={{ fontWeight: 650 }}>{libelle}</Typography>
           {lien && (

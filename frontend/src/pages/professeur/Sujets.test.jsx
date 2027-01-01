@@ -10,6 +10,9 @@ import {
   modifierSujetProfesseur,
 } from '../../api/professeurApi';
 
+// Les menus déroulants MUI sont lents à ouvrir dans jsdom
+vi.setConfig({ testTimeout: 20000 });
+
 vi.mock('../../api/professeurApi', () => ({
   creerSujetProfesseur: vi.fn(),
   getFormationsDoctorales: vi.fn(),

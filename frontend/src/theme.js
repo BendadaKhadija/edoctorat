@@ -40,13 +40,16 @@ export default function creerTheme(direction = 'ltr') {
     },
     shape: { borderRadius: 10 },
     components: {
-      MuiButton: { defaultProps: { disableElevation: true } },
+      MuiButton: {
+        defaultProps: { disableElevation: true },
+        styleOverrides: { root: { borderRadius: 24 } },
+      },
       MuiPaper: { styleOverrides: { outlined: { borderColor: '#DCE2EA' } } },
       MuiTableHead: {
-        styleOverrides: { root: { backgroundColor: alpha(COULEURS.cobalt, 0.07) } },
+        styleOverrides: { root: { backgroundColor: alpha(COULEURS.cobalt, 0.05) } },
       },
       MuiTableCell: {
-        styleOverrides: { head: { color: COULEURS.cobalt, fontWeight: 650, borderBottomColor: COULEURS.cobalt } },
+        styleOverrides: { head: { color: COULEURS.cobalt, fontWeight: 650, borderBottom: `2px solid ${COULEURS.cobalt}` } },
       },
     },
   });

@@ -16,10 +16,10 @@ describe('API professeur — téléchargement du PV', () => {
   });
 
   it('transmet la commission pour générer un PV scoped à celle-ci', async () => {
-    await getPvSujet(33, 9);
+    await getPvSujet(33, 9, 'ar');
 
     expect(api.get).toHaveBeenCalledWith('/pv/sujet/33/', {
-      params: { commissionId: 9 },
+      params: { commissionId: 9, langue: 'ar' },
       responseType: 'blob',
     });
   });
@@ -28,7 +28,7 @@ describe('API professeur — téléchargement du PV', () => {
     await getPvSujet(33);
 
     expect(api.get).toHaveBeenCalledWith('/pv/sujet/33/', {
-      params: undefined,
+      params: { langue: 'fr' },
       responseType: 'blob',
     });
   });

@@ -11,8 +11,7 @@ import Typography from '@mui/material/Typography';
 import Alert from '../../components/Alert';
 import Loader from '../../components/Loader';
 import SearchBar from '../../components/SearchBar';
-import Etoile from '../../components/zellige/Etoile';
-import EtoileEtat from '../../components/zellige/EtoileEtat';
+import Hublot, { HublotEtat } from '../../components/hublots/Hublot';
 import { getStatistiques } from '../../api/scolariteApi';
 import resumePeriode from './periode';
 
@@ -23,9 +22,9 @@ function Periode({ periode }) {
   const { nombre, titre, texte } = resumePeriode(periode, t, i18n.language);
   return (
     <Stack direction="row" sx={{ gap: { xs: 2, sm: 3 }, alignItems: 'center', bgcolor: 'primary.main', color: 'white', borderRadius: 1, p: { xs: 2, sm: 3 }, mb: 3 }}>
-      <Etoile taille={92} fond="white" couleur="primary.main">
+      <Hublot taille={92} fond="white" couleur="primary.main">
         <Box component="span" sx={{ fontSize: nombre.length > 4 ? 17 : 26 }}>{nombre}</Box>
-      </Etoile>
+      </Hublot>
       <Box>
         <Typography variant="h5" component="h2">{titre}</Typography>
         <Typography sx={{ mt: 0.5, opacity: 0.9 }}>{texte}</Typography>
@@ -58,13 +57,13 @@ function Formation({ formation }) {
                 <Box component={RouterLink} to={`/scolarite/dossiers/${d.id}`} aria-label={`${d.nom}, ${etat}`}
                   sx={{
                     display: 'block',
-                    borderRadius: 1,
+                    borderRadius: '50%',
                     transition: 'transform 0.2s',
-                    '&:hover': { transform: 'rotate(22.5deg)' },
+                    '&:hover': { transform: 'scale(1.18)' },
                     '&:focus-visible': { outline: '3px solid', outlineColor: 'primary.main' },
                     '@media (prefers-reduced-motion: reduce)': { transition: 'none', '&:hover': { transform: 'none' } },
                   }}>
-                  <EtoileEtat etat={d.etat} taille={44} />
+                  <HublotEtat etat={d.etat} taille={44} />
                 </Box>
               </Tooltip>
             </li>
@@ -75,7 +74,7 @@ function Formation({ formation }) {
   );
 }
 
-/** /scolarite/tableau-de-bord : une etoile par dossier, la mosaique se complete avec les validations. */
+/** /scolarite/tableau-de-bord : un hublot par dossier, la facade se remplit avec les validations. */
 export default function TableauDeBord() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -122,7 +121,7 @@ export default function TableauDeBord() {
         <Stack direction="row" sx={{ flexWrap: 'wrap', columnGap: 4, rowGap: 1.5, my: 3 }}>
           {ETATS.map((etat) => (
             <Stack key={etat} direction="row" sx={{ gap: 1, alignItems: 'center' }}>
-              <EtoileEtat etat={etat} taille={34} />
+              <HublotEtat etat={etat} taille={34} />
               <Typography component="span" sx={{ fontSize: 28, fontWeight: 700, lineHeight: 1 }}>{nombres[etat]}</Typography>
               <Typography component="span">{t(`scolarite.${nombres[etat] > 1 ? 'etats_pluriel' : 'etats'}.${etat}`)}</Typography>
             </Stack>

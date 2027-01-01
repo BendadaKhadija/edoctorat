@@ -1,0 +1,256 @@
+/*
+ * Theme « hublots » : la facade de la presidence de l'USMBA
+ * (hublots ronds, bande bleue, panneaux gris).
+ * Que des proprietes logiques (inline-start...) pour que l'arabe se retourne tout seul.
+ */
+:root {
+  --hb-bleu: #2b3d9e;
+  --hb-nuit: #12162c;
+  --hb-gris: #aebbc8;
+  --hb-joint: #93a2b1;
+  --hb-clair: #e6ebf0;
+  --hb-texte: #4a546b;
+  --hb-doux: cubic-bezier(0.7, 0, 0.2, 1);
+  --hb-sortie: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --hb-bord: max(5vw, 18px);
+}
+
+.hb-marge { padding-inline: var(--hb-bord); }
+.hb-section { padding: clamp(48px, 6vw, 84px) var(--hb-bord); background: white; }
+.hb-section h2 { margin: 0; font-size: clamp(26px, 2.9vw, 38px); line-height: 1.12; text-wrap: balance; }
+.hb-section h3 { margin: 0; font-size: 19px; line-height: 1.3; font-weight: 650; }
+.hb-section p { margin: 0; line-height: 1.6; }
+.hb-entete { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: center; justify-content: space-between; margin-bottom: 28px; }
+
+/* Facade : panneaux gris et joints */
+.hb-facade {
+  background:
+    linear-gradient(var(--hb-joint) 1px, transparent 1px) 0 0 / 100% 74px,
+    linear-gradient(90deg, var(--hb-joint) 1px, transparent 1px) 0 0 / 132px 100%,
+    var(--hb-gris);
+}
+
+/* Icones */
+.hb-i { display: block; flex: none; width: 1.5em; height: 1.5em; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.hb-i path { stroke-dasharray: 1; animation: hb-trace 1.1s 0.15s var(--hb-doux) backwards; }
+[dir='rtl'] .hb-i-direction { scale: -1 1; }
+a:hover > .hb-i path, button:hover > .hb-i path, .hb-panneau:hover .hb-rond path, .hb-decouvrir a:hover .hb-rond path { animation: hb-retrace 0.8s var(--hb-doux); }
+
+.hb-rond { display: grid; place-items: center; flex: none; width: var(--t); height: var(--t); border-radius: 50%; background: var(--hb-bleu); color: white; font-size: calc(var(--t) * 0.32); }
+.hb-point { position: absolute; width: var(--t); height: var(--t); inset-inline-start: var(--l); top: var(--h); margin-inline-start: calc(var(--t) / -2); margin-top: calc(var(--t) / -2); border-radius: 50%; background: var(--hb-nuit); animation: hb-pop 0.7s var(--d) var(--hb-sortie) backwards; }
+.hb-point.hb-bleu { background: var(--hb-bleu); }
+
+/* Boutons : un rond grandit au survol */
+.hb-bouton.MuiButton-root, .hb-connexion .MuiButton-root { min-height: 46px; padding-inline: 24px; border-radius: 23px; overflow: hidden; isolation: isolate; }
+.hb-bouton.MuiButton-root::before, .hb-connexion .MuiButton-contained::before { content: ''; position: absolute; z-index: -1; inset: 50% auto auto 50%; width: 24px; height: 24px; margin: -12px; border-radius: 50%; background: var(--hb-nuit); scale: 0; transition: scale 0.55s var(--hb-sortie); }
+.hb-bouton.MuiButton-root:hover::before, .hb-connexion .MuiButton-contained:hover::before { scale: 26; }
+.hb-bouton.MuiButton-outlined { background: white; }
+.hb-bouton.MuiButton-outlined:hover { color: white; }
+
+/* Barre du haut : un point se pose sous le lien */
+.hb-lien.MuiButton-root { gap: 9px; padding-inline: 13px; }
+.hb-lien::after { content: ''; position: absolute; bottom: 0; left: 50%; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: var(--hb-bleu); scale: 0; transition: scale 0.35s var(--hb-sortie); }
+.hb-lien:hover::after, .hb-lien.active::after { scale: 1; }
+
+/* Accueil : texte, hublots, photo */
+.hb-hero { position: relative; display: grid; grid-template-columns: 47% 53%; height: clamp(520px, calc(100vh - 150px), 680px); background: white; }
+.hb-mot { align-self: center; padding-inline: var(--hb-bord) 116px; }
+.hb-mot h1 { margin: 0; font-size: clamp(34px, 4.3vw, 56px); line-height: 1.12; text-wrap: balance; }
+.hb-mot p { margin: 20px 0 30px; max-width: 30em; font-size: 18px; line-height: 1.6; }
+.hb-boutons { display: flex; flex-wrap: wrap; gap: 12px; }
+.hb-scene { position: relative; overflow: hidden; background: var(--hb-gris); }
+.hb-scene img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hb-hublots { position: absolute; z-index: 1; inset-block: 0; inset-inline-start: 47%; width: 0; }
+.hb-hublots button { position: absolute; width: var(--t); height: var(--t); inset-inline-start: var(--l); top: var(--h); margin-inline-start: calc(var(--t) / -2); margin-top: calc(var(--t) / -2); padding: 0; border: 0; border-radius: 50%; background: white; box-shadow: 0 6px 22px #12162c40; cursor: pointer; animation: hb-pop 0.8s var(--d) var(--hb-sortie) backwards; transition: scale 0.4s var(--hb-sortie); }
+.hb-hublots button:hover { scale: 1.08; }
+.hb-hublots button:disabled { cursor: default; scale: 1; }
+.hb-hublots button:focus-visible, .hb-panneau:focus-visible, .hb-decouvrir a:focus-visible { outline: 3px solid var(--hb-bleu); outline-offset: 3px; }
+.hb-hublots img { position: absolute; inset: 7px; width: calc(100% - 14px); height: calc(100% - 14px); border-radius: 50%; object-fit: cover; background: var(--hb-gris); }
+.hb-hublots svg { position: absolute; inset: 0; width: 100%; height: 100%; rotate: -90deg; }
+.hb-hublots circle { fill: none; stroke: var(--hb-bleu); stroke-width: 7; stroke-dasharray: 1; animation: hb-tour 6.5s linear backwards; }
+.hb-arret .hb-hublots circle { animation-play-state: paused; }
+
+.hb-bande { display: flex; align-items: center; gap: 8px 18px; min-height: 66px; padding-block: 10px; background: var(--hb-bleu); color: white; }
+.hb-bande p { margin: 0; margin-inline-end: auto; }
+.hb-bande button { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #ffffff26; color: white; font-size: 16px; cursor: pointer; transition: background 0.25s, color 0.25s; }
+.hb-bande button:hover { background: white; color: var(--hb-bleu); }
+.hb-bande button:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+
+/* Etapes du concours, posees sur la bande bleue */
+.hb-etapes { position: relative; display: grid; grid-template-columns: repeat(var(--k), minmax(0, 1fr)); margin: 36px 0 0; padding: 0; list-style: none; }
+.hb-etapes::before { content: ''; position: absolute; top: 44px; inset-inline: 0 calc(-1 * var(--hb-bord)); height: 12px; background: var(--hb-bleu); transform-origin: left; animation: hb-tire 1.5s var(--hb-doux) backwards; }
+[dir='rtl'] .hb-etapes::before { transform-origin: right; }
+.hb-etapes li { position: relative; padding-inline-end: 18px; }
+.hb-etapes .hb-rond { margin-bottom: 16px; background: white; color: var(--hb-texte); box-shadow: inset 0 0 0 6px var(--hb-gris); animation: hb-pop 0.7s calc(var(--n) * 0.14s + 0.25s) var(--hb-sortie) backwards; }
+.hb-etapes .hb-passee .hb-rond { background: var(--hb-clair); color: var(--hb-bleu); box-shadow: inset 0 0 0 6px var(--hb-bleu); }
+.hb-etapes .hb-en-cours .hb-rond { background: var(--hb-nuit); color: white; box-shadow: inset 0 0 0 6px var(--hb-bleu), 0 0 0 0 #2b3d9e66; animation: hb-pop 0.7s calc(var(--n) * 0.14s + 0.25s) var(--hb-sortie) backwards, hb-pouls 2.6s 1.5s infinite; }
+.hb-etat { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: var(--hb-bleu); }
+.hb-etat::before { content: ''; width: 13px; height: 13px; border-radius: 50%; background: var(--hb-bleu); }
+
+/* Panneaux : au survol, le hublot grandit et remplit le panneau */
+.hb-mur { display: grid; grid-template-columns: repeat(var(--k, 3), minmax(0, 1fr)); gap: 2px; background: var(--hb-joint); border: 2px solid var(--hb-joint); }
+.hb-panneau { position: relative; overflow: hidden; isolation: isolate; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 28px; background: white; color: var(--hb-nuit); text-decoration: none; transition: color 0.35s; }
+.hb-panneau::before { content: ''; position: absolute; z-index: -1; top: 28px; inset-inline-start: 28px; width: 60px; height: 60px; border-radius: 50%; background: var(--hb-bleu); transition: scale 0.7s var(--hb-doux); }
+.hb-panneau .hb-rond { margin-bottom: 12px; background: none; }
+.hb-panneau:hover, .hb-panneau:focus-visible { color: white; }
+.hb-panneau:hover::before, .hb-panneau:focus-visible::before { scale: 22; }
+.hb-panneau .hb-bas { margin-top: auto; padding-top: 14px; font-size: 14px; }
+.hb-panneau.hb-ligne { flex-direction: row; align-items: center; gap: 18px; font-size: 18px; font-weight: 600; }
+.hb-panneau.hb-ligne .hb-rond { margin: 0; }
+.hb-panneau.hb-ligne::before { top: calc(50% - 30px); }
+.hb-panneau.hb-ligne > .hb-i { margin-inline-start: auto; font-size: 15px; }
+
+/* Decouvrir : une photo ronde par rubrique */
+.hb-decouvrir { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px; margin-top: 36px; }
+.hb-decouvrir a { color: inherit; text-align: center; text-decoration: none; }
+.hb-decouvrir figure { position: relative; aspect-ratio: 1; margin: 0 0 18px; }
+.hb-decouvrir figure > span:first-child { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; background: var(--hb-gris); }
+.hb-decouvrir img { display: block; width: 100%; height: 100%; object-fit: cover; transition: scale 1.1s var(--hb-sortie); }
+.hb-decouvrir a:hover img { scale: 1.12; }
+.hb-decouvrir .hb-rond { position: absolute; inset-inline-end: 4%; bottom: 2%; box-shadow: 0 0 0 7px white; transition: scale 0.4s var(--hb-sortie); }
+.hb-decouvrir a:hover .hb-rond { scale: 1.15; }
+
+/* Connexion : la facade et son grand hublot, puis le formulaire */
+.hb-connexion { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; background: white; }
+.hb-mur-photo { position: relative; overflow: hidden; }
+.hb-mur-photo > div { position: sticky; top: 0; height: 100vh; }
+.hb-oeil { position: absolute; top: 50%; left: 50%; width: min(40vw, 560px, 80vh); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 12px white; animation: hb-ouvre 1s var(--hb-doux) backwards; }
+.hb-oeil img { width: 100%; height: 100%; object-fit: cover; animation: hb-zoom 14s ease-in-out infinite alternate; }
+.hb-connexion .MuiOutlinedInput-root { border-radius: 26px; }
+.hb-connexion .MuiOutlinedInput-input { padding-inline: 22px; }
+.hb-connexion .MuiInputLabel-outlined:not(.MuiInputLabel-shrink) { margin-inline-start: 8px; }
+.hb-connexion .MuiOutlinedInput-notchedOutline { padding-inline: 16px; }
+.hb-connexion .MuiInputLabel-shrink { margin-inline-start: 8px; }
+.hb-formulaire > * { animation: hb-monte 0.7s 0.15s var(--hb-sortie) backwards; }
+
+/* Pages publiques : titre sur la facade, avec une photo dans un grand hublot */
+.hb-tete { --ht: 300px; position: relative; overflow: hidden; display: flex; align-items: center; min-height: var(--ht); padding-block: 34px; }
+.hb-tete::after { content: ''; position: absolute; inset-inline: 0; bottom: 0; height: 12px; background: var(--hb-bleu); transform-origin: left; animation: hb-tire 1s var(--hb-doux) backwards; }
+[dir='rtl'] .hb-tete::after { transform-origin: right; }
+.hb-tete-texte { position: relative; z-index: 1; display: flex; align-items: center; gap: 22px; max-width: 56%; }
+.hb-tete-texte .hb-rond { animation: hb-pop 0.7s var(--hb-sortie) backwards; }
+.hb-tete h1 { margin: 0; font-size: clamp(30px, 4vw, 52px); line-height: 1.12; text-wrap: balance; }
+.hb-tete p { margin: 8px 0 0; font-size: 17px; }
+.hb-tete-photo { position: absolute; top: 50%; inset-inline-end: 6%; width: calc(var(--ht) * 1.35); aspect-ratio: 1; translate: 0 -46%; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 12px white; animation: hb-ouvre 1s var(--hb-doux) backwards; }
+.hb-tete-photo img { width: 100%; height: 100%; object-fit: cover; animation: hb-zoom 14s ease-in-out infinite alternate; }
+
+.hb-mur-2 { --k: 2; }
+.hb-mur-2 > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+.hb-panneau h2 { font-size: 21px; line-height: 1.25; }
+.hb-panneau h3 { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-size: 16px; }
+.hb-panneau ul { margin: 0; padding-inline-start: 20px; line-height: 1.55; }
+.hb-panneau.hb-nuit::before { background: var(--hb-nuit); }
+.hb-panneau .hb-sigle { display: flex; align-items: center; gap: 16px; margin-bottom: 12px; font-size: 18px; }
+.hb-panneau .hb-sigle .hb-rond { margin: 0; }
+.hb-image { width: 100%; height: 140px; object-fit: cover; }
+
+/* Calendrier : une barre par etape, le trait rouge pour aujourd'hui */
+.hb-frise + .hb-frise { margin-top: 52px; }
+.hb-frise ol { display: grid; gap: 22px; margin: 28px 0; padding: 0; list-style: none; }
+.hb-frise li { display: grid; grid-template-columns: 52px minmax(0, 300px) minmax(0, 1fr); gap: 18px; align-items: center; }
+.hb-frise li .hb-rond { background: var(--hb-clair); color: var(--hb-bleu); }
+.hb-frise .hb-en_cours .hb-rond { background: var(--hb-bleu); color: white; }
+.hb-frise p { font-size: 15px; color: var(--hb-texte); }
+.hb-frise .hb-en_cours .hb-frise-etat { color: var(--hb-bleu); font-weight: 600; }
+.hb-rail { position: relative; height: 42px; border-radius: 21px; background: #f0f3f6; }
+.hb-rail span { position: absolute; inset-block: 0; border-radius: 21px; background: var(--hb-gris); transform-origin: left; animation: hb-tire 1s calc(var(--n) * 0.13s + 0.3s) var(--hb-doux) backwards; }
+[dir='rtl'] .hb-rail span { transform-origin: right; }
+.hb-en_cours .hb-rail span { background: var(--hb-bleu); }
+.hb-rail i { position: absolute; inset-block: -8px; width: 3px; background: #d9001b; }
+
+/* Page introuvable */
+.hb-404 { display: flex; justify-content: center; align-items: center; gap: 2vw; margin: 0 0 40px; height: clamp(260px, 45vh, 380px); font-size: clamp(110px, 24vw, 220px); font-weight: 700; line-height: 1; border-bottom: 12px solid var(--hb-bleu); }
+.hb-404 img { width: 0.95em; height: 0.95em; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 10px white; animation: hb-ouvre 1s var(--hb-doux) backwards; }
+
+/* Espaces : menu lateral, bandeau et contenu */
+.hb-hublot { display: grid; place-items: center; flex-shrink: 0; border-radius: 50%; font-weight: 700; line-height: 1; animation: hb-pop 0.7s 0.2s var(--hb-sortie) backwards; }
+.hb-menu { display: flex; flex-direction: column; min-height: 100%; background: white; border-inline-end: 1px solid #dce2ea; }
+.hb-menu-contenu { flex-grow: 1; }
+.hb-menu-contenu > * { min-height: 0 !important; }
+.hb-menu-deco { position: relative; flex: none; height: 120px; overflow: hidden; }
+.hb-menu .MuiListItemButton-root { margin-bottom: 4px; padding-block: 5px; padding-inline: 5px 14px; border-radius: 30px; }
+.hb-menu .MuiListItemButton-root:hover { background: var(--hb-clair); }
+.hb-menu .MuiListItemIcon-root { display: grid; place-items: center; flex: none; width: 42px; min-width: 42px; height: 42px; margin-inline-end: 13px; border-radius: 50%; background: var(--hb-clair); color: var(--hb-nuit); transition: background 0.35s, color 0.35s, box-shadow 0.35s; }
+.hb-menu .MuiListItemButton-root.active, .hb-menu .MuiListItemButton-root.Mui-selected { color: var(--hb-bleu); background: none; }
+.hb-menu .active .MuiTypography-root, .hb-menu .Mui-selected .MuiTypography-root { font-weight: 700; }
+.hb-menu .active .MuiListItemIcon-root, .hb-menu .Mui-selected .MuiListItemIcon-root { background: var(--hb-bleu); color: white; box-shadow: 0 0 0 5px #2b3d9e2b; }
+.hb-menu .MuiListItemButton-root.Mui-focusVisible { outline: 3px solid var(--hb-bleu); }
+.hb-tete-espace { --ht: 150px; padding: 22px 32px 34px; }
+.hb-tete-espace .hb-tete-nom { margin: 0; font-size: clamp(20px, 2.2vw, 28px); font-weight: 700; line-height: 1.2; }
+.hb-tete-espace p { margin-top: 2px; font-size: 16px; }
+.hb-tete-espace .hb-rond { font-size: 28px; }
+.hb-tete-espace .hb-tete-photo { width: 250px; box-shadow: 0 0 0 8px white; }
+.hb-corps > * { animation: hb-monte 0.6s 0.1s var(--hb-sortie) backwards; }
+.hb-corps .MuiTableBody-root .MuiTableRow-root { animation: hb-monte 0.5s calc(min(sibling-index(), 12) * 0.05s) var(--hb-sortie) backwards; }
+
+@keyframes hb-trace { from { stroke-dashoffset: 1; } }
+@keyframes hb-retrace { from { stroke-dashoffset: 1; } }
+@keyframes hb-tour { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes hb-pop { from { scale: 0; } }
+@keyframes hb-tire { from { transform: scaleX(0); } }
+@keyframes hb-pouls { to { box-shadow: inset 0 0 0 6px var(--hb-bleu), 0 0 0 22px #2b3d9e00; } }
+@keyframes hb-monte { from { opacity: 0; transform: translateY(22px); } }
+@keyframes hb-ouvre { from { clip-path: circle(0); scale: 0.5; } to { clip-path: circle(60%); } }
+@keyframes hb-zoom { to { scale: 1.14; } }
+
+/* Les blocs montent en douceur quand ils arrivent a l'ecran */
+@supports (animation-timeline: view()) {
+  .hb-arrive > * { animation: hb-monte linear backwards; animation-timeline: view(); animation-range: entry 0px entry 200px; }
+}
+
+/* Passage accueil <-> connexion : la nouvelle page s'ouvre en cercle depuis le clic (LienHublot) */
+::view-transition-old(root) { animation: none; }
+::view-transition-new(root) { mix-blend-mode: normal; animation: hb-page 0.8s var(--hb-doux); }
+@keyframes hb-page {
+  from { clip-path: circle(0 at var(--hb-x, 50%) var(--hb-y, 50%)); }
+  to { clip-path: circle(150vmax at var(--hb-x, 50%) var(--hb-y, 50%)); }
+}
+
+@media (max-width: 1180px) {
+  .hb-lien .hb-i { display: none; }
+}
+
+@media (max-width: 899.95px) {
+  .hb-hero { display: flex; flex-direction: column; height: auto; }
+  .hb-mot { align-self: stretch; padding: 26px var(--hb-bord) 30px; }
+  .hb-hublots { position: relative; order: 1; inset: auto; width: auto; height: 96px; margin-bottom: -48px; display: flex; justify-content: center; align-items: center; gap: 12px; }
+  .hb-hublots button { --t: 74px !important; position: relative; inset: auto; margin: 0; }
+  .hb-hublots .hb-actif { --t: 92px !important; }
+  .hb-hublots .hb-point { display: none; }
+  .hb-scene { order: 2; flex: none; height: 370px; }
+  .hb-mur { --k: 2 !important; }
+  .hb-decouvrir { grid-template-columns: 1fr 1fr; }
+  .hb-etapes { grid-template-columns: 1fr; gap: 18px; }
+  .hb-etapes::before { inset: 0 auto 30px 32px; width: 12px; height: auto; animation: none; }
+  [dir='rtl'] .hb-etapes::before { inset: 0 32px 30px auto; }
+  .hb-etapes li { display: grid; grid-template-columns: 76px 1fr; gap: 0 18px; align-items: center; }
+  .hb-etapes .hb-rond { --t: 76px !important; margin: 0; }
+  .hb-tete { --ht: 220px; }
+  .hb-tete-texte { max-width: 64%; }
+  .hb-tete-espace { --ht: 120px; padding-inline: 18px; }
+  .hb-tete-espace .hb-tete-photo { width: 190px; }
+  .hb-mur:not(.hb-mur-2) > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .hb-frise li { grid-template-columns: 52px minmax(0, 1fr); }
+  .hb-rail { grid-column: 1 / -1; height: 30px; }
+  .hb-connexion { grid-template-columns: 1fr; grid-template-rows: 230px 1fr; }
+  .hb-mur-photo > div { position: absolute; inset: 0; height: auto; }
+  .hb-oeil { width: 300px; translate: -50% -34%; }
+}
+
+@media (max-width: 620px) {
+  .hb-tete-texte { max-width: 70%; gap: 14px; }
+  .hb-tete:not(.hb-tete-espace) .hb-rond { display: none; }
+  .hb-tete-photo { inset-inline-end: -22%; }
+  .hb-tete:not(.hb-tete-espace) .hb-tete-photo { inset-inline-end: -40%; }
+  .hb-tete:not(.hb-tete-espace) .hb-tete-texte { max-width: 58%; }
+  .hb-tete h1 { font-size: 27px; }
+  .hb-tete .hb-point { display: none; }
+  .hb-mur { --k: 1 !important; }
+  .hb-decouvrir { gap: 22px 16px; }
+  .hb-bande p { font-size: 14px; line-height: 1.35; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [class*='hb-'], [class*='hb-']::before, [class*='hb-']::after, [class*='hb-'] * { animation: none !important; transition: none !important; }
+  .hb-pause { display: none !important; } /* rien ne defile tout seul */
+}

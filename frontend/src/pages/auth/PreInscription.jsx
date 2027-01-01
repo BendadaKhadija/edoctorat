@@ -42,7 +42,7 @@ export default function PreInscription() {
 
   if (envoye) {
     return (
-      <EcranConnexion titre={t('inscription.envoye_titre')} texte={t('inscription.envoye_texte', { email: valeurs.email.trim() })}>
+      <EcranConnexion photo="etude" titre={t('inscription.envoye_titre')} texte={t('inscription.envoye_texte', { email: valeurs.email.trim() })}>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>{t('inscription.envoye_aide')}</Typography>
         <Button variant="outlined" onClick={() => setEnvoye(false)}>{t('inscription.corriger')}</Button>
       </EcranConnexion>
@@ -56,7 +56,7 @@ export default function PreInscription() {
   );
 
   return (
-    <EcranConnexion titre={t('inscription.titre')} texte={t('inscription.texte')}>
+    <EcranConnexion photo="etude" titre={t('inscription.titre')} texte={t('inscription.texte')}>
       <Box component="form" onSubmit={envoyer}>
         <Alert type="error" message={erreur} onFermer={() => setErreur('')} />
         <Stack spacing={2}>

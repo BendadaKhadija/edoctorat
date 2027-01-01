@@ -16,12 +16,14 @@ import ListItemText from '@mui/material/ListItemText';
 import Stack from '@mui/material/Stack';
 import Toolbar from '@mui/material/Toolbar';
 import Typography from '@mui/material/Typography';
+import LogoutIcon from '@mui/icons-material/LogoutOutlined';
 import MenuIcon from '@mui/icons-material/MenuOutlined';
 
 import useAuth from '../auth/useAuth';
 import ChangerEspace from '../components/ChangerEspace';
 import LanguageSwitcher from '../components/LanguageSwitcher';
-import MenuZellige from '../components/zellige/MenuZellige';
+import BandeauEspace from '../components/hublots/BandeauEspace';
+import MenuHublots from '../components/hublots/MenuHublots';
 import logo from '../assets/images/usmba-logo-mini.png';
 
 const LARGEUR_MENU = 272;
@@ -49,7 +51,7 @@ export default function DashboardLayout({ titreCle, titre, menu }) {
           '& .MuiDrawer-paper': { width: LARGEUR_MENU, boxSizing: 'border-box', border: 0 },
         }}
       >
-        <MenuZellige>
+        <MenuHublots>
           <Stack direction="row" sx={{ gap: 1.5, alignItems: 'center', px: 2.5, py: 2.5 }}>
             <Box component="img" src={logo} alt="USMBA" sx={{ width: 46, height: 46, objectFit: 'contain' }} />
             <Box sx={{ minWidth: 0 }}>
@@ -66,12 +68,12 @@ export default function DashboardLayout({ titreCle, titre, menu }) {
               </ListItemButton>
             ))}
           </List>
-        </MenuZellige>
+        </MenuHublots>
       </Drawer>
 
       <Box sx={{ flexGrow: 1, minWidth: 0 }}>
         <AppBar position="sticky" color="inherit" elevation={0} sx={{ borderBottom: 1, borderColor: 'divider' }}>
-          <Toolbar sx={{ gap: 1.5 }}>
+          <Toolbar sx={{ gap: { xs: 0.5, sm: 1.5 } }}>
             {mobile && (
               <IconButton edge="start" color="primary" aria-label={t('espaces.ouvrir_menu', 'Ouvrir le menu')} onClick={() => setMenuOuvert(true)}>
                 <MenuIcon />
@@ -84,13 +86,15 @@ export default function DashboardLayout({ titreCle, titre, menu }) {
               {nomAffiche.charAt(0) || undefined}
             </Avatar>
             <Typography variant="body2" sx={{ fontWeight: 600, display: { xs: 'none', lg: 'block' } }}>{nomAffiche}</Typography>
-            <Button color="inherit" sx={{ whiteSpace: 'nowrap' }}
+            <Button color="inherit" aria-label={t('candidat.deconnexion', 'Déconnexion')} sx={{ whiteSpace: 'nowrap', minWidth: 44 }}
               onClick={() => { logout(); navigate('/connexion', { replace: true }); }}>
-              {t('candidat.deconnexion', 'Déconnexion')}
+              <LogoutIcon sx={{ display: { sm: 'none' } }} />
+              <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>{t('candidat.deconnexion', 'Déconnexion')}</Box>
             </Button>
           </Toolbar>
         </AppBar>
-        <Box component="main" sx={{ p: { xs: 2, sm: 3, lg: 4 }, maxWidth: 1500, mx: 'auto' }}>
+        <BandeauEspace espace={nomEspace} personne={nomAffiche} menu={menu} />
+        <Box component="main" className="hb-corps" sx={{ p: { xs: 2, sm: 3, lg: 4 }, maxWidth: 1500, mx: 'auto' }}>
           <Outlet />
         </Box>
       </Box>

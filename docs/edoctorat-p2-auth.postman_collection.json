@@ -1,0 +1,2107 @@
+{
+  "info": {
+    "name": "eDoctorat - Personne 2 (Khadija) : auth et securite",
+    "description": "Connexion, roles (401 / 403), inscription, mot de passe oublie et HTTPS.\n\nAVANT DE LANCER\n1. Base a jour : schema.sql puis data.sql (attention, cela efface les donnees locales).\n2. Backend lance avec la vraie securite : --app.security.dev-mode=false. Avec dev-mode=true, les tests 401 et 403 echouent : c'est normal.\n3. Si HTTPS est active : mettre https://localhost:8443/api dans baseUrl, et desactiver « SSL certificate verification » dans les parametres de Postman (certificat auto-signe).\n4. Clic droit sur la collection -> Run. Garder l'ordre : « Connexion candidat » remplit les jetons.\n\n401 = je ne sais pas qui tu es (pas de jeton, ou jeton faux). 403 = je te connais, mais tu n'as pas le bon role.\n\nVARIABLES FACULTATIVES (vides : les requetes concernees sont sautees)\n- tokenPersonnel : se connecter avec Google sur le site avec le compte de la scolarite, puis F12 -> Application -> Local Storage -> edoc_access. Valable 30 minutes.\n- jetonInscription et jetonMotDePasse : la partie apres #token= du lien recu par email. L'adresse example.com ne recoit rien : pour essayer le lien, mettre d'abord sa propre adresse dans emailNouveau.\n- httpUrl : http://localhost:8082 quand HTTPS est active.\n\nNe jamais enregistrer un vrai jeton dans le fichier pousse sur Git.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Connexion d'un candidat",
+      "description": "Mot de passe (BCrypt) puis jetons JWT.",
+      "item": [
+        {
+          "name": "Vraie securite activee ?",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"401 : dev-mode=false (un 200 veut dire dev-mode=true)\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/get-user-info/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "get-user-info",
+                ""
+              ]
+            },
+            "description": "A lancer en premier. Sans jeton, on doit recevoir 401. Un 200 veut dire que le backend tourne encore avec app.security.dev-mode=true."
+          }
+        },
+        {
+          "name": "Connexion candidat",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Deux jetons JWT\", () => {",
+                  "  pm.expect(j.access.split(\".\")).to.have.lengthOf(3);",
+                  "  pm.expect(j.refresh.split(\".\")).to.have.lengthOf(3);",
+                  "});",
+                  "pm.collectionVariables.set(\"access\", j.access);",
+                  "pm.collectionVariables.set(\"refresh\", j.refresh);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/token/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "token",
+                ""
+              ]
+            },
+            "description": "Email + mot de passe -> {access, refresh}. Les deux jetons sont gardes dans les variables access et refresh pour la suite.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{emailCandidat}}\",\n  \"password\": \"{{motDePasseCandidat}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Qui suis-je ?",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Je suis bien ce candidat\", () => pm.expect(pm.response.json().email).to.eql(pm.collectionVariables.get(\"emailCandidat\")));",
+                  "pm.test(\"Groupe candidat\", () => pm.expect(pm.response.json().groups).to.include(\"candidat\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/get-user-info/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "get-user-info",
+                ""
+              ]
+            },
+            "description": "Le Principal : l'utilisateur est lu dans le jeton, pas dans la requete."
+          }
+        },
+        {
+          "name": "Mon dossier (role CANDIDAT)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/candidat-info/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "candidat-info",
+                ""
+              ]
+            },
+            "description": "Le candidat a le bon role pour cet endpoint."
+          }
+        },
+        {
+          "name": "Rafraichir le jeton",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Nouveau jeton d'acces\", () => pm.expect(pm.response.json().access.split(\".\")).to.have.lengthOf(3));",
+                  "pm.collectionVariables.set(\"access\", pm.response.json().access);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/token/refresh/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "token",
+                "refresh",
+                ""
+              ]
+            },
+            "description": "Le jeton d'acces dure 30 minutes. Le refresh (24 h) en donne un nouveau sans redemander le mot de passe.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh\": \"{{refresh}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Refus 401 (pas authentifie)",
+      "description": "Tous ces appels doivent etre refuses : c'est le but.",
+      "item": [
+        {
+          "name": "Sans jeton",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Message : Authentification requise\", () => pm.expect(pm.response.json().message).to.eql(\"Authentification requise\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/sujets/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sujets",
+                ""
+              ]
+            },
+            "description": "Test du plan : un appel sans jeton a /api/sujets/ renvoie 401."
+          }
+        },
+        {
+          "name": "Sans jeton (scolarite)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Message : Authentification requise\", () => pm.expect(pm.response.json().message).to.eql(\"Authentification requise\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/scolarite/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "scolarite",
+                ""
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Jeton invente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Message : Jeton invalide ou expiré\", () => pm.expect(pm.response.json().message).to.eql(\"Jeton invalide ou expiré\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "ceci.nest.pasunjeton",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/get-user-info/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "get-user-info",
+                ""
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Jeton modifie (je me donne le role scolarite)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const url = (s) => s.replace(/=+$/, \"\").replace(/\\+/g, \"-\").replace(/\\//g, \"_\");",
+                  "const [entete, contenu, signature] = pm.collectionVariables.get(\"access\").split(\".\");",
+                  "const claims = JSON.parse(atob(contenu.replace(/-/g, \"+\").replace(/_/g, \"/\")));",
+                  "claims.roles = [\"ROLE_DIRECTEUR_SCOLARITE\"];",
+                  "pm.collectionVariables.set(\"accessModifie\", [entete, url(btoa(JSON.stringify(claims))), signature].join(\".\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Message : Jeton invalide ou expiré\", () => pm.expect(pm.response.json().message).to.eql(\"Jeton invalide ou expiré\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessModifie}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/scolarite/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "scolarite",
+                ""
+              ]
+            },
+            "description": "On change les roles dans le jeton sans connaitre la cle : la signature ne correspond plus, donc 401."
+          }
+        },
+        {
+          "name": "Refresh utilise comme jeton d'acces",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Message : Jeton invalide ou expiré\", () => pm.expect(pm.response.json().message).to.eql(\"Jeton invalide ou expiré\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{refresh}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/get-user-info/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "get-user-info",
+                ""
+              ]
+            },
+            "description": "Chaque jeton a un type : un refresh n'ouvre pas l'API."
+          }
+        },
+        {
+          "name": "Jeton d'acces utilise comme refresh",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Message : Jeton de rafraîchissement invalide ou expiré\", () => pm.expect(pm.response.json().message).to.eql(\"Jeton de rafraîchissement invalide ou expiré\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/token/refresh/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "token",
+                "refresh",
+                ""
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh\": \"{{access}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Mauvais mot de passe",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Message : Email ou mot de passe incorrect\", () => pm.expect(pm.response.json().message).to.eql(\"Email ou mot de passe incorrect\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/token/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "token",
+                ""
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{emailCandidat}}\",\n  \"password\": \"mauvais-mot-de-passe\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Email inconnu (meme message)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Message : Email ou mot de passe incorrect\", () => pm.expect(pm.response.json().message).to.eql(\"Email ou mot de passe incorrect\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/token/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "token",
+                ""
+              ]
+            },
+            "description": "Meme reponse que pour un mauvais mot de passe : on ne peut pas deviner qui est inscrit.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"inconnu@example.com\",\n  \"password\": \"mauvais-mot-de-passe\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Personnel avec un mot de passe",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Message : Email ou mot de passe incorrect\", () => pm.expect(pm.response.json().message).to.eql(\"Email ou mot de passe incorrect\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/token/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "token",
+                ""
+              ]
+            },
+            "description": "Le personnel n'a pas de mot de passe : il passe par Google.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"k.benjelloun@example.com\",\n  \"password\": \"k.benjelloun@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Refus 403 (mauvais role)",
+      "description": "Le candidat est connecte mais n'a pas le role demande. Seulement des lectures : rien n'est modifie, meme avec dev-mode=true.",
+      "item": [
+        {
+          "name": "Candidat -> sujets d'un professeur",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Message : Accès refusé\", () => pm.expect(pm.response.json().message).to.eql(\"Accès refusé\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/sujets/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sujets",
+                ""
+              ]
+            },
+            "description": "Role exige : PROFESSEUR. Le candidat est connecte, mais il n'a pas ce role."
+          }
+        },
+        {
+          "name": "Candidat -> scolarite",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Message : Accès refusé\", () => pm.expect(pm.response.json().message).to.eql(\"Accès refusé\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/scolarite/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "scolarite",
+                ""
+              ]
+            },
+            "description": "Role exige : DIRECTEUR_SCOLARITE. Le candidat est connecte, mais il n'a pas ce role."
+          }
+        },
+        {
+          "name": "Candidat -> registre des inscrits (CSV)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Message : Accès refusé\", () => pm.expect(pm.response.json().message).to.eql(\"Accès refusé\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/scolarite/registre/csv/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "scolarite",
+                "registre",
+                "csv",
+                ""
+              ]
+            },
+            "description": "Role exige : DIRECTEUR_SCOLARITE. Le candidat est connecte, mais il n'a pas ce role."
+          }
+        },
+        {
+          "name": "Candidat -> sujets du laboratoire",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Message : Accès refusé\", () => pm.expect(pm.response.json().message).to.eql(\"Accès refusé\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/sujetslabo/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sujetslabo",
+                ""
+              ]
+            },
+            "description": "Role exige : DIRECTEUR_LABO. Le candidat est connecte, mais il n'a pas ce role."
+          }
+        },
+        {
+          "name": "Candidat -> directeur de pole",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Message : Accès refusé\", () => pm.expect(pm.response.json().message).to.eql(\"Accès refusé\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/get-all-candidats/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "get-all-candidats",
+                ""
+              ]
+            },
+            "description": "Role exige : DIRECTEUR_POLE. Le candidat est connecte, mais il n'a pas ce role."
+          }
+        },
+        {
+          "name": "Candidat -> directeur de CED",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Message : Accès refusé\", () => pm.expect(pm.response.json().message).to.eql(\"Accès refusé\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/get-ced-resultats/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "get-ced-resultats",
+                ""
+              ]
+            },
+            "description": "Role exige : DIRECTEUR_CED. Le candidat est connecte, mais il n'a pas ce role."
+          }
+        },
+        {
+          "name": "Candidat -> coordonnateur",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Message : Accès refusé\", () => pm.expect(pm.response.json().message).to.eql(\"Accès refusé\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/get-coordonnateur-inscrits/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "get-coordonnateur-inscrits",
+                ""
+              ]
+            },
+            "description": "Role exige : COORDONNATEUR_FORMATION. Le candidat est connecte, mais il n'a pas ce role."
+          }
+        },
+        {
+          "name": "Candidat -> dossier d'un autre candidat",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Message : Accès refusé\", () => pm.expect(pm.response.json().message).to.eql(\"Accès refusé\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/get-candidat-profile/2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "get-candidat-profile",
+                "2"
+              ]
+            },
+            "description": "Role exige : PROFESSEUR. Le candidat est connecte, mais il n'a pas ce role."
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Personnel connecte avec Google",
+      "description": "Demande la variable tokenPersonnel (voir la description de la collection).",
+      "item": [
+        {
+          "name": "Qui suis-je ? (Google)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Variable vide : la requete est sautee.",
+                  "if (!pm.collectionVariables.get(\"tokenPersonnel\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Groupe directeur_scolarite\", () => pm.expect(pm.response.json().groups).to.include(\"directeur_scolarite\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenPersonnel}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/get-user-info/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "get-user-info",
+                ""
+              ]
+            },
+            "description": "Compte de la scolarite, connecte avec Google."
+          }
+        },
+        {
+          "name": "Scolarite -> ses dossiers",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Variable vide : la requete est sautee.",
+                  "if (!pm.collectionVariables.get(\"tokenPersonnel\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Format pagine\", () => pm.expect(pm.response.json()).to.include.keys(\"count\", \"results\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenPersonnel}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/scolarite/?limit=5&offset=0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "scolarite",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "5"
+                },
+                {
+                  "key": "offset",
+                  "value": "0"
+                }
+              ]
+            },
+            "description": "Le bon role : la meme URL que le candidat n'a pas pu ouvrir."
+          }
+        },
+        {
+          "name": "Scolarite -> sujets d'un professeur",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Variable vide : la requete est sautee.",
+                  "if (!pm.collectionVariables.get(\"tokenPersonnel\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Message : Accès refusé\", () => pm.expect(pm.response.json().message).to.eql(\"Accès refusé\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenPersonnel}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/sujets/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sujets",
+                ""
+              ]
+            },
+            "description": "Etre du personnel ne suffit pas : il faut le role PROFESSEUR."
+          }
+        },
+        {
+          "name": "Scolarite -> espace candidat",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Variable vide : la requete est sautee.",
+                  "if (!pm.collectionVariables.get(\"tokenPersonnel\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Message : Accès refusé\", () => pm.expect(pm.response.json().message).to.eql(\"Accès refusé\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenPersonnel}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/candidat-info/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "candidat-info",
+                ""
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Inscription d'un candidat",
+      "description": "",
+      "item": [
+        {
+          "name": "Liste des pays (public)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Contient le Maroc\", () => pm.expect(pm.response.json()).to.include(\"Maroc\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/get-pays/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "get-pays",
+                ""
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Demander l'inscription",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Pas de jeton colle : nouvelle adresse a chaque essai (un seul email par minute et par adresse).",
+                  "if (!pm.collectionVariables.get(\"jetonInscription\")) {",
+                  "  if (pm.collectionVariables.get(\"emailNouveau\").endsWith(\"@example.com\")) pm.collectionVariables.set(\"emailNouveau\", \"postman.\" + Date.now() + \"@example.com\");",
+                  "  pm.collectionVariables.set(\"cneNouveau\", \"PM\" + Date.now());",
+                  "} else {",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 204 : email envoye (503 = spring.mail.host manque)\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/confirm-email/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "confirm-email",
+                ""
+              ]
+            },
+            "description": "Un email avec un lien part vers emailNouveau. 503 = aucun serveur d'email configure (spring.mail.host, voir docs/securite.md).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{emailNouveau}}\",\n  \"nom\": \"Test\",\n  \"prenom\": \"Postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Redemander tout de suite -> 429",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.collectionVariables.get(\"jetonInscription\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 429\", () => pm.response.to.have.status(429));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/confirm-email/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "confirm-email",
+                ""
+              ]
+            },
+            "description": "Un seul email par adresse et par minute.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{emailNouveau}}\",\n  \"nom\": \"Test\",\n  \"prenom\": \"Postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Email mal ecrit -> 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Erreur sur le champ email\", () => pm.expect(pm.response.json().errors).to.have.property(\"email\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/confirm-email/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "confirm-email",
+                ""
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"pas-un-email\",\n  \"nom\": \"Test\",\n  \"prenom\": \"Postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Faux lien d'inscription -> 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/verify-token/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "verify-token",
+                ""
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"ceci.nest.pasunjeton\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Jeton de connexion a la place du lien -> 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/verify-token/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "verify-token",
+                ""
+              ]
+            },
+            "description": "Un jeton d'acces ne permet pas de creer un compte.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{access}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Verifier le vrai lien",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Variable vide : la requete est sautee.",
+                  "if (!pm.collectionVariables.get(\"jetonInscription\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Email du lien\", () => pm.expect(pm.response.json().email).to.be.a(\"string\"));",
+                  "pm.collectionVariables.set(\"emailNouveau\", pm.response.json().email);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/verify-token/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "verify-token",
+                ""
+              ]
+            },
+            "description": "Coller dans jetonInscription ce qui suit #token= dans le lien recu par email.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{jetonInscription}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Creer le compte",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Variable vide : la requete est sautee.",
+                  "if (!pm.collectionVariables.get(\"jetonInscription\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/register/candidat/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "register",
+                "candidat",
+                ""
+              ]
+            },
+            "description": "Ajoute un candidat dans la base.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{jetonInscription}}\",\n  \"password\": \"{{motDePasseNouveau}}\",\n  \"cne\": \"{{cneNouveau}}\",\n  \"cin\": \"PM12345\",\n  \"pays\": \"Maroc\",\n  \"nomCandidatAr\": \"\",\n  \"prenomCandidatAr\": \"\",\n  \"adresse\": \"Route d'Imouzzer\",\n  \"sexe\": \"F\",\n  \"villeDeNaissance\": \"Fès\",\n  \"villeDeNaissanceAr\": \"\",\n  \"ville\": \"Fès\",\n  \"dateDeNaissance\": \"2000-05-14\",\n  \"telCandidat\": \"0600000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Reutiliser le lien -> 409",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Variable vide : la requete est sautee.",
+                  "if (!pm.collectionVariables.get(\"jetonInscription\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/verify-token/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "verify-token",
+                ""
+              ]
+            },
+            "description": "Le compte existe deja : le lien ne sert plus.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{jetonInscription}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Se connecter avec le nouveau compte",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Variable vide : la requete est sautee.",
+                  "if (!pm.collectionVariables.get(\"jetonInscription\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/token/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "token",
+                ""
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{emailNouveau}}\",\n  \"password\": \"{{motDePasseNouveau}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Mot de passe oublie",
+      "description": "",
+      "item": [
+        {
+          "name": "Demander un nouveau mot de passe",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.collectionVariables.get(\"jetonMotDePasse\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 204 : email envoye (503 = spring.mail.host manque)\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/request-password-reset/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "request-password-reset",
+                ""
+              ]
+            },
+            "description": "Meme reponse si le compte n'existe pas. 503 = aucun serveur d'email configure. 429 = attendre une minute entre deux demandes pour la meme adresse.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{emailNouveau}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Faux lien -> 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/perform-password-reset/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "perform-password-reset",
+                ""
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"ceci.nest.pasunjeton\",\n  \"password\": \"NouveauPasse1!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Jeton de connexion a la place du lien -> 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/perform-password-reset/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "perform-password-reset",
+                ""
+              ]
+            },
+            "description": "Voler un jeton d'acces ne suffit pas pour changer le mot de passe.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{access}}\",\n  \"password\": \"NouveauPasse1!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Mot de passe trop court -> 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Erreur sur le champ password\", () => pm.expect(pm.response.json().errors).to.have.property(\"password\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/perform-password-reset/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "perform-password-reset",
+                ""
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"ceci.nest.pasunjeton\",\n  \"password\": \"abc\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Changer le mot de passe",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Variable vide : la requete est sautee.",
+                  "if (!pm.collectionVariables.get(\"jetonMotDePasse\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/perform-password-reset/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "perform-password-reset",
+                ""
+              ]
+            },
+            "description": "Coller dans jetonMotDePasse ce qui suit #token= dans le lien recu par email.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{jetonMotDePasse}}\",\n  \"password\": \"{{motDePasseNouveau}}2\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Reutiliser le lien -> 400",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Variable vide : la requete est sautee.",
+                  "if (!pm.collectionVariables.get(\"jetonMotDePasse\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/perform-password-reset/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "perform-password-reset",
+                ""
+              ]
+            },
+            "description": "Le lien ne sert qu'une fois.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{jetonMotDePasse}}\",\n  \"password\": \"{{motDePasseNouveau}}3\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. HTTPS",
+      "description": "",
+      "item": [
+        {
+          "name": "HTTP -> HTTPS",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Variable vide : la requete est sautee.",
+                  "if (!pm.collectionVariables.get(\"httpUrl\")) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Redirection 302\", () => pm.response.to.have.status(302));",
+                  "pm.test(\"Vers une adresse https\", () => pm.expect(pm.response.headers.get(\"Location\")).to.match(/^https:/));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{httpUrl}}/api/get-pays/",
+              "host": [
+                "{{httpUrl}}"
+              ],
+              "path": [
+                "api",
+                "get-pays",
+                ""
+              ]
+            },
+            "description": "A tester quand HTTPS est active (scripts/activer-https.ps1). Mettre http://localhost:8082 dans httpUrl."
+          },
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8443/api"
+    },
+    {
+      "key": "httpUrl",
+      "value": ""
+    },
+    {
+      "key": "emailCandidat",
+      "value": "candidat1@example.com"
+    },
+    {
+      "key": "motDePasseCandidat",
+      "value": "candidat1@example.com"
+    },
+    {
+      "key": "access",
+      "value": ""
+    },
+    {
+      "key": "refresh",
+      "value": ""
+    },
+    {
+      "key": "accessModifie",
+      "value": ""
+    },
+    {
+      "key": "tokenPersonnel",
+      "value": ""
+    },
+    {
+      "key": "emailNouveau",
+      "value": "postman@example.com"
+    },
+    {
+      "key": "motDePasseNouveau",
+      "value": "Postman2026!"
+    },
+    {
+      "key": "cneNouveau",
+      "value": "PM0000001"
+    },
+    {
+      "key": "jetonInscription",
+      "value": ""
+    },
+    {
+      "key": "jetonMotDePasse",
+      "value": ""
+    }
+  ]
+}

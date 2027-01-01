@@ -29,7 +29,7 @@ export default function CarteStatistique({ titre, valeur, icone, chemin, couleur
             width: 48,
             height: 48,
             flexShrink: 0,
-            borderRadius: 2,
+            borderRadius: '50%',
             color: `${couleur}.main`,
             bgcolor: alpha(theme.palette[couleur].main, 0.1),
           })}

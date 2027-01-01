@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
@@ -31,9 +32,9 @@ export default function ChangerEspace() {
 
   return (
     <>
-      <Button color="primary" startIcon={<SwapHorizIcon />} aria-haspopup="menu" aria-expanded={Boolean(ancre)}
-        onClick={(e) => setAncre(e.currentTarget)} sx={{ whiteSpace: 'nowrap', minWidth: 44 }}>
-        {t('espaces.changer')}
+      <Button color="primary" startIcon={<SwapHorizIcon />} aria-label={t('espaces.changer')} aria-haspopup="menu" aria-expanded={Boolean(ancre)}
+        onClick={(e) => setAncre(e.currentTarget)} sx={{ whiteSpace: 'nowrap', minWidth: 44, '& .MuiButton-startIcon': { mx: { xs: 0, sm: undefined } } }}>
+        <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>{t('espaces.changer')}</Box>
       </Button>
       <Menu anchorEl={ancre} open={Boolean(ancre)} onClose={() => setAncre(null)}>
         {espaces.map((e) => (

@@ -178,6 +178,10 @@ Protéger un espace (dans `App.jsx`, au moment de l'intégration) :
 
 ## Tester avec curl ou Postman
 
+Collection prête : importer `docs/edoctorat-p2-auth.postman_collection.json` dans Postman (connexion, refus 401 et 403, inscription, mot de passe oublié, HTTPS). La lancer avec `dev-mode=false` ; le mode d'emploi est dans sa description.
+
+Avec curl :
+
 ```bash
 curl -X POST http://localhost:8443/api/token/ -H "Content-Type: application/json" \
      -d '{"username":"candidat1@example.com","password":"..."}'

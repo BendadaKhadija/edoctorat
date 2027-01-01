@@ -133,6 +133,34 @@ HSTS (« toujours HTTPS ») n'est actif qu'en production (`app.hsts=true`) : sur
 
 Pour tester la vraie sécurité : lancer le backend avec `--app.security.dev-mode=false`.
 
+## Répéter la démo en vraie sécurité
+
+On utilise une base à part, `edoctorat_demo` : vos données locales ne sont pas effacées.
+
+1. Créer la base de démo, dans PowerShell, depuis la racine du projet (le mot de passe MySQL est demandé à chaque ligne). Relancer ces commandes remet la démo à zéro :
+
+```powershell
+& "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p -e "CREATE DATABASE IF NOT EXISTS edoctorat_demo CHARACTER SET utf8mb4"
+& "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p edoctorat_demo -e "source database/schema.sql; source database/data.sql;"
+```
+
+2. Lancer le backend, depuis `backend` :
+
+```powershell
+$env:SPRING_DATASOURCE_URL = "jdbc:mysql://localhost:3306/edoctorat_demo"
+$env:APP_SECURITY_DEV_MODE = "false"
+.\mvnw.cmd spring-boot:run
+```
+
+3. Lancer le site dans un autre terminal, depuis `frontend` : `npm run dev`. Ouvrir d'abord `https://localhost:8443/api/get-calendrier/` et accepter le certificat, puis `https://localhost:5173`.
+4. Commencer par le directeur de pôle : ouvrir les périodes du calendrier. Dans `data.sql`, l'inscription des doctorants ouvre seulement le 11 mars 2027.
+
+Bon à savoir :
+
+- L'inscription d'un candidat et le mot de passe oublié demandent un serveur d'email (voir « Envoyer de vrais emails »), sinon 503.
+- Un professeur qui modifie le sujet d'un collègue reçoit 404, pas 403 : on ne dit pas que le sujet existe.
+- Limite connue : un CV ou un diplôme (`/media/...`) s'ouvre sans connexion si on a son lien exact. Le nom du fichier est aléatoire (UUID).
+
 ## Backend : dans vos contrôleurs
 
 ```java

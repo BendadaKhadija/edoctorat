@@ -2,6 +2,17 @@ import { readFileSync } from 'node:fs'
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv } from 'vite'
 
+// Node 22.21.0 a un defaut : en HTTPS, le site s'arrete a la premiere requete HTTP/1.1
+// (« server.shouldUpgradeCallback is not a function »). On ajoute la fonction si elle manque.
+const correctifHttpsNode = {
+  name: 'correctif-https-node',
+  configureServer({ httpServer }) {
+    if (httpServer && !httpServer.shouldUpgradeCallback) {
+      httpServer.shouldUpgradeCallback = () => httpServer.listenerCount('upgrade') > 0
+    }
+  },
+}
+
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, import.meta.dirname, '')
@@ -17,7 +28,7 @@ export default defineConfig(({ mode }) => {
     : undefined
 
   return {
-    plugins: [react()],
+    plugins: [react(), correctifHttpsNode],
     server: {
       https,
       proxy: {

@@ -40,7 +40,7 @@ public class SecurityConfig {
     /** Ouvert à tous, même avec la vraie sécurité. */
     private static final String[] URLS_PUBLIQUES = {
             "/api/token/", "/api/token/refresh/",
-            "/api/formation-doctorale/", "/api/get_labo_candidat/", "/api/get-calendrier/",
+            "/api/formation-doctorale/", "/api/get_labo_candidat/", "/api/get-calendrier/", "/api/get-base-config/",
             "/api/confirm-email/", "/api/verify-token/", "/api/register/candidat/", "/api/get-pays/",
             "/api/request-password-reset/", "/api/perform-password-reset/",
             "/media/**", "/error",

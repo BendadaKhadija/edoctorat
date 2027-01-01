@@ -48,7 +48,7 @@ function Compteur({ valeur, total, libelle, lien, texteLien }) {
 }
 
 /** Une etape du calendrier : titre, dates, etat et jours restants. */
-function Echeance({ etape, jour, t, formater }) {
+function Echeance({ etape, jour, t, formater, libelle }) {
   const etat = etatEtape(etape, jour);
   const couleurs = { a_venir: 'default', en_cours: 'success', termine: 'default' };
   const restants = joursAAfficher(etape, jour);
@@ -68,7 +68,7 @@ function Echeance({ etape, jour, t, formater }) {
         sx={{ gap: 1, justifyContent: 'space-between', alignItems: { sm: 'center' } }}
       >
         <Box>
-          <Typography sx={{ fontWeight: 650 }}>{etape.action}</Typography>
+          <Typography sx={{ fontWeight: 650 }}>{libelle(etape)}</Typography>
           <Typography variant="body2" color="text.secondary">
             {formater(etape.dateDebut)} &ndash; {formater(etape.dateFin)}
           </Typography>
@@ -122,6 +122,8 @@ export default function TableauDeBord() {
 
   const jour = aujourdhui();
   const formater = (date) => new Date(date).toLocaleDateString(i18n.language === 'ar' ? 'ar-MA' : 'fr-FR');
+  // Le calendrier vient de la base : en arabe on prend actionAr quand il est rempli.
+  const libelle = (etape) => (i18n.language === 'ar' && etape.actionAr) || etape.action;
 
   const mesEtapes = etapesDuCandidat(etapes, jour);
 
@@ -211,7 +213,7 @@ export default function TableauDeBord() {
 
         <Box component="ul" sx={{ listStyle: 'none', p: 0, m: 0 }}>
           {mesEtapes.map((etape) => (
-            <Echeance key={etape.id} etape={etape} jour={jour} t={t} formater={formater} />
+            <Echeance key={etape.id} etape={etape} jour={jour} t={t} formater={formater} libelle={libelle} />
           ))}
         </Box>
       </Paper>
